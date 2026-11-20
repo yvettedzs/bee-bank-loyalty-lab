@@ -74,37 +74,54 @@ earn → redeem conversion, repeat-earn rate.
 
 ## Synthetic data spec
 
-- 20,000 customers, 18 months of activity.
+- 40,000 customers, 18 months of activity (1 Jul 2024 – 31 Dec 2025).
 - Tables (at minimum): customers, programme registrations, products held / opened,
   partners, partner transactions, BeeEuro ledger (earn, redeem, reversal, goodwill,
   year-end conversion), campaign assignment, app sessions.
-- **Planted effects** (the analysis must recover these; keep the true values in a
-  separate `data_gen/ground_truth.json`, never read by the analysis code):
-  - **Campaign:** "50 BE€ for opening a savings account". Randomized, with a 10% holdout.
-    True uplift +3 percentage points on the savings-account opening rate.
-  - **4 hidden behavioural segments:** cash-out hoarders, partner shoppers,
-    product collectors, sleepers. Each has its own earn, redeem and cash-out patterns.
-  - **A funnel leak:** a clear drop between registration and first earn.
+- **Planted effects** (the analysis must recover these). The true values live in
+  `data_gen/ground_truth.json` and, for the segment of each member,
+  `data_gen/ground_truth_segments.parquet` next to it. **Both are read only by
+  `data_gen/validate.py`**, never by the SQL or analysis code.
+  - **Campaign:** "50 BE€ for opening a savings account". Randomized 80/20
+    (treatment/holdout). True uplift +3 percentage points on the savings-account
+    opening rate. The ground truth also records the expected 95% CI width of the
+    uplift for each segment.
+  - **4 hidden behavioural segments:** cash-out hoarders 20%, partner shoppers 25%,
+    product collectors 15%, sleepers 40% of registered members. Each has its own
+    earn, redeem and cash-out patterns.
+  - **A funnel leak:** a clear drop between registration and first earn. About 17%
+    of members earn within 120 days of registering, and about 60% have ever earned
+    by the end of the 18 months. The sleeper share roughly equals the never-earn
+    share (`validate.py` checks they're within 3pp).
 - **Realistic noise and data-quality issues to plant:** duplicate events, late credits
   (up to ~48h, some across month end), reversed earns, joint accounts.
-- **Calibrate to public benchmarks** and note them in the docs as calibration sources:
-  about 17% of programme triers go on to earn (Erste Moneyback, Hungary, 2022);
-  about 6% average cashback at partners (NatWest MyRewards, UK, 2022).
+- **Calibrate to public benchmarks** and note them in `docs/calibration_sources.md`:
+  about 17% of programme triers go on to earn within ~4 months (Erste Moneyback,
+  Hungary, 2022), applied as "earn within 120 days of registration"; about 6% average
+  cashback at partners (NatWest MyRewards, UK, 2022).
 
 ## Phases
 
-1. **Data generator** (`data_gen/`). Output: Parquet/CSV files in `data/raw/` and
-   `ground_truth.json`. Check: row counts, value ranges, planted effects present.
+1. **Data generator** (`data_gen/`). Output: Parquet/CSV files in `data/raw/`,
+   `ground_truth.json` and `ground_truth_segments.parquet`. Check: row counts, value
+   ranges, planted effects present (`python -m data_gen.validate`).
 2. **SQL models + KPI dictionary** (`sql/`, `docs/`). DuckDB: staging → star schema →
    KPI views, MAE first. Write `docs/kpi_dictionary.md` **before** the KPI SQL.
-   Add `docs/data_quality.md` with checks for the planted issues.
+   Add `docs/data_quality.md` with checks for the planted issues. The checks must
+   count the refunds that weren't clawed back because the earn had already been
+   cashed out at year end, and treat them as a cost to the bank.
 3. **Analyses** (`analysis/`):
    - funnel and monthly cohort retention
    - campaign: naive vs. incremental conversion against the holdout, confidence
      intervals, **cost per incremental savings account** (all 50 BE€ payouts ÷ extra
-     accounts the campaign caused), uplift model to find persuadable customers
+     accounts the campaign caused), uplift model to find persuadable customers.
+     The uplift model uses plain scikit-learn with a two-model (T-learner) approach:
+     one model for treatment, one for holdout, uplift = difference in predicted
+     probability. No scikit-uplift or causalml.
    - segmentation: recover the 4 behavioural segments
-   - check every result against `ground_truth.json` and report the gap
+   - check every result against the ground truth and report the gap. The analyses
+     write their results to a file, and `validate.py` compares that file with
+     `ground_truth.json` / `ground_truth_segments.parquet`.
 4. **Power BI prep** (`powerbi/`). Star-schema CSVs plus DAX measure definitions for
    MAE, MAE rate and the guardrails. I build the .pbix myself.
 5. **Story page** (`story/`). A single self-contained HTML page with 5 chapters:
@@ -122,7 +139,7 @@ earn → redeem conversion, repeat-earn rate.
 bee-bank-loyalty-lab/
 ├── CLAUDE.md
 ├── README.md
-├── data_gen/   # Python: generator + ground_truth.json
+├── data_gen/   # Python: generator, validate.py, ground_truth.json + ground_truth_segments.parquet
 ├── data/       # raw/ and processed/ (git-ignored if large)
 ├── sql/        # DuckDB: staging → star schema → KPI views
 ├── analysis/   # funnel, cohorts, campaign + uplift, segmentation
@@ -133,7 +150,7 @@ bee-bank-loyalty-lab/
 
 ## Tech stack
 
-- Python 3.11+, pandas or polars, numpy, DuckDB, scikit-learn, statsmodels
-  (scikit-uplift or causalml if needed for the uplift model).
+- Python 3.11+ (the venv runs 3.13), pandas or polars, numpy, DuckDB, scikit-learn,
+  statsmodels. The uplift model is plain scikit-learn (T-learner); no scikit-uplift or causalml.
 - Charts: Plotly or Vega-Lite, embedded in the story page.
 - Use a virtual environment and keep `requirements.txt` up to date.
