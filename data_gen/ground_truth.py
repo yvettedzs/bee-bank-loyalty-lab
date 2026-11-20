@@ -22,20 +22,38 @@ def _days_between(later, earlier) -> np.ndarray:
     return (pd.Series(later).dt.normalize() - pd.Series(earlier).dt.normalize()).dt.days.to_numpy()
 
 
-def qualifying_earns(ledger: pd.DataFrame) -> pd.DataFrame:
-    """Earns that count for MAE: product, partner or campaign earns that were
-    not reversed within 30 days (by action date). Goodwill does not count."""
+def earns_with_voids(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
+    """Earn rows with the moment they were voided (if ever).
+
+    An earn is voided by the EARLIER of: the reversal of its ledger entry, or the
+    refund of the purchase / cancellation of the product behind it. A refund can
+    exist without a reversal when the earn had already been cashed out at year end.
+    """
     earns = ledger[ledger["entry_type"].str.startswith("earn_")]
     rev = ledger[ledger["entry_type"] == "reversal"][["reverses_key", "action_ts"]]
     rev = rev.rename(columns={"reverses_key": "key", "action_ts": "reversed_ts"})
     earns = earns.merge(rev, on="key", how="left")
-    reversed_30 = earns["reversed_ts"].notna() & (_days_between(earns["reversed_ts"], earns["action_ts"]) <= 30)
-    return earns[~reversed_30.to_numpy()]
+
+    refund = pd.Series(tx["refund_ts"].to_numpy(), index=tx["txn_id"].to_numpy())
+    cancel = pd.Series(holdings["closed_at"].to_numpy(), index=holdings["holding_id"].to_numpy())
+    is_partner = earns["entry_type"] == "earn_partner"
+    earns["underlying_void_ts"] = earns["source_id"].map(refund).where(is_partner, earns["source_id"].map(cancel))
+    earns["void_ts"] = earns[["reversed_ts", "underlying_void_ts"]].min(axis=1)
+    return earns
 
 
-def funnel_truth(people: pd.DataFrame, ledger: pd.DataFrame) -> dict:
+def qualifying_earns(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
+    """Earns that count for MAE: product, partner or campaign earns that were not
+    voided (reversed, refunded or cancelled) within 30 days of the action date.
+    Goodwill does not count."""
+    earns = earns_with_voids(ledger, tx, holdings)
+    voided_30 = earns["void_ts"].notna() & (_days_between(earns["void_ts"], earns["action_ts"]) <= 30)
+    return earns[~voided_30.to_numpy()]
+
+
+def funnel_truth(people: pd.DataFrame, ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> dict:
     members = people[people["registered"]]
-    q = qualifying_earns(ledger)
+    q = qualifying_earns(ledger, tx, holdings)
     first = q.groupby("member_idx")["action_ts"].min()
     first_earn = members.index.to_series().map(first)
     days_to_first = _days_between(first_earn, members["reg_ts"])
@@ -46,7 +64,8 @@ def funnel_truth(people: pd.DataFrame, ledger: pd.DataFrame) -> dict:
     ever = first_earn.notna().to_numpy()
     sleeper = (members["segment"] == "sleeper").to_numpy()
     return {
-        "definition": "first qualifying earn (product/partner/campaign, not reversed within 30 days), by action date",
+        "definition": "first qualifying earn (product/partner/campaign, not reversed, refunded or cancelled "
+                      "within 30 days of the action date), by action date",
         "registered_members": int(len(members)),
         "members_with_120d_exposure": int(mature.sum()),
         "earn_within_120d_share": round(float(within_120[mature].mean()), 4),
@@ -118,8 +137,11 @@ def campaign_truth(campaign: pd.DataFrame, ledger: pd.DataFrame, extra: dict) ->
     }
 
 
-def dq_truth(people, ledger, tx, waived_count, n_ledger_dups, n_txn_dups) -> dict:
+def dq_truth(people, ledger, tx, holdings, waived_count, n_ledger_dups, n_txn_dups) -> dict:
     earns = ledger[ledger["entry_type"].str.startswith("earn_")]
+    voids = earns_with_voids(ledger, tx, holdings)
+    unrecovered = voids[voids["underlying_void_ts"].notna() & voids["reversed_ts"].isna()]
+    unrecovered_partner = unrecovered["entry_type"] == "earn_partner"
     action_month = earns["action_ts"].dt.to_period("M")
     credit_month = earns["credited_ts"].dt.to_period("M")
     late = action_month != credit_month
@@ -142,6 +164,16 @@ def dq_truth(people, ledger, tx, waived_count, n_ledger_dups, n_txn_dups) -> dic
         "reversals_within_30d": int((rev_days <= 30).sum()),
         "reversals_after_30d": int((rev_days > 30).sum()),
         "reversals_waived_after_year_end_conversion": int(waived_count),
+        "unrecovered_refunds": {
+            "rule": "earn whose purchase was refunded or product cancelled, with no reversal "
+                    "(already cashed out at year end); a cost to the bank",
+            "count": int(len(unrecovered)),
+            "be": round(float(unrecovered["amount_cents"].sum()) / 100, 2),
+            "refunded_purchases": int(unrecovered_partner.sum()),
+            "refunded_purchases_be": round(float(unrecovered.loc[unrecovered_partner, "amount_cents"].sum()) / 100, 2),
+            "cancelled_products": int((~unrecovered_partner).sum()),
+            "cancelled_products_be": round(float(unrecovered.loc[~unrecovered_partner, "amount_cents"].sum()) / 100, 2),
+        },
         "refunded_partner_txns": int(tx["refund_ts"].notna().sum()),
         "goodwill_credits": int(len(goodwill)),
         "goodwill_be": int(goodwill["amount_cents"].sum() // 100),
@@ -186,7 +218,7 @@ def _jsonable(x):
     return x
 
 
-def write(out_dir: Path, people, ledger, tx, campaign, campaign_extra, waived_count,
+def write(out_dir: Path, people, ledger, tx, holdings, campaign, campaign_extra, waived_count,
           n_ledger_dups, n_txn_dups) -> dict:
     earn_p = ledger[ledger["entry_type"] == "earn_partner"]
     truth = {
@@ -194,14 +226,14 @@ def write(out_dir: Path, people, ledger, tx, campaign, campaign_extra, waived_co
         "seed": config.SEED,
         "window": {"start": config.START, "end": config.END},
         "n_customers": int(len(people)),
-        "funnel": funnel_truth(people, ledger),
+        "funnel": funnel_truth(people, ledger, tx, holdings),
         "campaign": campaign_truth(campaign, ledger, campaign_extra),
         "segments": segment_truth(people),
         "partner_cashback": {
             "target_avg_rate": config.TARGET_AVG_CASHBACK,
             "realized_avg_rate_spend_weighted": round(float(earn_p["amount_cents"].sum() / tx.loc[tx["cust_idx"] >= 0, "amount_cents"].sum()), 4),
         },
-        "data_quality": dq_truth(people, ledger, tx, waived_count, n_ledger_dups, n_txn_dups),
+        "data_quality": dq_truth(people, ledger, tx, holdings, waived_count, n_ledger_dups, n_txn_dups),
         "calibration_sources": {
             "earn_within_120d": "Erste Moneyback, Hungary, 2022: ~17% of programme triers go on to earn (~4 months)",
             "partner_cashback": "NatWest MyRewards, UK, 2022: ~6% average cashback at partners",

@@ -83,14 +83,27 @@ def dedupe_ledger(ledger: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([earns, ledger[~is_earn]]).sort_values(["credited_ts", "ledger_id"]).reset_index(drop=True)
 
 
-def qualifying_earns(ledger: pd.DataFrame) -> pd.DataFrame:
-    """MAE earns: product/partner/campaign earns not reversed within 30 days (action dates)."""
+def earns_with_voids(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
+    """Earn rows with their void time: the earlier of the reversal of the ledger
+    entry and the refund (purchase) or cancellation (product) behind it."""
     earns = ledger[ledger["entry_type"].isin(EARN_TYPES)]
     rev = ledger.loc[ledger["entry_type"] == "reversal", ["reverses_ledger_id", "action_ts"]]
     rev = rev.rename(columns={"reverses_ledger_id": "ledger_id", "action_ts": "reversed_ts"})
     earns = earns.merge(rev, on="ledger_id", how="left")
-    days = (earns["reversed_ts"].dt.normalize() - earns["action_ts"].dt.normalize()).dt.days
-    return earns[~(earns["reversed_ts"].notna() & (days <= 30))]
+    refund = tx.drop_duplicates("txn_id").set_index("txn_id")["refund_ts"]
+    cancel = holdings.set_index("holding_id")["closed_at"]
+    is_partner = earns["entry_type"] == "earn_partner"
+    earns["underlying_void_ts"] = earns["source_id"].map(refund).where(is_partner, earns["source_id"].map(cancel))
+    earns["void_ts"] = earns[["reversed_ts", "underlying_void_ts"]].min(axis=1)
+    return earns
+
+
+def qualifying_earns(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
+    """MAE earns: product/partner/campaign earns not voided (reversed, refunded or
+    cancelled) within 30 days of the action date."""
+    earns = earns_with_voids(ledger, tx, holdings)
+    days = (earns["void_ts"].dt.normalize() - earns["action_ts"].dt.normalize()).dt.days
+    return earns[~(earns["void_ts"].notna() & (days <= 30))]
 
 
 # --- Checks ----------------------------------------------------------------------------
@@ -244,7 +257,7 @@ def check_effects(r: Report, d: dict, truth: dict, segments: pd.DataFrame):
     reg = d["programme_registrations"]
 
     # Funnel: recomputed from raw data
-    q = qualifying_earns(led)
+    q = qualifying_earns(led, d["partner_transactions"], d["product_holdings"])
     first = q.groupby("member_id")["action_ts"].min().rename("first_earn")
     m = reg.merge(first, left_on="customer_id", right_index=True, how="left")
     days = (m["first_earn"].dt.normalize() - m["registered_at"].dt.normalize()).dt.days
@@ -322,6 +335,11 @@ def check_effects(r: Report, d: dict, truth: dict, segments: pd.DataFrame):
     rdays = (rev["action_ts"].dt.normalize() - rev["action_ts_earn"].dt.normalize()).dt.days
     r.add(g, f"reversals within 30 days: {(rdays <= 30).sum():,}, after 30 days: {(rdays > 30).sum():,}",
           (rdays <= 30).sum() == dq["reversals_within_30d"] and (rdays > 30).sum() == dq["reversals_after_30d"] > 0)
+    voids = earns_with_voids(led, d["partner_transactions"], d["product_holdings"])
+    unrec = voids[voids["underlying_void_ts"].notna() & voids["reversed_ts"].isna()]
+    r.add(g, f"unrecovered refunds/cancellations: {len(unrec)} ({unrec['cents'].sum() / 100:,.2f} BE€)",
+          len(unrec) > 0 and len(unrec) == dq["unrecovered_refunds"]["count"]
+          and abs(unrec["cents"].sum() / 100 - dq["unrecovered_refunds"]["be"]) < 0.005)
     r.add(g, f"goodwill credits: {(led['entry_type'] == 'goodwill').sum()}", (led["entry_type"] == "goodwill").sum() == dq["goodwill_credits"])
     joint = float(d["current_accounts"]["is_joint"].mean())
     r.add(g, f"joint accounts: {joint:.1%} of current accounts", abs(joint - config.SHARE_JOINT_ACCOUNTS) <= 0.005)

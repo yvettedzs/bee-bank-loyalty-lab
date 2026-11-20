@@ -73,8 +73,9 @@ def write(result: dict, out_dir: Path, truth_dir: Path, write_csv: bool = False)
     for name, df in result["public"].items():
         write_table(df, name, out_dir, write_csv, CENTS.get(name))
     (out_dir / "README.md").write_text(RAW_README, encoding="utf-8")
-    return ground_truth.write(truth_dir, result["people"], result["ledger"], result["tx"], result["campaign"],
-                              result["campaign_extra"], result["waived"], result["n_ledger_dups"], result["n_txn_dups"])
+    return ground_truth.write(truth_dir, result["people"], result["ledger"], result["tx"],
+                              result["public"]["product_holdings"], result["campaign"], result["campaign_extra"],
+                              result["waived"], result["n_ledger_dups"], result["n_txn_dups"])
 
 
 def main() -> None:

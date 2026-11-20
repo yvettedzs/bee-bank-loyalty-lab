@@ -7,7 +7,7 @@
   },
   "n_customers": 40000,
   "funnel": {
-    "definition": "first qualifying earn (product/partner/campaign, not reversed within 30 days), by action date",
+    "definition": "first qualifying earn (product/partner/campaign, not reversed, refunded or cancelled within 30 days of the action date), by action date",
     "registered_members": 23258,
     "members_with_120d_exposure": 21538,
     "earn_within_120d_share": 0.1693,
@@ -184,6 +184,15 @@
     "reversals_within_30d": 11763,
     "reversals_after_30d": 1185,
     "reversals_waived_after_year_end_conversion": 107,
+    "unrecovered_refunds": {
+      "rule": "earn whose purchase was refunded or product cancelled, with no reversal (already cashed out at year end); a cost to the bank",
+      "count": 107,
+      "be": 468.58,
+      "refunded_purchases": 104,
+      "refunded_purchases_be": 348.58,
+      "cancelled_products": 3,
+      "cancelled_products_be": 120.0
+    },
     "refunded_partner_txns": 12828,
     "goodwill_credits": 300,
     "goodwill_be": 3050,
