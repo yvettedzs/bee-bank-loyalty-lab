@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
+# Local Claude Code session permissions
+.claude/settings.json
+
 # Generated data: rebuild with `python -m data_gen.generate`
 data/raw/*
 !data/raw/README.md

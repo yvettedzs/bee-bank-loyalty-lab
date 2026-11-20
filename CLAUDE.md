@@ -55,17 +55,29 @@ qualifying earn event in a calendar month.
 
 **Rules**
 - Counts: any BeeEuro credit from a bank product, partner purchase or campaign.
-- Excludes: redemptions, year-end conversion to EUR, manual goodwill credits,
-  and earns reversed within 30 days (e.g. refunded purchase, cancelled product).
+- Excludes: redemptions, year-end conversion to EUR, manual goodwill credits, and
+  earns where, within 30 days of the action date, **either** the ledger entry is
+  reversed **or** the underlying purchase or product is refunded or cancelled. The
+  second part also covers refunds that weren't clawed back because the earn had
+  already been cashed out at year end.
 - Date: the customer's action date, not the credit date (credits can arrive ~48h late).
-- Month close: final figure published at month end + 3 days, so late credits land.
+- Month close: the figure is published at month end + 3 days, so late credits land. It
+  uses the reversals, refunds and cancellations known at that moment. A **restated**
+  MAE applies the full 30-day rule once it has passed, and the gap between the two
+  is reported.
 - Joint accounts: counted once, for the main account holder (who receives the coins).
 
 **Companion ratio:** MAE rate = MAE ÷ registered members at month end.
 
 **Guardrails** (MAE must not be pushed up with cheap giveaways):
-- Cost per MAE = BeeEuros issued ÷ MAE
-- Incremental share = share of earns caused by the programme, measured against a holdout
+- Cost per MAE = net BeeEuros issued ÷ MAE, where net issued = all earn credits
+  (product, partner, campaign) + goodwill − reversals. Gross issued (before
+  reversals) is shown alongside.
+  Unrecovered refunds are already inside net issued (those earns were never
+  reversed), so they're shown as a separate line within the cost, not added on top.
+- Campaign incremental share = share of campaign earns caused by the campaign,
+  measured against the campaign holdout. There is no programme-level holdout yet;
+  `docs/future_data_needs.md` recommends a permanent 5% one that never receives offers.
 - In-app redemption rate = BeeEuros spent in the app vs. left for year-end cash-out
 - BeeEuro liability = outstanding unspent balance in €
 
@@ -109,7 +121,8 @@ earn → redeem conversion, repeat-earn rate.
    KPI views, MAE first. Write `docs/kpi_dictionary.md` **before** the KPI SQL.
    Add `docs/data_quality.md` with checks for the planted issues. The checks must
    count the refunds that weren't clawed back because the earn had already been
-   cashed out at year end, and treat them as a cost to the bank.
+   cashed out at year end, and treat them as a cost to the bank: a separate line
+   within cost per MAE, which is already part of net issued.
 3. **Analyses** (`analysis/`):
    - funnel and monthly cohort retention
    - campaign: naive vs. incremental conversion against the holdout, confidence

@@ -2,5 +2,5 @@
 numpy==2.5.5
 pandas==3.1.1
 pyarrow==26.0.1
-duckdb==2.0.1
+duckdb==2.0.1          # pinned exactly: 2.x changed the Python API (no Relation.fetchone)
 pytest==9.2.0
