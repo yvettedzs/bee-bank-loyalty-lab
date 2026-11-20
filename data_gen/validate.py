@@ -1,0 +1,358 @@
+"""Check the generated data: row counts, value ranges, business rules and planted effects.
+
+Usage (from the repo root):
+    python -m data_gen.validate                  # full checks on data/raw
+    python -m data_gen.validate --structure-only # skip statistical checks (small test runs)
+
+This is the ONLY code allowed to read ground_truth.json and ground_truth_segments.parquet.
+Exits with code 1 if any check fails.
+"""
+import argparse
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import duckdb
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+
+from data_gen import config
+
+ROOT = Path(__file__).resolve().parent.parent
+TABLES = ["customers", "current_accounts", "programme_registrations", "products", "product_offers",
+          "product_holdings", "partners", "partner_transactions", "beeeuro_ledger", "campaigns",
+          "campaign_assignment", "app_sessions"]
+AMOUNT_COLS = {"beeeuro_ledger": "amount_be", "partner_transactions": "amount_eur"}
+EARN_TYPES = ["earn_partner", "earn_product", "earn_campaign"]
+
+
+@dataclass
+class Check:
+    group: str
+    name: str
+    passed: bool
+    detail: str = ""
+
+
+class Report:
+    def __init__(self):
+        self.checks: list[Check] = []
+
+    def add(self, group, name, passed, detail=""):
+        self.checks.append(Check(group, name, bool(passed), detail))
+
+    @property
+    def ok(self) -> bool:
+        return all(c.passed for c in self.checks)
+
+    def print(self):
+        group = None
+        for c in self.checks:
+            if c.group != group:
+                group = c.group
+                print(f"\n== {group} ==")
+            print(f"  [{'PASS' if c.passed else 'FAIL'}] {c.name}" + (f"  ({c.detail})" if c.detail else ""))
+        n_fail = sum(not c.passed for c in self.checks)
+        print(f"\n{len(self.checks) - n_fail}/{len(self.checks)} checks passed.")
+
+
+# --- Loading -------------------------------------------------------------------------
+
+def load(raw: Path) -> dict[str, pd.DataFrame]:
+    """Load every table with DuckDB. Amounts become integer cents (exact)."""
+    con = duckdb.connect()
+    data = {}
+    for t in TABLES:
+        path = (raw / f"{t}.parquet").as_posix()
+        if t in AMOUNT_COLS:
+            col = AMOUNT_COLS[t]
+            q = f"SELECT * EXCLUDE ({col}), CAST({col} * 100 AS BIGINT) AS cents FROM read_parquet('{path}')"
+        else:
+            q = f"SELECT * FROM read_parquet('{path}')"
+        data[t] = con.sql(q).df()
+    return data
+
+
+def dedupe_ledger(ledger: pd.DataFrame) -> pd.DataFrame:
+    """Drop re-sent earns: same content, different ledger_id (keep the first id)."""
+    key = ["member_id", "entry_type", "source_id", "action_ts", "cents"]
+    is_earn = ledger["entry_type"].isin(EARN_TYPES)
+    earns = ledger[is_earn].sort_values("ledger_id").drop_duplicates(key)
+    return pd.concat([earns, ledger[~is_earn]]).sort_values(["credited_ts", "ledger_id"]).reset_index(drop=True)
+
+
+def qualifying_earns(ledger: pd.DataFrame) -> pd.DataFrame:
+    """MAE earns: product/partner/campaign earns not reversed within 30 days (action dates)."""
+    earns = ledger[ledger["entry_type"].isin(EARN_TYPES)]
+    rev = ledger.loc[ledger["entry_type"] == "reversal", ["reverses_ledger_id", "action_ts"]]
+    rev = rev.rename(columns={"reverses_ledger_id": "ledger_id", "action_ts": "reversed_ts"})
+    earns = earns.merge(rev, on="ledger_id", how="left")
+    days = (earns["reversed_ts"].dt.normalize() - earns["action_ts"].dt.normalize()).dt.days
+    return earns[~(earns["reversed_ts"].notna() & (days <= 30))]
+
+
+# --- Checks ----------------------------------------------------------------------------
+
+def check_files(r: Report, raw: Path, truth_dir: Path):
+    g = "Files and synthetic labels"
+    for t in TABLES + ["ground_truth_segments"]:
+        path = (truth_dir if t == "ground_truth_segments" else raw) / f"{t}.parquet"
+        meta = pq.read_schema(path).metadata or {}
+        r.add(g, f"{t} tagged synthetic_data=true", meta.get(b"synthetic_data") == b"true")
+    r.add(g, "data/raw/README.md labels the data as synthetic",
+          "SYNTHETIC" in (raw / "README.md").read_text(encoding="utf-8"))
+    for t, col in AMOUNT_COLS.items():
+        typ = pq.read_schema(raw / f"{t}.parquet").field(col).type
+        r.add(g, f"{t}.{col} stored as decimal(12,2)", str(typ) == "decimal128(12, 2)", str(typ))
+
+
+def check_row_counts(r: Report, d: dict):
+    g = "Row counts (full run)"
+    for t, (lo, hi) in config.EXPECTED_ROWS.items():
+        n = len(d[t])
+        r.add(g, f"{t}: {n:,}", lo <= n <= hi, f"expected {lo:,}-{hi:,}")
+
+
+def check_keys(r: Report, d: dict, truth: dict):
+    g = "Keys and referential integrity"
+    for t, k in [("customers", "customer_id"), ("current_accounts", "account_id"),
+                 ("programme_registrations", "customer_id"), ("product_holdings", "holding_id"),
+                 ("partners", "partner_id"), ("app_sessions", "session_id"), ("beeeuro_ledger", "ledger_id"),
+                 ("campaign_assignment", "customer_id")]:
+        r.add(g, f"{t}.{k} unique", d[t][k].is_unique)
+
+    tx = d["partner_transactions"]
+    n_dup_tx = int(tx.duplicated().sum())
+    r.add(g, "partner_transactions: exact duplicate rows match ground truth", n_dup_tx == truth["data_quality"]["partner_txn_duplicate_rows"],
+          f"{n_dup_tx:,} duplicates")
+    r.add(g, "partner_transactions: txn_id unique after removing exact duplicates", tx.drop_duplicates()["txn_id"].is_unique)
+
+    led = d["beeeuro_ledger"]
+    n_dup_led = len(led) - len(dedupe_ledger(led))
+    r.add(g, "beeeuro_ledger: re-sent earns match ground truth", n_dup_led == truth["data_quality"]["ledger_duplicate_rows"],
+          f"{n_dup_led:,} duplicates")
+
+    cust = set(d["customers"]["customer_id"])
+    members = set(d["programme_registrations"]["customer_id"])
+    fks = [
+        ("current_accounts.main_holder_id", set(d["current_accounts"]["main_holder_id"]), cust),
+        ("programme_registrations.customer_id", members, cust),
+        ("beeeuro_ledger.member_id", set(led["member_id"]), members),
+        ("partner_transactions.partner_id", set(tx["partner_id"]), set(d["partners"]["partner_id"])),
+        ("partner_transactions.account_id", set(tx["account_id"]), set(d["current_accounts"]["account_id"])),
+        ("product_holdings.product_code", set(d["product_holdings"]["product_code"]), set(d["products"]["product_code"])),
+        ("campaign_assignment.customer_id", set(d["campaign_assignment"]["customer_id"]), members),
+        ("beeeuro_ledger.reverses_ledger_id", set(led["reverses_ledger_id"].dropna()), set(led["ledger_id"])),
+        ("app_sessions.customer_id", set(d["app_sessions"]["customer_id"]), cust),
+    ]
+    for name, child, parent in fks:
+        missing = len(child - parent)
+        r.add(g, f"{name} -> parent exists", missing == 0, f"{missing} missing" if missing else "")
+
+
+def check_ranges(r: Report, d: dict):
+    g = "Value ranges"
+    start = pd.Timestamp(config.START)
+    end = pd.Timestamp(config.END) + pd.Timedelta(days=1)
+    led = d["beeeuro_ledger"]
+    tx = d["partner_transactions"]
+
+    r.add(g, "ledger action_ts inside the 18-month window", led["action_ts"].between(start, end, inclusive="left").all())
+    r.add(g, "partner txn_ts inside the window", tx["txn_ts"].between(start, end, inclusive="left").all())
+    r.add(g, "partner amounts > 0", (tx["cents"] > 0).all())
+    rate = d["partners"]["cashback_rate"]
+    r.add(g, "partner cashback rates between 1% and 15%", rate.between(0.01, 0.15).all())
+
+    sign_ok = (
+        (led.loc[led["entry_type"].isin(EARN_TYPES + ["goodwill"]), "cents"] > 0).all()
+        and (led.loc[led["entry_type"].isin(["redeem", "year_end_conversion", "reversal"]), "cents"] < 0).all()
+    )
+    r.add(g, "ledger signs: earns/goodwill > 0; redeem/conversion/reversal < 0", sign_ok)
+
+    lag_h = (led["credited_ts"] - led["action_ts"]).dt.total_seconds() / 3600
+    delayed = led["entry_type"].isin(EARN_TYPES + ["reversal", "goodwill"])
+    r.add(g, "credit lag of earns/reversals between 0 and 48h",
+          lag_h[delayed].between(0, config.MAX_CREDIT_LAG_HOURS).all(), f"max {lag_h[delayed].max():.2f}h")
+    r.add(g, "redemptions and conversions are instant", (lag_h[~delayed] == 0).all())
+
+    # Partner cashback = spend x rate, rounded to cents
+    p = led[led["entry_type"] == "earn_partner"].merge(
+        tx.drop_duplicates()[["txn_id", "partner_id", "cents"]].rename(columns={"txn_id": "source_id", "cents": "spend"}),
+        on="source_id").merge(d["partners"][["partner_id", "cashback_rate"]], on="partner_id")
+    expected = np.floor(p["spend"] * p["cashback_rate"] + 0.5).astype(int)
+    r.add(g, "partner earn = spend x cashback rate (to the cent)", (expected == p["cents"]).all())
+
+    # Members: adults at registration, main holders only
+    reg = d["programme_registrations"].merge(d["customers"], on="customer_id")
+    age = (reg["registered_at"] - pd.to_datetime(reg["birth_date"])).dt.days / 365.25
+    r.add(g, "all members aged 18+ at registration", (age >= 18).all(), f"youngest {age.min():.2f}")
+    second = set(d["current_accounts"]["second_holder_id"].dropna())
+    r.add(g, "joint-account second holders never registered", not (second & set(reg["customer_id"])))
+
+
+def check_rules(r: Report, d: dict):
+    g = "Business rules"
+    led = dedupe_ledger(d["beeeuro_ledger"])
+
+    # Running balance per member, credits before debits at equal timestamps
+    led = led.assign(order=(led["cents"] < 0).astype(int)).sort_values(["member_id", "credited_ts", "order", "ledger_id"])
+    led["balance"] = led.groupby("member_id")["cents"].cumsum()
+    r.add(g, "balances never go negative", (led["balance"] >= 0).all(), f"min {led['balance'].min() / 100:.2f}")
+
+    conv = led[led["entry_type"] == "year_end_conversion"]
+    r.add(g, "year-end conversion takes the whole balance (balance after = 0)", (conv["balance"] == 0).all(),
+          f"{len(conv):,} conversions")
+    dates = conv["action_ts"].dt.strftime("%m-%d")
+    r.add(g, "conversions only on 31 December", (dates == "12-31").all())
+
+    # Product rewards: new product, opened during the offer, by a registered member
+    h = d["product_holdings"]
+    pe = led[led["entry_type"].isin(["earn_product", "earn_campaign"])].merge(
+        h.rename(columns={"holding_id": "source_id"}), on="source_id").merge(d["product_offers"], on=["offer_id", "product_code"])
+    opened = pe["opened_at"].dt.normalize()
+    in_offer = (opened >= pd.to_datetime(pe["start_date"])) & (opened <= pd.to_datetime(pe["end_date"]))
+    r.add(g, "product earns only inside the offer period", in_offer.all(), f"{len(pe):,} product/campaign earns")
+    earlier = h.merge(pe[["customer_id", "product_code", "opened_at"]], on=["customer_id", "product_code"], suffixes=("", "_earn"))
+    r.add(g, "product earns only for products not held before", not (earlier["opened_at"] < earlier["opened_at_earn"]).any())
+    reg = pe.merge(d["programme_registrations"], left_on="member_id", right_on="customer_id", suffixes=("", "_r"))
+    r.add(g, "product earns only after registration", (reg["registered_at"] <= reg["opened_at"]).all())
+    camp = led[led["entry_type"] == "earn_campaign"].merge(d["campaign_assignment"], left_on="member_id", right_on="customer_id")
+    r.add(g, "campaign payouts only to the treatment group", (camp["group"] == "treatment").all() and len(camp) > 0,
+          f"{len(camp):,} payouts of {config.CAMPAIGN_REWARD} BE€")
+
+    # Redemptions happen in the app: a 'redeem' session just before each one
+    s = d["app_sessions"]
+    rs = s[s["action"] == "redeem"]
+    red = led[led["entry_type"] == "redeem"]
+    r.add(g, "every redemption has an in-app 'redeem' session", len(rs) == len(red), f"{len(red):,} redemptions")
+
+    # Joint accounts: second holders' purchases credit the main holder
+    tx = d["partner_transactions"].drop_duplicates()
+    acc = d["current_accounts"]
+    j = tx.merge(acc, on="account_id")
+    j = j[j["customer_id"] == j["second_holder_id"]]
+    credited = led[led["entry_type"] == "earn_partner"].merge(j[["txn_id", "main_holder_id"]], left_on="source_id", right_on="txn_id")
+    r.add(g, "joint accounts: second holder's earns go to the main holder",
+          len(credited) > 0 and (credited["member_id"] == credited["main_holder_id"]).all(), f"{len(credited):,} earns")
+
+
+def check_effects(r: Report, d: dict, truth: dict, segments: pd.DataFrame):
+    g = "Planted effects and calibration"
+    led = dedupe_ledger(d["beeeuro_ledger"])
+    reg = d["programme_registrations"]
+
+    # Funnel: recomputed from raw data
+    q = qualifying_earns(led)
+    first = q.groupby("member_id")["action_ts"].min().rename("first_earn")
+    m = reg.merge(first, left_on="customer_id", right_index=True, how="left")
+    days = (m["first_earn"].dt.normalize() - m["registered_at"].dt.normalize()).dt.days
+    mature = (pd.Timestamp(config.END) - m["registered_at"].dt.normalize()).dt.days >= 120
+    w120 = float((days[mature] <= 120).mean())
+    ever = float(m["first_earn"].notna().mean())
+    r.add(g, f"earn within 120 days of registration: {w120:.1%}", abs(w120 - config.TARGET_EARN_WITHIN_120D) <= 0.015,
+          f"target {config.TARGET_EARN_WITHIN_120D:.0%} +/-1.5pp")
+    r.add(g, f"ever earned by end of window: {ever:.1%}", abs(ever - config.TARGET_EVER_EARN) <= 0.02,
+          f"target {config.TARGET_EVER_EARN:.0%} +/-2pp")
+    r.add(g, "funnel matches ground truth", abs(w120 - truth["funnel"]["earn_within_120d_share"]) < 0.001
+          and abs(ever - truth["funnel"]["ever_earn_share"]) < 0.001)
+
+    # Consistency: sleeper share ~ never-earn share
+    sleeper = float((segments["segment"] == "sleeper").mean())
+    gap = (sleeper - (1 - ever)) * 100
+    r.add(g, f"sleeper share {sleeper:.1%} ~ never-earn share {1 - ever:.1%}", abs(gap) <= 3, f"gap {gap:+.1f}pp, limit 3pp")
+
+    # Segments: shares
+    shares = segments["segment"].value_counts(normalize=True)
+    for s, target in config.SEGMENT_SHARES.items():
+        r.add(g, f"segment {s}: {shares.get(s, 0):.1%}", abs(shares.get(s, 0) - target) <= 0.015, f"target {target:.0%}")
+
+    # Segments: behaviour profiles differ in the planted direction
+    seg = segments.set_index("customer_id")["segment"]
+    led_s = led.assign(segment=led["member_id"].map(seg))
+    n_members = segments["segment"].value_counts()
+    per_member = lambda mask: led_s[mask].groupby("segment").size() / n_members
+    partner_rate = per_member(led_s["entry_type"] == "earn_partner")
+    product_rate = per_member(led_s["entry_type"].isin(["earn_product", "earn_campaign"]))
+    earned = led_s[led_s["entry_type"].isin(EARN_TYPES + ["goodwill"])].groupby("segment")["cents"].sum()
+    converted = -led_s[led_s["entry_type"] == "year_end_conversion"].groupby("segment")["cents"].sum()
+    redeemed = -led_s[led_s["entry_type"] == "redeem"].groupby("segment")["cents"].sum()
+    never = 1 - m.assign(segment=m["customer_id"].map(seg)).groupby("segment")["first_earn"].apply(lambda x: x.notna().mean())
+    r.add(g, "partner shoppers make the most partner earns per member", partner_rate.idxmax() == "partner_shopper",
+          ", ".join(f"{k} {v:.1f}" for k, v in partner_rate.items()))
+    r.add(g, "product collectors earn most from products per member", product_rate.idxmax() == "product_collector")
+    r.add(g, "cash-out hoarders convert the largest share of earned BE€", (converted / earned).idxmax() == "cash_out_hoarder",
+          ", ".join(f"{k} {v:.0%}" for k, v in (converted / earned).items()))
+    r.add(g, "partner shoppers redeem the largest share in the app", (redeemed / earned).idxmax() == "partner_shopper",
+          ", ".join(f"{k} {v:.0%}" for k, v in (redeemed / earned).items()))
+    r.add(g, "sleepers have the highest never-earn share", never.idxmax() == "sleeper")
+
+    # Campaign: randomized 80/20, observed uplift close to +3pp
+    ca = d["campaign_assignment"]
+    holdout = float((ca["group"] == "holdout").mean())
+    r.add(g, f"campaign holdout share {holdout:.1%}", abs(holdout - config.HOLDOUT_SHARE) <= 0.005)
+    h = d["product_holdings"]
+    start, end = pd.Timestamp(config.CAMPAIGN_START), pd.Timestamp(config.CAMPAIGN_END) + pd.Timedelta(days=1)
+    sav = h[(h["product_code"] == "SAVINGS") & (h["opened_at"] >= start) & (h["opened_at"] < end)]
+    ca = ca.assign(opened=ca["customer_id"].isin(set(sav["customer_id"])))
+    rates = ca.groupby("group")["opened"].mean()
+    diff = (rates["treatment"] - rates["holdout"]) * 100
+    c = truth["campaign"]["overall"]
+    r.add(g, f"campaign: observed uplift {diff:.2f}pp vs true {config.TRUE_AVG_UPLIFT * 100:.0f}pp",
+          abs(diff - config.TRUE_AVG_UPLIFT * 100) <= c["expected_ci95_half_width_pp"],
+          f"within the expected 95% CI half-width {c['expected_ci95_half_width_pp']:.2f}pp")
+    r.add(g, "campaign observed rates match ground truth", abs(diff - c["observed_diff_pp"]) < 0.01)
+    widths = {s: v["expected_ci95_width_pp"] for s, v in truth["campaign"]["by_segment"].items()}
+    r.add(g, "ground truth has a CI width for every segment", set(widths) == set(config.SEGMENTS) and all(w > 0 for w in widths.values()),
+          ", ".join(f"{k} {v:.1f}pp" for k, v in widths.items()))
+
+    # Partner cashback calibration
+    tx = d["partner_transactions"].drop_duplicates()
+    avg = led.loc[led["entry_type"] == "earn_partner", "cents"].sum() / tx["cents"].sum()
+    r.add(g, f"average partner cashback {avg:.2%}", abs(avg - config.TARGET_AVG_CASHBACK) <= 0.005, "target ~6% +/-0.5pp")
+
+    # Planted data-quality issues are present
+    dq = truth["data_quality"]
+    earns = led[led["entry_type"].isin(EARN_TYPES)]
+    late = int((earns["action_ts"].dt.to_period("M") != earns["credited_ts"].dt.to_period("M")).sum())
+    r.add(g, f"late credits crossing month end: {late:,}", late > 0 and late == dq["earns_credited_in_later_month"])
+    rev = led[led["entry_type"] == "reversal"].merge(led[["ledger_id", "action_ts"]], left_on="reverses_ledger_id",
+                                                    right_on="ledger_id", suffixes=("", "_earn"))
+    rdays = (rev["action_ts"].dt.normalize() - rev["action_ts_earn"].dt.normalize()).dt.days
+    r.add(g, f"reversals within 30 days: {(rdays <= 30).sum():,}, after 30 days: {(rdays > 30).sum():,}",
+          (rdays <= 30).sum() == dq["reversals_within_30d"] and (rdays > 30).sum() == dq["reversals_after_30d"] > 0)
+    r.add(g, f"goodwill credits: {(led['entry_type'] == 'goodwill').sum()}", (led["entry_type"] == "goodwill").sum() == dq["goodwill_credits"])
+    joint = float(d["current_accounts"]["is_joint"].mean())
+    r.add(g, f"joint accounts: {joint:.1%} of current accounts", abs(joint - config.SHARE_JOINT_ACCOUNTS) <= 0.005)
+
+
+def run(raw: Path, truth_dir: Path, structure_only: bool = False) -> Report:
+    r = Report()
+    truth = json.loads((truth_dir / "ground_truth.json").read_text(encoding="utf-8"))
+    segments = pd.read_parquet(truth_dir / "ground_truth_segments.parquet")
+    d = load(raw)
+    check_files(r, raw, truth_dir)
+    if len(d["customers"]) == config.N_CUSTOMERS:
+        check_row_counts(r, d)
+    check_keys(r, d, truth)
+    check_ranges(r, d)
+    check_rules(r, d)
+    if not structure_only:
+        check_effects(r, d, truth, segments)
+    return r
+
+
+def main():
+    p = argparse.ArgumentParser(description="Validate the synthetic Bee Bank data.")
+    p.add_argument("--raw", type=Path, default=ROOT / "data" / "raw")
+    p.add_argument("--truth-dir", type=Path, default=ROOT / "data_gen")
+    p.add_argument("--structure-only", action="store_true", help="skip statistical checks")
+    args = p.parse_args()
+    report = run(args.raw, args.truth_dir, args.structure_only)
+    report.print()
+    sys.exit(0 if report.ok else 1)
+
+
+if __name__ == "__main__":
+    main()

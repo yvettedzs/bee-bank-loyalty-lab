@@ -1,0 +1,139 @@
+# Bee Bank Loyalty Lab
+
+A portfolio project that shows the core skills of a loyalty-programme data analyst:
+KPI design, funnel and journey analysis, campaign measurement against a control group,
+segmentation, and turning the findings into recommendations for management.
+
+## Working rules for Claude Code in this repo
+
+1. **Plan first.** For every task, start by reading the relevant files and writing a
+   plan: what you will change, which files, and how you will test it.
+2. **Ask for approval.** End the plan with a clear question and stop. Do not create,
+   edit or delete any file until I reply with explicit approval (e.g. "approved" or "go").
+3. **Build only what was approved.** If you find that the plan needs to change while
+   building, stop and ask again.
+4. **Report back.** After building, list every file changed, show the test results,
+   and flag anything uncertain. Also suggest a git commit message.
+5. **Never** commit, push or delete files unless I ask for it.
+
+### Also
+- Build in phases (see below). Finish and check one phase before starting the next.
+- Keep things simple and readable. This is a portfolio piece: code and SQL are part of
+  the story, so prefer clear names and short comments over clever tricks.
+- If a requirement here is unclear or conflicts with another, ask before guessing.
+
+## Ground rules
+
+- **Everything is synthetic.** Bee Bank and BeeEuro are fictional. Label every dataset,
+  chart and page as "synthetic data".
+- Never use the name, logo, colours or brand look of any real bank.
+- Fix the random seed so every run gives the same data.
+
+## The fictional setting
+
+- **Bee Bank:** a retail bank with a mobile banking app and personal EUR current accounts.
+- **BeeEuro (BE€):** the loyalty coin customers collect. **1 BeeEuro = €1**, fixed.
+- **Who can join:** customers aged 18+ with a Bee Bank personal current account. They
+  register in the app (opt-in).
+- **How customers earn:**
+  - by taking up a *new* Bee Bank product during an offer period (products they already
+    hold don't earn). Rewards are whole amounts sized to the product's value to the bank,
+    e.g. **50 BE€ for opening a savings account**, less for lighter actions.
+  - by buying from partners: cashback as a percentage of the spend.
+  - BeeEuros are usually credited within ~48 hours of the action.
+- **How customers spend:** as in-app cash back. The customer pays full price, chooses to
+  redeem, and BeeEuros are credited back as EUR. Redemption happens only in the app.
+- **Expiry and cash-out:** BeeEuros never expire. At year end the customer can convert
+  the **whole** balance to EUR; partial conversion isn't allowed.
+- **Joint accounts:** coins go to the main account holder, who alone can redeem them.
+- Balances are kept to 2 decimals (cents).
+
+## North Star: Monthly Active Earners (MAE)
+
+**Definition:** the number of distinct registered BeeEuro members with at least one
+qualifying earn event in a calendar month.
+
+**Rules**
+- Counts: any BeeEuro credit from a bank product, partner purchase or campaign.
+- Excludes: redemptions, year-end conversion to EUR, manual goodwill credits,
+  and earns reversed within 30 days (e.g. refunded purchase, cancelled product).
+- Date: the customer's action date, not the credit date (credits can arrive ~48h late).
+- Month close: final figure published at month end + 3 days, so late credits land.
+- Joint accounts: counted once, for the main account holder (who receives the coins).
+
+**Companion ratio:** MAE rate = MAE ÷ registered members at month end.
+
+**Guardrails** (MAE must not be pushed up with cheap giveaways):
+- Cost per MAE = BeeEuros issued ÷ MAE
+- Incremental share = share of earns caused by the programme, measured against a holdout
+- In-app redemption rate = BeeEuros spent in the app vs. left for year-end cash-out
+- BeeEuro liability = outstanding unspent balance in €
+
+**Input KPIs:** activation rate (registered → first earn), time to first earn,
+earn → redeem conversion, repeat-earn rate.
+
+## Synthetic data spec
+
+- 20,000 customers, 18 months of activity.
+- Tables (at minimum): customers, programme registrations, products held / opened,
+  partners, partner transactions, BeeEuro ledger (earn, redeem, reversal, goodwill,
+  year-end conversion), campaign assignment, app sessions.
+- **Planted effects** (the analysis must recover these; keep the true values in a
+  separate `data_gen/ground_truth.json`, never read by the analysis code):
+  - **Campaign:** "50 BE€ for opening a savings account". Randomized, with a 10% holdout.
+    True uplift +3 percentage points on the savings-account opening rate.
+  - **4 hidden behavioural segments:** cash-out hoarders, partner shoppers,
+    product collectors, sleepers. Each has its own earn, redeem and cash-out patterns.
+  - **A funnel leak:** a clear drop between registration and first earn.
+- **Realistic noise and data-quality issues to plant:** duplicate events, late credits
+  (up to ~48h, some across month end), reversed earns, joint accounts.
+- **Calibrate to public benchmarks** and note them in the docs as calibration sources:
+  about 17% of programme triers go on to earn (Erste Moneyback, Hungary, 2022);
+  about 6% average cashback at partners (NatWest MyRewards, UK, 2022).
+
+## Phases
+
+1. **Data generator** (`data_gen/`). Output: Parquet/CSV files in `data/raw/` and
+   `ground_truth.json`. Check: row counts, value ranges, planted effects present.
+2. **SQL models + KPI dictionary** (`sql/`, `docs/`). DuckDB: staging → star schema →
+   KPI views, MAE first. Write `docs/kpi_dictionary.md` **before** the KPI SQL.
+   Add `docs/data_quality.md` with checks for the planted issues.
+3. **Analyses** (`analysis/`):
+   - funnel and monthly cohort retention
+   - campaign: naive vs. incremental conversion against the holdout, confidence
+     intervals, **cost per incremental savings account** (all 50 BE€ payouts ÷ extra
+     accounts the campaign caused), uplift model to find persuadable customers
+   - segmentation: recover the 4 behavioural segments
+   - check every result against `ground_truth.json` and report the gap
+4. **Power BI prep** (`powerbi/`). Star-schema CSVs plus DAX measure definitions for
+   MAE, MAE rate and the guardrails. I build the .pbix myself.
+5. **Story page** (`story/`). A single self-contained HTML page with 5 chapters:
+   1. What does success look like? (KPI tree, MAE)
+   2. Where do customers drop out? (funnel, cohorts)
+   3. Did the campaign work? (holdout, uplift, cost per incremental account)
+   4. Who are our customers? (segments)
+   5. So what should we do? (3 recommendations)
+
+   Plus `story/management_memo.md`: a one-page memo with the 3 recommendations.
+
+## Repo structure
+
+```
+bee-bank-loyalty-lab/
+├── CLAUDE.md
+├── README.md
+├── data_gen/   # Python: generator + ground_truth.json
+├── data/       # raw/ and processed/ (git-ignored if large)
+├── sql/        # DuckDB: staging → star schema → KPI views
+├── analysis/   # funnel, cohorts, campaign + uplift, segmentation
+├── powerbi/    # star-schema CSVs + DAX measures
+├── story/      # HTML story page + management memo
+└── docs/       # KPI dictionary, data quality, calibration sources, future data needs
+```
+
+## Tech stack
+
+- Python 3.11+, pandas or polars, numpy, DuckDB, scikit-learn, statsmodels
+  (scikit-uplift or causalml if needed for the uplift model).
+- Charts: Plotly or Vega-Lite, embedded in the story page.
+- Use a virtual environment and keep `requirements.txt` up to date.

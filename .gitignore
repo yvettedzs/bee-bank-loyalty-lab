@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated data: rebuild with `python -m data_gen.generate`
+data/raw/*
+!data/raw/README.md
+data/processed/*

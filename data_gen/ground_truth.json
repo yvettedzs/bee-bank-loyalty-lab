@@ -1,0 +1,201 @@
+{
+  "note": "SYNTHETIC DATA. True values planted by the generator. Only validate.py may read this file.",
+  "seed": 20240701,
+  "window": {
+    "start": "2024-07-01",
+    "end": "2025-12-31"
+  },
+  "n_customers": 40000,
+  "funnel": {
+    "definition": "first qualifying earn (product/partner/campaign, not reversed within 30 days), by action date",
+    "registered_members": 23258,
+    "members_with_120d_exposure": 21538,
+    "earn_within_120d_share": 0.1693,
+    "target_earn_within_120d_share": 0.17,
+    "ever_earn_share": 0.6019,
+    "target_ever_earn_share": 0.6,
+    "never_earn_share": 0.3981,
+    "sleeper_share": 0.4027,
+    "sleeper_minus_never_earn_pp": 0.46,
+    "never_earn_share_by_segment": {
+      "cash_out_hoarder": 0.1057,
+      "partner_shopper": 0.0906,
+      "product_collector": 0.1205,
+      "sleeper": 0.8357
+    },
+    "median_days_to_first_earn": 168.0
+  },
+  "campaign": {
+    "campaign_id": "CMP_SAVINGS_50",
+    "design": "randomized, 80/20 treatment/holdout, eligible = members registered before start without a savings account",
+    "target_avg_uplift_pp": 3.0,
+    "holdout_share_realized": 0.2,
+    "overall": {
+      "n_eligible": 12505,
+      "n_treatment": 10004,
+      "n_holdout": 2501,
+      "baseline_rate": 0.0461,
+      "true_uplift_pp": 3.0,
+      "expected_treatment_rate": 0.0761,
+      "realized_uplift_pp_potential_outcomes": 2.847,
+      "observed_rate_treatment": 0.0737,
+      "observed_rate_holdout": 0.0424,
+      "observed_diff_pp": 3.129,
+      "expected_ci95_half_width_pp": 0.973,
+      "expected_ci95_width_pp": 1.945
+    },
+    "by_segment": {
+      "cash_out_hoarder": {
+        "n_eligible": 2566,
+        "n_treatment": 2048,
+        "n_holdout": 518,
+        "baseline_rate": 0.05,
+        "true_uplift_pp": 3.356,
+        "expected_treatment_rate": 0.0836,
+        "realized_uplift_pp_potential_outcomes": 3.001,
+        "observed_rate_treatment": 0.0825,
+        "observed_rate_holdout": 0.0444,
+        "observed_diff_pp": 3.812,
+        "expected_ci95_half_width_pp": 2.227,
+        "expected_ci95_width_pp": 4.454
+      },
+      "partner_shopper": {
+        "n_eligible": 3151,
+        "n_treatment": 2510,
+        "n_holdout": 641,
+        "baseline_rate": 0.04,
+        "true_uplift_pp": 2.684,
+        "expected_treatment_rate": 0.0668,
+        "realized_uplift_pp_potential_outcomes": 2.602,
+        "observed_rate_treatment": 0.0665,
+        "observed_rate_holdout": 0.0343,
+        "observed_diff_pp": 3.221,
+        "expected_ci95_half_width_pp": 1.804,
+        "expected_ci95_width_pp": 3.609
+      },
+      "product_collector": {
+        "n_eligible": 1867,
+        "n_treatment": 1501,
+        "n_holdout": 366,
+        "baseline_rate": 0.12,
+        "true_uplift_pp": 10.067,
+        "expected_treatment_rate": 0.2207,
+        "realized_uplift_pp_potential_outcomes": 9.266,
+        "observed_rate_treatment": 0.2092,
+        "observed_rate_holdout": 0.1038,
+        "observed_diff_pp": 10.537,
+        "expected_ci95_half_width_pp": 3.935,
+        "expected_ci95_width_pp": 7.87
+      },
+      "sleeper": {
+        "n_eligible": 4921,
+        "n_treatment": 3945,
+        "n_holdout": 976,
+        "baseline_rate": 0.02,
+        "true_uplift_pp": 0.336,
+        "expected_treatment_rate": 0.0234,
+        "realized_uplift_pp_potential_outcomes": 0.488,
+        "observed_rate_treatment": 0.0221,
+        "observed_rate_holdout": 0.0236,
+        "observed_diff_pp": -0.151,
+        "expected_ci95_half_width_pp": 0.997,
+        "expected_ci95_width_pp": 1.994
+      }
+    },
+    "true_uplift_pp_by_age_band": {
+      "18-34": 4.183,
+      "35-54": 3.002,
+      "55+": 1.792
+    },
+    "uplift_scale_factor": 0.033556,
+    "ci_note": "expected 95% CI for (treatment rate - holdout rate) using true rates and realized group sizes; segment differences smaller than these widths are not distinguishable from noise",
+    "payouts_count": 737,
+    "payouts_be": 36850,
+    "payouts_reversed_count": 24,
+    "incremental_accounts_in_treatment_potential_outcomes": 279,
+    "expected_cost_per_incremental_account_eur": 126.92,
+    "realized_cost_per_incremental_account_eur": 132.08,
+    "cost_note": "all 50 BE€ payouts (gross, before cancellations) / extra accounts caused in the treatment group"
+  },
+  "segments": {
+    "target_shares": {
+      "cash_out_hoarder": 0.2,
+      "partner_shopper": 0.25,
+      "product_collector": 0.15,
+      "sleeper": 0.4
+    },
+    "counts": {
+      "cash_out_hoarder": 4663,
+      "partner_shopper": 5761,
+      "product_collector": 3469,
+      "sleeper": 9365
+    },
+    "realized_shares": {
+      "cash_out_hoarder": 0.2005,
+      "partner_shopper": 0.2477,
+      "product_collector": 0.1492,
+      "sleeper": 0.4027
+    },
+    "behaviour": {
+      "cash_out_hoarder": {
+        "partner_txn_per_active_month": 2.5,
+        "monthly_redeem_prob": 0.04,
+        "year_end_convert_prob": 0.85,
+        "offer_take_up_prob": 0.08,
+        "monthly_lapse_prob": 0.03
+      },
+      "partner_shopper": {
+        "partner_txn_per_active_month": 6.0,
+        "monthly_redeem_prob": 0.55,
+        "year_end_convert_prob": 0.15,
+        "offer_take_up_prob": 0.05,
+        "monthly_lapse_prob": 0.02
+      },
+      "product_collector": {
+        "partner_txn_per_active_month": 1.0,
+        "monthly_redeem_prob": 0.25,
+        "year_end_convert_prob": 0.45,
+        "offer_take_up_prob": 0.35,
+        "monthly_lapse_prob": 0.04
+      },
+      "sleeper": {
+        "partner_txn_per_active_month": 0.4,
+        "monthly_redeem_prob": 0.1,
+        "year_end_convert_prob": 0.35,
+        "offer_take_up_prob": 0.01,
+        "monthly_lapse_prob": 0.25
+      }
+    },
+    "file": "data_gen/ground_truth_segments.parquet"
+  },
+  "partner_cashback": {
+    "target_avg_rate": 0.06,
+    "realized_avg_rate_spend_weighted": 0.061
+  },
+  "data_quality": {
+    "ledger_duplicate_rows": 6955,
+    "ledger_duplicate_rule": "same entry_type + source_id + member_id + action_ts + amount, different ledger_id",
+    "partner_txn_duplicate_rows": 4673,
+    "partner_txn_duplicate_rule": "exact duplicate rows (same txn_id)",
+    "earns_credited_in_later_month": 14061,
+    "earns_credited_in_later_year": 1701,
+    "max_credit_lag_hours": 48.0,
+    "reversals_total": 12948,
+    "reversals_within_30d": 11763,
+    "reversals_after_30d": 1185,
+    "reversals_waived_after_year_end_conversion": 107,
+    "refunded_partner_txns": 12828,
+    "goodwill_credits": 300,
+    "goodwill_be": 3050,
+    "joint_accounts": 2878,
+    "partner_txns_by_second_holder": 16673,
+    "customers_without_current_account": 1141,
+    "customers_under_18_at_start": 1054,
+    "members_registered_after_turning_18_in_window": 519,
+    "members_opted_out": 416
+  },
+  "calibration_sources": {
+    "earn_within_120d": "Erste Moneyback, Hungary, 2022: ~17% of programme triers go on to earn (~4 months)",
+    "partner_cashback": "NatWest MyRewards, UK, 2022: ~6% average cashback at partners"
+  }
+}
