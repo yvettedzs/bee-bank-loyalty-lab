@@ -1,8 +1,10 @@
 """Build the DuckDB warehouse from the synthetic raw files.
 
 Runs every .sql file in sql/<layer>/ in file-name order, layer by layer:
-    staging -> core -> kpi -> dq
+    staging -> core -> dq -> kpi
+(dq comes before kpi because cost per MAE uses the unrecovered-refunds check.)
 `{raw}` inside the SQL is replaced with the folder of raw Parquet files.
+Staging, core and dq are tables; kpi are views on top of them.
 
 Usage (from the repo root):
     python -m sql.build                       # data/raw -> data/processed/bee_bank.duckdb
@@ -18,7 +20,7 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = Path(__file__).resolve().parent
-LAYERS = ["staging", "core", "kpi", "dq"]
+LAYERS = ["staging", "core", "dq", "kpi"]
 
 
 def sql_files() -> list[Path]:

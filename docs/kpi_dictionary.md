@@ -16,8 +16,9 @@ follows these definitions exactly. If the two ever disagree, the dictionary wins
 | **Void** | The earn was undone. Either its ledger entry is reversed, or the underlying purchase was refunded or the product cancelled. The void date is the earlier of the reversal's action date and the refund or cancellation date. Voids can happen without a reversal row: refunds that came after the earn was cashed out at year end were not clawed back. |
 | **Voided within 30 days** | void date − action date ≤ 30 calendar days. |
 | **Month close** | The end of the 3rd day after month end. For example, January closes at 23:59:59 on 3 February. Anything credited or recorded by then is "known at close". |
-| **Qualifying earn (published)** | An earn credit with an action date in the month, credited by the close, and **not** voided within 30 days by a void known at close. |
-| **Qualifying earn (restated)** | An earn credit that is not voided within 30 days, using all data. This is final once 30 days have passed since the action date. |
+| **Member on the action date** | Registered on or before the action date, and not opted out: no opt-out, or an opt-out date later than the action date. Earns credited to opted-out members are a control failure (see `docs/data_quality.md`) and never count. |
+| **Qualifying earn (published)** | An earn credit by a member on the action date, with an action date in the month, credited by the close, and **not** voided within 30 days by a void known at close. |
+| **Qualifying earn (restated)** | An earn credit by a member on the action date that is not voided within 30 days, using all data. This is final once 30 days have passed since the action date. |
 | **Joint accounts** | BE€ always go to the main holder. A second holder's purchase counts for the main holder, once. |
 | **Data end** | Actions, refunds and cancellations run to **31 Dec 2025**. Credits run to 2 Jan 2026. Anything after 31 Dec 2025 is unknown. |
 
@@ -27,6 +28,7 @@ Many KPIs wait for something to happen within a window: 30 days for a void, 120 
 
 - Every KPI view that has a window carries a **`window_complete`** column. It is `false` when the window ends after 31 Dec 2025.
 - Rows with `window_complete = false` are still shown, but marked *incomplete*. They are left out of headline averages, trend lines and targets.
+- In the views, a **headline rate** with an incomplete window is **NULL**. A `*_to_date` column shows what has been observed so far, for information only. Counts such as MAE keep their value but carry the flag. Every view also has a plain-language **`status`** column (for example *final*, or *incomplete: 120-day window runs past data end*) for use in charts and Power BI.
 - Charts and Power BI must show these rows as incomplete (for example hatched or greyed out), never as a drop.
 
 | KPI | Window | Complete when | Incomplete rows in this data |
@@ -55,11 +57,12 @@ BE€ liability (a balance at a point in time) and campaign incremental share (i
 - **Excludes:**
   - redemptions, year-end conversions and goodwill credits
   - earns voided within 30 days that are known at close
+  - earns made when the member wasn't registered or had opted out
   - re-sent duplicate entries
 - **Date logic:** by action date, not credit date. Published at month close (M + 3 days).
 - **Companion columns:**
   - `mae_restated`: the same count using the restated qualifying earns
-  - `restatement_gap = mae_restated − mae_published`: always ≤ 0, because voids only remove earners
+  - `restatement_gap = mae_restated − mae_published`: ≤ 0. The restated count removes every void within 30 days, and every credit lands before the close (lag ≤ 48h), so restating can only remove earners
   - `published_window_complete` and `restated_window_complete` (see *Incomplete windows*)
 - **SQL:** `kpi_mae_monthly`. `kpi_mae_close_check` adds a naive count by credit date at month end, to show why the close rule matters.
 
@@ -113,6 +116,7 @@ BE€ liability (a balance at a point in time) and campaign incremental share (i
 - **Formula:** the sum of all ledger entries (after removing duplicates) credited by month end.
 - **Date logic:** by **credit** date, because this is an accounting balance. Late credits land in the month they arrive.
 - **Expected shape:** it builds up during the year and drops sharply after each 31 Dec conversion.
+- **Note on Dec 2024:** month-end liability rises slightly (74.6k € → 76.8k €) even though 49,954 € was converted on 31 Dec. This is real, not a bug. Liability grew about 50k € during December, peaking at 125.2k € on 30 Dec. In 2024 most balances belonged to partner shoppers (55% of BE€), and only 15% of them converted. The daily balance drops from 125.2k € to 76.8k € on 31 Dec.
 - **SQL:** `kpi_liability_monthly`.
 
 ---

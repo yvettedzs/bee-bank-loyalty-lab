@@ -42,18 +42,27 @@ def earns_with_voids(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFr
     return earns
 
 
-def qualifying_earns(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
-    """Earns that count for MAE: product, partner or campaign earns that were not
-    voided (reversed, refunded or cancelled) within 30 days of the action date.
+def qualifying_earns(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame,
+                     people: pd.DataFrame) -> pd.DataFrame:
+    """Earns that count for MAE: product, partner or campaign earns made while the
+    member was registered and not opted out (on the action date), and not voided
+    (reversed, refunded or cancelled) within 30 days of the action date.
     Goodwill does not count."""
     earns = earns_with_voids(ledger, tx, holdings)
     voided_30 = earns["void_ts"].notna() & (_days_between(earns["void_ts"], earns["action_ts"]) <= 30)
-    return earns[~voided_30.to_numpy()]
+    return earns[~voided_30.to_numpy() & _member_on_action_date(earns, people)]
+
+
+def _member_on_action_date(earns: pd.DataFrame, people: pd.DataFrame) -> np.ndarray:
+    action = earns["action_ts"].dt.normalize()
+    reg = pd.Series(people["reg_ts"].to_numpy()[earns["member_idx"]], index=earns.index).dt.normalize()
+    opt = pd.Series(people["opt_out_ts"].to_numpy()[earns["member_idx"]], index=earns.index).dt.normalize()
+    return ((reg <= action) & (opt.isna() | (action < opt))).to_numpy()
 
 
 def funnel_truth(people: pd.DataFrame, ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> dict:
     members = people[people["registered"]]
-    q = qualifying_earns(ledger, tx, holdings)
+    q = qualifying_earns(ledger, tx, holdings, people)
     first = q.groupby("member_idx")["action_ts"].min()
     first_earn = members.index.to_series().map(first)
     days_to_first = _days_between(first_earn, members["reg_ts"])
@@ -64,8 +73,8 @@ def funnel_truth(people: pd.DataFrame, ledger: pd.DataFrame, tx: pd.DataFrame, h
     ever = first_earn.notna().to_numpy()
     sleeper = (members["segment"] == "sleeper").to_numpy()
     return {
-        "definition": "first qualifying earn (product/partner/campaign, not reversed, refunded or cancelled "
-                      "within 30 days of the action date), by action date",
+        "definition": "first qualifying earn (product/partner/campaign, made while registered and not opted out, "
+                      "not reversed, refunded or cancelled within 30 days of the action date), by action date",
         "registered_members": int(len(members)),
         "members_with_120d_exposure": int(mature.sum()),
         "earn_within_120d_share": round(float(within_120[mature].mean()), 4),
@@ -183,6 +192,24 @@ def dq_truth(people, ledger, tx, holdings, waived_count, n_ledger_dups, n_txn_du
         "customers_under_18_at_start": int((people["age_at_start"] < 18).sum()),
         "members_registered_after_turning_18_in_window": int(people["turned_18_in_window"].sum()),
         "members_opted_out": int(people["opt_out_ts"].notna().sum()),
+        "entries_after_opt_out": _entries_after_opt_out(people, ledger),
+        "entries_after_opt_out_note": "control failure found by validation (not planted on purpose): "
+                                      "product rewards credited to opted-out members, then spent",
+    }
+
+
+def _entries_after_opt_out(people: pd.DataFrame, ledger: pd.DataFrame) -> dict:
+    opt = pd.Series(people["opt_out_ts"].to_numpy()[ledger["member_idx"]], index=ledger.index)
+    after = ledger[opt.notna() & (ledger["action_ts"] >= opt)]
+    earns = after[after["entry_type"].str.startswith("earn_")]
+    return {
+        "total": int(len(after)),
+        "earns": int(len(earns)),
+        "earns_be": round(float(earns["amount_cents"].sum()) / 100, 2),
+        "members_credited": int(earns["member_idx"].nunique()),
+        "redemptions": int((after["entry_type"] == "redeem").sum()),
+        "conversions": int((after["entry_type"] == "year_end_conversion").sum()),
+        "members_with_any_entry": int(after["member_idx"].nunique()),
     }
 
 

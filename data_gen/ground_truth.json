@@ -7,21 +7,21 @@
   },
   "n_customers": 40000,
   "funnel": {
-    "definition": "first qualifying earn (product/partner/campaign, not reversed, refunded or cancelled within 30 days of the action date), by action date",
+    "definition": "first qualifying earn (product/partner/campaign, made while registered and not opted out, not reversed, refunded or cancelled within 30 days of the action date), by action date",
     "registered_members": 23258,
     "members_with_120d_exposure": 21538,
-    "earn_within_120d_share": 0.1693,
+    "earn_within_120d_share": 0.1692,
     "target_earn_within_120d_share": 0.17,
-    "ever_earn_share": 0.6019,
+    "ever_earn_share": 0.6017,
     "target_ever_earn_share": 0.6,
-    "never_earn_share": 0.3981,
+    "never_earn_share": 0.3983,
     "sleeper_share": 0.4027,
-    "sleeper_minus_never_earn_pp": 0.46,
+    "sleeper_minus_never_earn_pp": 0.44,
     "never_earn_share_by_segment": {
       "cash_out_hoarder": 0.1057,
       "partner_shopper": 0.0906,
       "product_collector": 0.1205,
-      "sleeper": 0.8357
+      "sleeper": 0.8361
     },
     "median_days_to_first_earn": 168.0
   },
@@ -201,7 +201,17 @@
     "customers_without_current_account": 1141,
     "customers_under_18_at_start": 1054,
     "members_registered_after_turning_18_in_window": 519,
-    "members_opted_out": 416
+    "members_opted_out": 416,
+    "entries_after_opt_out": {
+      "total": 13,
+      "earns": 4,
+      "earns_be": 120.0,
+      "members_credited": 4,
+      "redemptions": 7,
+      "conversions": 2,
+      "members_with_any_entry": 5
+    },
+    "entries_after_opt_out_note": "control failure found by validation (not planted on purpose): product rewards credited to opted-out members, then spent"
   },
   "calibration_sources": {
     "earn_within_120d": "Erste Moneyback, Hungary, 2022: ~17% of programme triers go on to earn (~4 months)",

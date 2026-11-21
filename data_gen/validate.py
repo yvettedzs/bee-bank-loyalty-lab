@@ -3,6 +3,7 @@
 Usage (from the repo root):
     python -m data_gen.validate                  # full checks on data/raw
     python -m data_gen.validate --structure-only # skip statistical checks (small test runs)
+    python -m data_gen.validate --sql            # check the DuckDB warehouse (run sql.build first)
 
 This is the ONLY code allowed to read ground_truth.json and ground_truth_segments.parquet.
 Exits with code 1 if any check fails.
@@ -26,6 +27,7 @@ TABLES = ["customers", "current_accounts", "programme_registrations", "products"
           "campaign_assignment", "app_sessions"]
 AMOUNT_COLS = {"beeeuro_ledger": "amount_be", "partner_transactions": "amount_eur"}
 EARN_TYPES = ["earn_partner", "earn_product", "earn_campaign"]
+KNOWN_ENTRIES_AFTER_OPT_OUT = 13   # control failure documented in docs/data_quality.md
 
 
 @dataclass
@@ -98,12 +100,19 @@ def earns_with_voids(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFr
     return earns
 
 
-def qualifying_earns(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame) -> pd.DataFrame:
-    """MAE earns: product/partner/campaign earns not voided (reversed, refunded or
+def qualifying_earns(ledger: pd.DataFrame, tx: pd.DataFrame, holdings: pd.DataFrame,
+                     registrations: pd.DataFrame) -> pd.DataFrame:
+    """MAE earns: product/partner/campaign earns made while the member was registered
+    and not opted out (on the action date), and not voided (reversed, refunded or
     cancelled) within 30 days of the action date."""
     earns = earns_with_voids(ledger, tx, holdings)
     days = (earns["void_ts"].dt.normalize() - earns["action_ts"].dt.normalize()).dt.days
-    return earns[~(earns["void_ts"].notna() & (days <= 30))]
+    reg = registrations.set_index("customer_id")
+    action = earns["action_ts"].dt.normalize()
+    registered = earns["member_id"].map(reg["registered_at"]).dt.normalize() <= action
+    opted_out = earns["member_id"].map(reg["opted_out_at"]).dt.normalize()
+    member = registered & (opted_out.isna() | (action < opted_out))
+    return earns[~(earns["void_ts"].notna() & (days <= 30)) & member]
 
 
 # --- Checks ----------------------------------------------------------------------------
@@ -257,7 +266,7 @@ def check_effects(r: Report, d: dict, truth: dict, segments: pd.DataFrame):
     reg = d["programme_registrations"]
 
     # Funnel: recomputed from raw data
-    q = qualifying_earns(led, d["partner_transactions"], d["product_holdings"])
+    q = qualifying_earns(led, d["partner_transactions"], d["product_holdings"], reg)
     first = q.groupby("member_id")["action_ts"].min().rename("first_earn")
     m = reg.merge(first, left_on="customer_id", right_index=True, how="left")
     days = (m["first_earn"].dt.normalize() - m["registered_at"].dt.normalize()).dt.days
@@ -345,6 +354,67 @@ def check_effects(r: Report, d: dict, truth: dict, segments: pd.DataFrame):
     r.add(g, f"joint accounts: {joint:.1%} of current accounts", abs(joint - config.SHARE_JOINT_ACCOUNTS) <= 0.005)
 
 
+def check_sql(r: Report, db: Path, truth: dict):
+    """Compare the DuckDB warehouse (Phase 2) with the ground truth.
+
+    The SQL never reads the ground truth; this is where the two meet.
+    """
+    con = duckdb.connect(str(db), read_only=True)
+    one = lambda sql: con.execute(sql).fetchone()[0]
+    dq = truth["data_quality"]
+
+    g = "SQL data-quality checks vs ground truth"
+    summary = {row[0]: (row[1], row[2]) for row in
+               con.execute("SELECT check_name, rows_affected, be_impact FROM dq_summary").fetchall()}
+    expected = {
+        "duplicate_ledger_earns": dq["ledger_duplicate_rows"],
+        "duplicate_partner_txns": dq["partner_txn_duplicate_rows"],
+        "late_credits_next_month": dq["earns_credited_in_later_month"],
+        "late_credits_next_year": dq["earns_credited_in_later_year"],
+        "reversals_within_30d": dq["reversals_within_30d"],
+        "reversals_after_30d": dq["reversals_after_30d"],
+        "unrecovered_refunds": dq["unrecovered_refunds"]["count"],
+        "goodwill_credits": dq["goodwill_credits"],
+        "joint_accounts": dq["joint_accounts"],
+        "second_holder_purchases": dq["partner_txns_by_second_holder"],
+        "opt_outs": dq["members_opted_out"],
+        "credit_lag_over_48h": 0,
+        "negative_balances": 0,
+        # Known control failure found by validation (docs/data_quality.md): 4 opted-out
+        # members were credited 120 BE€, then 7 redemptions and 2 conversions followed.
+        # Expect exactly 13 so any change (better or worse) is noticed.
+        "entries_after_opt_out": KNOWN_ENTRIES_AFTER_OPT_OUT,
+    }
+    r.add(g, "ground truth agrees on entries after opt-out",
+          dq["entries_after_opt_out"]["total"] == KNOWN_ENTRIES_AFTER_OPT_OUT,
+          f"ground truth {dq['entries_after_opt_out']['total']}")
+    for name, exp in expected.items():
+        found = summary.get(name, (None, None))[0]
+        r.add(g, f"{name}: {found}", found == exp, f"expected {exp}")
+    unrec_be = float(summary["unrecovered_refunds"][1])
+    r.add(g, f"unrecovered refunds cost: {unrec_be:,.2f} BE€", abs(unrec_be - dq["unrecovered_refunds"]["be"]) < 0.005,
+          f"expected {dq['unrecovered_refunds']['be']:,.2f}")
+
+    g = "SQL KPIs vs ground truth"
+    # Funnel on the same population as the ground truth: members with >= 120 days in the window
+    w120 = one("""SELECT avg((days_to_first_earn IS NOT NULL AND days_to_first_earn <= 120)::INT)
+                  FROM kpi_member_first_earn WHERE date_diff('day', registration_date, DATE '2025-12-31') >= 120""")
+    ever = one("SELECT avg((first_earn_date IS NOT NULL)::INT) FROM kpi_member_first_earn")
+    r.add(g, f"earn within 120 days (SQL): {w120:.2%}", abs(w120 - truth["funnel"]["earn_within_120d_share"]) < 0.0005,
+          f"truth {truth['funnel']['earn_within_120d_share']:.2%}")
+    r.add(g, f"ever earned (SQL): {ever:.2%}", abs(ever - truth["funnel"]["ever_earn_share"]) < 0.0005,
+          f"truth {truth['funnel']['ever_earn_share']:.2%}")
+    c = truth["campaign"]["overall"]
+    n_t, n_h, uplift = con.execute("SELECT n_treatment, n_holdout, uplift_pp FROM kpi_campaign_incremental_share").fetchone()
+    r.add(g, f"campaign groups (SQL): {n_t:,} treatment / {n_h:,} holdout",
+          (n_t, n_h) == (c["n_treatment"], c["n_holdout"]))
+    r.add(g, f"campaign observed uplift (SQL): {uplift:.2f}pp", abs(uplift - c["observed_diff_pp"]) < 0.01,
+          f"truth observed {c['observed_diff_pp']:.2f}pp, true {c['true_uplift_pp']:.2f}pp")
+    payouts = one("SELECT payouts FROM kpi_campaign_incremental_share")
+    r.add(g, f"campaign payouts (SQL): {payouts}", payouts == truth["campaign"]["payouts_count"])
+    con.close()
+
+
 def run(raw: Path, truth_dir: Path, structure_only: bool = False) -> Report:
     r = Report()
     truth = json.loads((truth_dir / "ground_truth.json").read_text(encoding="utf-8"))
@@ -366,8 +436,15 @@ def main():
     p.add_argument("--raw", type=Path, default=ROOT / "data" / "raw")
     p.add_argument("--truth-dir", type=Path, default=ROOT / "data_gen")
     p.add_argument("--structure-only", action="store_true", help="skip statistical checks")
+    p.add_argument("--sql", action="store_true", help="check the DuckDB warehouse instead of the raw files")
+    p.add_argument("--db", type=Path, default=ROOT / "data" / "processed" / "bee_bank.duckdb")
     args = p.parse_args()
-    report = run(args.raw, args.truth_dir, args.structure_only)
+    if args.sql:
+        truth = json.loads((args.truth_dir / "ground_truth.json").read_text(encoding="utf-8"))
+        report = Report()
+        check_sql(report, args.db, truth)
+    else:
+        report = run(args.raw, args.truth_dir, args.structure_only)
     report.print()
     sys.exit(0 if report.ok else 1)
 

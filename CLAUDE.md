@@ -54,7 +54,8 @@ segmentation, and turning the findings into recommendations for management.
 qualifying earn event in a calendar month.
 
 **Rules**
-- Counts: any BeeEuro credit from a bank product, partner purchase or campaign.
+- Counts: any BeeEuro credit from a bank product, partner purchase or campaign, but only
+  if the member was registered and not opted out on the action date.
 - Excludes: redemptions, year-end conversion to EUR, manual goodwill credits, and
   earns where, within 30 days of the action date, **either** the ledger entry is
   reversed **or** the underlying purchase or product is refunded or cancelled. The
