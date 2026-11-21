@@ -139,10 +139,17 @@ def campaign_truth(campaign: pd.DataFrame, ledger: pd.DataFrame, extra: dict) ->
         "payouts_count": int(len(payouts)),
         "payouts_be": int(payouts["amount_cents"].sum() // 100),
         "payouts_reversed_count": int(len(payouts_reversed)),
-        "incremental_accounts_in_treatment_potential_outcomes": incremental_treated,
-        "expected_cost_per_incremental_account_eur": round(float(exp_cost), 2),
-        "realized_cost_per_incremental_account_eur": round(float(payouts["amount_cents"].sum() / 100 / max(incremental_treated, 1)), 2),
-        "cost_note": "all 50 BE€ payouts (gross, before cancellations) / extra accounts caused in the treatment group",
+        "incremental_accounts_in_treatment_true": incremental_treated,
+        "true_uplift_in_treatment_pp": round(incremental_treated / len(t) * 100, 3),
+        "true_cost_per_incremental_account_eur": round(float(payouts["amount_cents"].sum() / 100 / max(incremental_treated, 1)), 2),
+        "expected_cost_per_incremental_account_eur_population": round(float(exp_cost), 2),
+        "cost_definition": "all 50 BE€ payouts (gross, before cancellations) / extra accounts the campaign caused "
+                           "in the treatment group",
+        "cost_note": "true_cost uses the TRUE extra accounts in this sample (sum of Y1 - Y0 over the treatment group, "
+                     "known only to the generator). An analysis must ESTIMATE the extra accounts from the holdout: "
+                     "n_treatment x (treatment rate - holdout rate). Same definition; the estimate differs from the "
+                     "true value by holdout sampling noise, so the true value should fall inside the estimate's 95% CI. "
+                     "expected_cost_..._population uses the true opening probabilities instead of realized outcomes.",
     }
 
 

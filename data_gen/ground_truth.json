@@ -112,10 +112,12 @@
     "payouts_count": 737,
     "payouts_be": 36850,
     "payouts_reversed_count": 24,
-    "incremental_accounts_in_treatment_potential_outcomes": 279,
-    "expected_cost_per_incremental_account_eur": 126.92,
-    "realized_cost_per_incremental_account_eur": 132.08,
-    "cost_note": "all 50 BE€ payouts (gross, before cancellations) / extra accounts caused in the treatment group"
+    "incremental_accounts_in_treatment_true": 279,
+    "true_uplift_in_treatment_pp": 2.789,
+    "true_cost_per_incremental_account_eur": 132.08,
+    "expected_cost_per_incremental_account_eur_population": 126.92,
+    "cost_definition": "all 50 BE€ payouts (gross, before cancellations) / extra accounts the campaign caused in the treatment group",
+    "cost_note": "true_cost uses the TRUE extra accounts in this sample (sum of Y1 - Y0 over the treatment group, known only to the generator). An analysis must ESTIMATE the extra accounts from the holdout: n_treatment x (treatment rate - holdout rate). Same definition; the estimate differs from the true value by holdout sampling noise, so the true value should fall inside the estimate's 95% CI. expected_cost_..._population uses the true opening probabilities instead of realized outcomes."
   },
   "segments": {
     "target_shares": {

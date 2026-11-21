@@ -101,6 +101,7 @@ BE€ liability (a balance at a point in time) and campaign incremental share (i
 - **Companion columns:** opening rates per group, incremental accounts = n_treatment × (rate difference), payouts.
 - **Grain:** campaign.
 - **Note:** This is campaign-level only. There is no programme-level holdout, so the share of *all* earns that the programme causes can't be measured yet. See `docs/future_data_needs.md`. Confidence intervals and the cost per incremental account come in Phase 3.
+- **Cost per incremental savings account** (Phase 3): all 50 BE€ payouts, gross and before cancellations, ÷ the extra accounts the campaign caused in the treatment group. The extra accounts are **estimated** from the holdout as n_treatment × (treatment rate − holdout rate), with a 95% CI. The generator's ground truth uses the same definition, but with the *true* number of extra accounts, which only a simulation can know. The two differ by holdout sampling noise: in this data 117.73 € is estimated (CI 91.55–172.60 €) and 132.08 € is true.
 - **SQL:** `kpi_campaign_incremental_share`.
 
 ### 5. In-app redemption rate

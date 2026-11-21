@@ -1,0 +1,284 @@
+{
+  "note": "SYNTHETIC DATA. Phase 3 results, computed from the warehouse only.",
+  "funnel": {
+    "earn_within_120d_share": 0.1692,
+    "ever_earned_share": 0.6017,
+    "median_days_to_first_earn": 168.0,
+    "members_with_120d_exposure": 21538,
+    "stages": [
+      {
+        "stage": "Customers",
+        "count": 40000,
+        "rate_base": null,
+        "rate": null
+      },
+      {
+        "stage": "Eligible (adult main holder of a current account)",
+        "count": 35733,
+        "rate_base": "Customers",
+        "rate": 0.8933
+      },
+      {
+        "stage": "Registered (all)",
+        "count": 23258,
+        "rate_base": "Eligible (adult main holder of a current account)",
+        "rate": 0.6509
+      },
+      {
+        "stage": "Registered by 31 Aug 2025 (120-day window complete)",
+        "count": 21538,
+        "rate_base": null,
+        "rate": null
+      },
+      {
+        "stage": "First earn within 120 days",
+        "count": 3644,
+        "rate_base": "Registered by 31 Aug 2025 (120-day window complete)",
+        "rate": 0.1692
+      },
+      {
+        "stage": "First earn by 31 Dec 2025",
+        "count": 13905,
+        "rate_base": "Registered by 31 Aug 2025 (120-day window complete)",
+        "rate": 0.6456
+      },
+      {
+        "stage": "Redeemed in the app at least once",
+        "count": 9970,
+        "rate_base": "First earn by 31 Dec 2025",
+        "rate": 0.717
+      },
+      {
+        "stage": "Repeat earner (2+ active months)",
+        "count": 12167,
+        "rate_base": "First earn by 31 Dec 2025",
+        "rate": 0.875
+      }
+    ]
+  },
+  "segmentation": {
+    "features": [
+      "never_earned",
+      "active_share",
+      "partner_earns_per_active_month",
+      "product_earns",
+      "partner_share_of_earned",
+      "redeem_share_of_earned",
+      "convert_share_of_earned",
+      "sessions_per_month"
+    ],
+    "k": 4,
+    "silhouette_by_k": [
+      {
+        "k": 2,
+        "silhouette": 0.4826
+      },
+      {
+        "k": 3,
+        "silhouette": 0.4954
+      },
+      {
+        "k": 4,
+        "silhouette": 0.5106
+      },
+      {
+        "k": 5,
+        "silhouette": 0.4903
+      },
+      {
+        "k": 6,
+        "silhouette": 0.4169
+      },
+      {
+        "k": 7,
+        "silhouette": 0.4146
+      },
+      {
+        "k": 8,
+        "silhouette": 0.4246
+      }
+    ],
+    "best_k_by_silhouette": 4,
+    "full_window_shares": {
+      "cash_out_hoarder": 0.1633,
+      "partner_shopper": 0.2895,
+      "product_collector": 0.1467,
+      "sleeper": 0.4006
+    },
+    "pre_campaign_shares": {
+      "cash_out_hoarder": 0.2354,
+      "partner_shopper": 0.1711,
+      "product_collector": 0.0789,
+      "sleeper": 0.5145
+    }
+  },
+  "campaign": {
+    "n_treatment": 10004,
+    "n_holdout": 2501,
+    "openers_treatment": 737,
+    "openers_holdout": 106,
+    "rate_treatment": 0.0737,
+    "rate_holdout": 0.0424,
+    "naive_accounts_attributed": 737,
+    "naive_cost_per_account_eur": 50.0,
+    "uplift_pp": 3.129,
+    "uplift_ci95_pp": [
+      2.134,
+      4.023
+    ],
+    "incremental_accounts": 313.0,
+    "incremental_accounts_ci95": [
+      213.5,
+      402.5
+    ],
+    "share_of_payouts_to_people_who_would_have_opened_anyway": 0.5753,
+    "campaign_incremental_share": 0.4247,
+    "payouts_be": 36850.0,
+    "cost_per_incremental_account_eur": 117.73,
+    "cost_per_incremental_account_ci95_eur": [
+      91.55,
+      172.6
+    ]
+  },
+  "uplift_model": {
+    "approach": "T-learner (one classifier per group), 5-fold cross-fitting, features known before 1 Apr 2025",
+    "features": [
+      "age",
+      "tenure_years",
+      "is_joint_account",
+      "months_member",
+      "region_Central",
+      "region_East",
+      "region_North",
+      "region_South",
+      "region_West",
+      "partner_earns",
+      "product_earns",
+      "active_months",
+      "never_earned",
+      "active_share",
+      "partner_earns_per_active_month",
+      "product_earns_per_active_month",
+      "earned_be",
+      "partner_share_of_earned",
+      "redeemed_be",
+      "converted_be",
+      "redeem_share_of_earned",
+      "convert_share_of_earned",
+      "n_redemptions",
+      "has_converted",
+      "balance_be",
+      "partner_spend_eur",
+      "sessions_per_month",
+      "hub_views_per_month",
+      "sessions_last_90d",
+      "has_credit_card",
+      "has_investment",
+      "has_home_ins",
+      "has_travel_ins",
+      "has_savings",
+      "n_products"
+    ],
+    "models": {
+      "gradient_boosting": {
+        "qini_coefficient": 0.001958,
+        "top_20pct_observed_uplift_pp": 4.313,
+        "top_20pct_cost_per_incremental_eur": 117.79,
+        "break_even_depth": 0.35,
+        "break_even_cost_per_incremental_eur": 97.87
+      },
+      "logistic": {
+        "qini_coefficient": 0.002861,
+        "top_20pct_observed_uplift_pp": 6.122,
+        "top_20pct_cost_per_incremental_eur": 85.44,
+        "break_even_depth": 0.2,
+        "break_even_cost_per_incremental_eur": 85.44
+      }
+    },
+    "chosen_model": "logistic",
+    "chosen_by": "highest Qini coefficient (out-of-sample)",
+    "overall_observed_uplift_pp": 3.129,
+    "assumed_value_new_savings_account_eur": 100
+  },
+  "uplift_by_age_band": [
+    {
+      "group": "18-34",
+      "n_treatment": 2541,
+      "n_holdout": 628,
+      "rate_treatment": 0.0783,
+      "rate_holdout": 0.035,
+      "uplift_pp": 4.3284,
+      "ci_low_pp": 2.3269,
+      "ci_high_pp": 5.9469,
+      "ci_width_pp": 3.62
+    },
+    {
+      "group": "35-54",
+      "n_treatment": 4645,
+      "n_holdout": 1202,
+      "rate_treatment": 0.0769,
+      "rate_holdout": 0.0516,
+      "uplift_pp": 2.5276,
+      "ci_low_pp": 0.9486,
+      "ci_high_pp": 3.8997,
+      "ci_width_pp": 2.9511
+    },
+    {
+      "group": "55+",
+      "n_treatment": 2818,
+      "n_holdout": 671,
+      "rate_treatment": 0.0642,
+      "rate_holdout": 0.0328,
+      "uplift_pp": 3.1443,
+      "ci_low_pp": 1.3023,
+      "ci_high_pp": 4.6109,
+      "ci_width_pp": 3.3086
+    }
+  ],
+  "uplift_by_pre_campaign_segment": [
+    {
+      "group": "cash_out_hoarder",
+      "n_treatment": 2385,
+      "n_holdout": 603,
+      "rate_treatment": 0.1002,
+      "rate_holdout": 0.0481,
+      "uplift_pp": 5.2117,
+      "ci_low_pp": 2.8981,
+      "ci_high_pp": 7.1319,
+      "ci_width_pp": 4.2338
+    },
+    {
+      "group": "partner_shopper",
+      "n_treatment": 1746,
+      "n_holdout": 423,
+      "rate_treatment": 0.0779,
+      "rate_holdout": 0.0378,
+      "uplift_pp": 4.0067,
+      "ci_low_pp": 1.452,
+      "ci_high_pp": 5.9826,
+      "ci_width_pp": 4.5306
+    },
+    {
+      "group": "product_collector",
+      "n_treatment": 787,
+      "n_holdout": 195,
+      "rate_treatment": 0.1385,
+      "rate_holdout": 0.0718,
+      "uplift_pp": 6.6706,
+      "ci_low_pp": 1.6362,
+      "ci_high_pp": 10.5249,
+      "ci_width_pp": 8.8887
+    },
+    {
+      "group": "sleeper",
+      "n_treatment": 5086,
+      "n_holdout": 1280,
+      "rate_treatment": 0.0497,
+      "rate_holdout": 0.0367,
+      "uplift_pp": 1.3026,
+      "ci_low_pp": -0.0024,
+      "ci_high_pp": 2.402,
+      "ci_width_pp": 2.4044
+    }
+  ]
+}

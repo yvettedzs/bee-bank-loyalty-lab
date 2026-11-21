@@ -1,0 +1,5 @@
+segment,members,share,never_earned,active_share,partner_earns_per_active_month,product_earns,partner_share_of_earned,redeem_share_of_earned,convert_share_of_earned,sessions_per_month,earned_be
+cash_out_hoarder,4580,0.2354,0.0,0.2933,2.5475,0.0,0.9974,0.0491,0.1416,3.4862,27.2263
+partner_shopper,3329,0.1711,0.0,0.4559,5.5178,0.0006,0.9985,0.649,0.0166,6.6946,91.0163
+product_collector,1536,0.0789,0.0,0.3971,2.3899,1.1204,0.4326,0.3012,0.177,4.721,69.3999
+sleeper,10011,0.5145,0.9979,0.0002,0.0021,0.0,0.0,0.0019,0.0012,3.0287,0.0614

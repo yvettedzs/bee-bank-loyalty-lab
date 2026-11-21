@@ -1,0 +1,5 @@
+group,n_treatment,n_holdout,rate_treatment,rate_holdout,uplift_pp,ci_low_pp,ci_high_pp,ci_width_pp
+cash_out_hoarder,2385,603,0.1002,0.0481,5.2117,2.8981,7.1319,4.2338
+partner_shopper,1746,423,0.0779,0.0378,4.0067,1.452,5.9826,4.5306
+product_collector,787,195,0.1385,0.0718,6.6706,1.6362,10.5249,8.8887
+sleeper,5086,1280,0.0497,0.0367,1.3026,-0.0024,2.402,2.4044
