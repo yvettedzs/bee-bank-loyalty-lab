@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analysis import campaign, config, data, features, funnel, segmentation
+from analysis import campaign, config, data, features, funnel, profit, segmentation
 
 ANALYSIS_DIR = Path(__file__).resolve().parents[1]
 
@@ -85,6 +85,61 @@ def test_break_even_is_the_deepest_affordable_depth():
     assert marked["depth"].iloc[0] == affordable["depth"].max()
 
 
+# --- Profit framework ------------------------------------------------------------------
+
+def test_return_is_one_at_the_break_even_value():
+    df, _ = _toy_campaign(seed=3)
+    df["net_paid_be"] = df["payout_be"]
+    be = profit.campaign_profit(df, 0)["break_even_value_per_account_eur"]
+    at_be = profit.campaign_profit(df, be)
+    assert at_be["return_per_be"] == pytest.approx(1.0, abs=1e-3)
+    # Only the rounding of the break-even value to the cent is left over
+    assert abs(at_be["incremental_profit_eur"]) <= 0.005 * at_be["incremental_accounts"] + 0.01
+
+
+def test_profit_reconciles_with_cost_per_incremental_account():
+    df, _ = _toy_campaign(seed=4)
+    df["net_paid_be"] = df["payout_be"]          # no cancellations: net = gross
+    p = profit.campaign_profit(df, 100)
+    h = campaign.headline(df)
+    assert p["gross_cost_per_incremental_account_eur"] == pytest.approx(h["cost_per_incremental_account_eur"], abs=0.01)
+    assert p["break_even_value_per_account_eur"] == pytest.approx(h["cost_per_incremental_account_eur"], abs=0.01)
+
+
+@pytest.mark.warehouse
+def test_programme_results_are_labelled_correlational_and_point_to_the_holdout(frames):
+    partner, finding = profit.partner_cashback_economics(frames)
+    products = profit.product_reward_economics(frames, 0.4)
+    for evidence in list(partner["evidence"]) + list(products["evidence"]) + [finding["evidence"]]:
+        assert evidence.startswith("correlational")
+        assert "docs/future_data_needs.md" in evidence and "5%" in evidence
+
+
+@pytest.mark.warehouse
+def test_by_segment_counts_campaign_openings_at_the_measured_share(frames):
+    seg = frames["members"].set_index("member_id")["region"].rename("segment")   # any grouping works here
+    full = profit.programme_by_segment(frames, seg, 1.0)
+    shared = profit.programme_by_segment(frames, seg, 0.4)
+    led = frames["ledger"]
+    reversed_ids = set(led.loc[led["entry_type"] == "reversal", "reverses_ledger_id"])
+    kept_campaign = led[(led["entry_type"] == "earn_campaign") & ~led["ledger_id"].isin(reversed_ids)]
+    campaign_margin = len(kept_campaign) * config.ASSUMED_FIRST_YEAR_MARGIN_EUR["SAVINGS"]
+    diff = full["product_margin_eur"].sum() - shared["product_margin_eur"].sum()
+    assert diff == pytest.approx(campaign_margin * 0.6, abs=0.01)
+    assert (shared["evidence"].str.startswith("correlational")).all()
+
+
+@pytest.mark.warehouse
+def test_partner_scenarios_and_break_even_share(frames):
+    partner, finding = profit.partner_cashback_economics(frames)
+    assert list(partner["partner_funded_share"]) == [0.0, 0.5, 1.0]
+    assert pd.isna(partner.loc[partner["partner_funded_share"] == 1.0, "return_per_be_upper_bound"]).all()
+    assert finding["partner_funded_share_needed_to_break_even"] == pytest.approx(
+        1 - finding["interchange_covers_share_of_cashback"], abs=1e-3)
+    # Interchange is a fraction of a percent, cashback several percent
+    assert finding["average_interchange_rate"] < 0.004 < 0.04 < finding["average_cashback_rate"]
+
+
 # --- Features: no leakage, never-earners handled ------------------------------------------
 
 @pytest.mark.warehouse
@@ -131,7 +186,10 @@ def test_funnel_matches_kpi_views(frames):
     f = funnel.funnel(frames).set_index("stage")["count"]
     assert summary["ever_earned_share"] == pytest.approx(ever_sql, abs=5e-5)
     assert f["Registered (all)"] == members_sql
-    assert f["First earn within 120 days"] < f["First earn by 31 Dec 2025"]
+    assert f["First earn within 120 days"] < f[funnel.EVER_STAGE]
+    # Same definition, two bases: all members (headline) vs members registered by 31 Aug 2025
+    assert summary["ever_earned_share_registered_by_31_aug_2025"] == pytest.approx(
+        f[funnel.EVER_STAGE] / f["Registered by 31 Aug 2025 (120-day window complete)"], abs=5e-5)
 
 
 @pytest.mark.warehouse

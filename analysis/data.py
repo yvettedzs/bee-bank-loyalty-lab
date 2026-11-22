@@ -19,14 +19,15 @@ QUERIES = {
         SELECT customer_id, birth_date, account_role, is_member, registration_date FROM dim_customer""",
     "ledger": """
         SELECT l.ledger_id, l.member_id, l.entry_type, CAST(l.amount_be AS DOUBLE) AS amount_be,
-               l.action_ts, l.credited_ts, l.source_id,
+               l.action_ts, l.credited_ts, l.source_id, l.reverses_ledger_id,
                q.is_qualifying_published, q.is_qualifying_restated
         FROM fct_beeeuro_ledger AS l
         LEFT JOIN kpi_qualifying_earns AS q USING (ledger_id)""",
     "partner_txns": """
-        SELECT member_id, txn_ts, CAST(amount_eur AS DOUBLE) AS amount_eur FROM fct_partner_transaction""",
+        SELECT txn_id, member_id, txn_ts, CAST(amount_eur AS DOUBLE) AS amount_eur, is_refunded, refund_ts
+        FROM fct_partner_transaction""",
     "holdings": """
-        SELECT customer_id AS member_id, product_code, opened_at, closed_at FROM fct_product_opening""",
+        SELECT holding_id, customer_id AS member_id, product_code, opened_at, closed_at FROM fct_product_opening""",
     "sessions": """
         SELECT s.customer_id AS member_id, s.session_start, s.viewed_beeeuro_hub
         FROM fct_app_session AS s JOIN dim_customer AS c ON c.customer_id = s.customer_id
@@ -50,7 +51,7 @@ def connect(db_path: Path = config.DB_PATH) -> duckdb.DuckDBPyConnection:
 
 SORT_KEYS = {
     "members": "member_id", "customers": "customer_id", "ledger": "ledger_id",
-    "partner_txns": "member_id, txn_ts", "holdings": "member_id, product_code, opened_at",
+    "partner_txns": "member_id, txn_ts, txn_id", "holdings": "member_id, product_code, opened_at",
     "sessions": "member_id, session_start", "campaign": "member_id", "first_earn": "member_id",
 }
 

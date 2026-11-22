@@ -4,6 +4,6 @@ Eligible (adult main holder of a current account),35733,Customers,0.8933
 Registered (all),23258,Eligible (adult main holder of a current account),0.6509
 Registered by 31 Aug 2025 (120-day window complete),21538,,
 First earn within 120 days,3644,Registered by 31 Aug 2025 (120-day window complete),0.1692
-First earn by 31 Dec 2025,13905,Registered by 31 Aug 2025 (120-day window complete),0.6456
-Redeemed in the app at least once,9970,First earn by 31 Dec 2025,0.717
-Repeat earner (2+ active months),12167,First earn by 31 Dec 2025,0.875
+First earn by 31 Dec 2025 (members registered by 31 Aug 2025),13905,Registered by 31 Aug 2025 (120-day window complete),0.6456
+Redeemed in the app at least once,9970,First earn by 31 Dec 2025 (members registered by 31 Aug 2025),0.717
+Repeat earner (2+ active months),12167,First earn by 31 Dec 2025 (members registered by 31 Aug 2025),0.875

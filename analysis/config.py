@@ -17,9 +17,40 @@ CV_FOLDS = 5                          # cross-fitting: every score is out-of-sam
 TOP_SHARE = 0.20                      # "persuadables" = top 20% by predicted uplift
 TARGETING_DEPTHS = [round(0.05 * i, 2) for i in range(1, 21)]   # 5%, 10%, ..., 100%
 
-# ASSUMPTION (not from data): the value to Bee Bank of one new savings account
-# opened because of the campaign. Used only to mark where targeting stops paying off.
-ASSUMED_VALUE_NEW_SAVINGS_ACCOUNT_EUR = 100
+# Primary uplift model: logistic regression, the simpler baseline. This choice was
+# fixed after the first run; gradient boosting is always shown alongside it for
+# transparency, not as a competitor to pick from.
+PRIMARY_UPLIFT_MODEL = "logistic"
+UPLIFT_MODELS = ["logistic", "gradient_boosting"]
+
+# ==================================================================================
+# VALUE ASSUMPTIONS: not from data. Labelled placeholders for the profit framework.
+# ==================================================================================
+# First-year margin to Bee Bank of one NEW product. Conservative: BeeEuro rewards
+# are one-off, so only the first year of margin is set against them.
+ASSUMED_FIRST_YEAR_MARGIN_EUR = {
+    "SAVINGS": 100,
+    "CREDIT_CARD": 120,
+    "INVESTMENT": 150,
+    "HOME_INS": 60,
+    "TRAVEL_INS": 15,
+}
+# Interchange the bank earns on partner card spend
+ASSUMED_INTERCHANGE_DEBIT = 0.002     # 0.2%
+ASSUMED_INTERCHANGE_CREDIT = 0.003    # 0.3%
+# Card mix (the data doesn't record which card paid): members holding a Bee Bank
+# credit card on the purchase date pay 50% of partner spend by credit card;
+# everyone else pays 100% by debit card.
+ASSUMED_CREDIT_SHARE_FOR_CARD_HOLDERS = 0.5
+# Share of partner cashback that partners fund (the bank pays the rest)
+ASSUMED_PARTNER_FUNDED_SHARE = 0.5            # base case
+PARTNER_FUNDED_SCENARIOS = [0.0, 0.5, 1.0]    # also shown
+# Sensitivity ranges
+SAVINGS_VALUE_SENSITIVITY_EUR = list(range(50, 201, 10))   # 50 to 200 EUR
+MARGIN_SENSITIVITY_MULTIPLIERS = [0.5, 0.75, 1.0, 1.5, 2.0]  # x each product's placeholder margin
+
+# Kept for the targeting curve: the value of a new savings account
+ASSUMED_VALUE_NEW_SAVINGS_ACCOUNT_EUR = ASSUMED_FIRST_YEAR_MARGIN_EUR["SAVINGS"]
 
 # --- Segmentation ---------------------------------------------------------------------
 N_SEGMENTS = 4

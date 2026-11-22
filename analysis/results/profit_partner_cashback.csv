@@ -1,0 +1,4 @@
+partner_funded_share,is_base_case,partner_spend_eur,interchange_eur,cashback_net_be,bank_paid_be,incremental_profit_upper_bound_eur,return_per_be_upper_bound,note,evidence
+0.0,False,28580144.38,62009.18,1742633.59,1742633.59,-1680624.41,0.0356,,"correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"
+0.5,True,28580144.38,62009.18,1742633.59,871316.79,-809307.61,0.0712,,"correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"
+1.0,False,28580144.38,62009.18,1742633.59,0.0,62009.18,,bank pays nothing: return not defined,"correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"

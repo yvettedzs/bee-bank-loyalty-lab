@@ -46,6 +46,24 @@ BE€ liability (a balance at a point in time) and campaign incremental share (i
 
 ---
 
+## Success measure: incremental profit
+
+The business question is *where should the next BeeEuro go?* MAE measures engagement. These two measure whether it pays.
+
+### S1. Incremental profit
+- **Formula:** margin from behaviour the programme **caused** − **net** BE€ paid by the bank.
+- **Margin:** first-year margin per new product, and interchange on partner spend. All values are labelled assumptions: see `docs/calibration_sources.md`.
+- **Net BE€ paid:** BE€ paid minus reversals. For partner cashback it's only the bank-funded part: cashback × (1 − partner-funded share).
+- **Evidence:** *causal* only where a randomized holdout exists (the savings campaign). Everything at programme level is *correlational*: an upper bound that assumes all behaviour was caused by the programme. The fix is a permanent 5% programme holdout (`docs/future_data_needs.md`, section 1).
+- **SQL / code:** `analysis/profit.py`.
+
+### S2. Return per BeeEuro
+- **Formula:** margin caused ÷ net BE€ paid. Above 1.0 means the BeeEuros pay for themselves.
+- **Break-even value:** the margin per action at which return = 1.0, which is net BE€ paid ÷ extra actions caused. For the savings campaign this is the net version of the cost per incremental account.
+- **Always shown with:** its 95% CI (causal results) or its scenario range (correlational results).
+
+---
+
 ## North Star
 
 ### 1. Monthly Active Earners (MAE)

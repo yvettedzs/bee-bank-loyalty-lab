@@ -31,24 +31,45 @@ EARN_TYPES = ["earn_partner", "earn_product", "earn_campaign"]
 KNOWN_ENTRIES_AFTER_OPT_OUT = 13   # control failure documented in docs/data_quality.md
 
 
+# Failures that were reviewed and accepted by the project owner. A failing check
+# with one of these keys is shown as "ACCEPTED FAILURE" and doesn't fail the run.
+# Only this one check may ever be accepted; any other key raises an error.
+ACCEPTED_FAILURES = {
+    "segmentation_accuracy_ever_earned": "ACCEPTED FAILURE: see analysis/README.md",
+}
+
+
 @dataclass
 class Check:
     group: str
     name: str
     passed: bool
     detail: str = ""
+    accepted_key: str | None = None
+
+    @property
+    def accepted(self) -> bool:
+        return not self.passed and self.accepted_key in ACCEPTED_FAILURES
+
+    @property
+    def status(self) -> str:
+        if self.passed:
+            return "PASS"
+        return ACCEPTED_FAILURES[self.accepted_key] if self.accepted else "FAIL"
 
 
 class Report:
     def __init__(self):
         self.checks: list[Check] = []
 
-    def add(self, group, name, passed, detail=""):
-        self.checks.append(Check(group, name, bool(passed), detail))
+    def add(self, group, name, passed, detail="", accepted_key=None):
+        if accepted_key is not None and accepted_key not in ACCEPTED_FAILURES:
+            raise ValueError(f"{accepted_key!r} is not an accepted failure")
+        self.checks.append(Check(group, name, bool(passed), detail, accepted_key))
 
     @property
     def ok(self) -> bool:
-        return all(c.passed for c in self.checks)
+        return all(c.passed or c.accepted for c in self.checks)
 
     def print(self):
         group = None
@@ -56,9 +77,10 @@ class Report:
             if c.group != group:
                 group = c.group
                 print(f"\n== {group} ==")
-            print(f"  [{'PASS' if c.passed else 'FAIL'}] {c.name}" + (f"  ({c.detail})" if c.detail else ""))
-        n_fail = sum(not c.passed for c in self.checks)
-        print(f"\n{len(self.checks) - n_fail}/{len(self.checks)} checks passed.")
+            print(f"  [{c.status}] {c.name}" + (f"  ({c.detail})" if c.detail else ""))
+        n_pass = sum(c.passed for c in self.checks)
+        n_acc = sum(c.accepted for c in self.checks)
+        print(f"\n{n_pass}/{len(self.checks)} checks passed" + (f", {n_acc} accepted failure(s)." if n_acc else "."))
 
 
 # --- Loading -------------------------------------------------------------------------
@@ -481,13 +503,22 @@ def check_analysis(r: Report, truth: dict, truth_dir: Path) -> list[str]:
            "The truth counts the extra accounts directly (generator only); the analysis estimates them from the holdout.", ""]
 
     # --- Uplift model ---
+    # Profit (reported): the campaign's true return per BE€ at the base-case savings value
+    p = res.get("profit", {}).get("campaign", {}).get("all_targeted")
+    if p:
+        true_return = p["margin_per_account_eur"] * tc["incremental_accounts_in_treatment_true"] / p["net_paid_be"]
+        lo_r, hi_r = p["return_per_be_ci95"]
+        md += [f"Profit (reported): return per BE€ at {p['margin_per_account_eur']} EUR per account is estimated at "
+               f"{p['return_per_be']:.3f} [{lo_r:.3f}, {hi_r:.3f}]; the true value is {true_return:.3f} "
+               f"({'inside' if lo_r <= true_return <= hi_r else 'outside'} the CI).", ""]
+
     g = "Analysis: uplift model"
     um = res["uplift_model"]
-    best = um["chosen_model"]
+    best = um["primary_model"]
     overall = um["overall_observed_uplift_pp"]
     for model, m in um["models"].items():
         is_best = model == best
-        label = f"{model}{' (chosen)' if is_best else ''}"
+        label = f"{model}{' (primary)' if is_best else ''}"
         if is_best:
             r.add(g, f"{label}: top-20% observed uplift {m['top_20pct_observed_uplift_pp']:.2f}pp > overall {overall:.2f}pp",
                   m["top_20pct_observed_uplift_pp"] > overall)
@@ -500,7 +531,9 @@ def check_analysis(r: Report, truth: dict, truth_dir: Path) -> list[str]:
     r.add(g, "predicted uplift ranks sleepers lowest", by_true.idxmin() == "sleeper")
     order = "hoarders > partner shoppers" if by_true["cash_out_hoarder"] > by_true["partner_shopper"] else "partner shoppers > hoarders"
     md += ["## Uplift model", "",
-           f"Chosen model: **{best}** (highest out-of-sample Qini). Overall observed uplift {overall:.2f}pp.", "",
+           f"Primary model: **{best}** ({um['primary_model_reason']}) Overall observed uplift {overall:.2f}pp. "
+           f"Top-20% cost per incremental account across both models: "
+           f"{um['top_20pct_cost_per_incremental_range_eur'][0]:.2f}-{um['top_20pct_cost_per_incremental_range_eur'][1]:.2f} EUR.", "",
            "| Model | Qini coefficient | Top-20% observed uplift | Beats overall |", "|---|---|---|---|"]
     md += [f"| {k} | {v['qini_coefficient']:.5f} | {v['top_20pct_observed_uplift_pp']:.2f}pp | "
            f"{'yes' if v['top_20pct_observed_uplift_pp'] > overall else 'no'} |" for k, v in um["models"].items()]
@@ -513,19 +546,34 @@ def check_analysis(r: Report, truth: dict, truth_dir: Path) -> list[str]:
 
     # --- Segmentation ---
     g = "Analysis: segmentation"
-    md += ["## Segmentation", "", "| Version | Matched accuracy | Accuracy with our names | Adjusted Rand index |", "|---|---|---|---|"]
+    md += ["## Segmentation", "",
+           "Tested: matched accuracy on members who have **ever earned** (minimum 80%). Overall accuracy and the "
+           "ceiling are reported. The 80% bar was set before the ceiling was known.", "",
+           "| Version | Members | Matched accuracy | Accuracy with our names | Adjusted Rand index |",
+           "|---|---|---|---|---|"]
     confusion = []
-    for col, label, test in [("segment_full_window", "full window", True), ("segment_pre_campaign", "pre-campaign", False)]:
-        both = seg_pred[[col]].dropna().join(seg_true, how="inner")
+    full = seg_pred[["segment_full_window", "ever_earned"]].join(seg_true, how="inner")
+    # Ceiling: members whose behaviour can't separate them, by design of the data
+    # (true non-sleepers who never earned look like sleepers; true sleepers who earned look like earners)
+    blind = ((full["segment"] != "sleeper") & ~full["ever_earned"]) | ((full["segment"] == "sleeper") & full["ever_earned"])
+    ceiling = 1 - float(blind.mean())
+    rows = [("segment_full_window", "full window, ever earned (tested)", full[full["ever_earned"]], True),
+            ("segment_full_window", "full window, all members", full, False),
+            ("segment_pre_campaign", "pre-campaign, all members",
+             seg_pred[["segment_pre_campaign"]].dropna().join(seg_true, how="inner"), False)]
+    for col, label, both, test in rows:
         acc, mapping = _matched_accuracy(both["segment"], both[col])
         named = float((both[col] == both["segment"]).mean())
         ari = adjusted_rand_score(both["segment"], both[col])
         if test:
             r.add(g, f"{label}: matched accuracy {acc:.1%}", acc >= MIN_SEGMENT_ACCURACY,
-                  f"minimum {MIN_SEGMENT_ACCURACY:.0%}; with our names {named:.1%}; ARI {ari:.3f}")
-        md.append(f"| {label} ({len(both):,} members) | {acc:.1%} | {named:.1%} | {ari:.3f} |")
-        if col == "segment_full_window":
-            confusion = ["", "Confusion matrix, full window (rows: recovered, columns: true):", "",
+                  f"minimum {MIN_SEGMENT_ACCURACY:.0%}; ceiling {ceiling:.1%}; with our names {named:.1%}; ARI {ari:.3f}",
+                  accepted_key="segmentation_accuracy_ever_earned")
+        md.append(f"| {label} | {len(both):,} | {acc:.1%} | {named:.1%} | {ari:.3f} |")
+        if label == "full window, all members":
+            confusion = ["", f"Ceiling for all members: **{ceiling:.1%}**. {blind.sum():,} members ({blind.mean():.1%}) can't "
+                         "be told apart by behaviour, by design: non-sleepers who never earned, and sleepers who did earn.", "",
+                         "Confusion matrix, full window, all members (rows: recovered, columns: true):", "",
                          _md_table(pd.crosstab(both[col], both["segment"])), ""]
     md += confusion
 
@@ -576,7 +624,7 @@ def main():
         truth = json.loads((args.truth_dir / "ground_truth.json").read_text(encoding="utf-8"))
         report = Report()
         md = check_analysis(report, truth, args.truth_dir)
-        md += ["", "## Checks", ""] + [f"- {'PASS' if c.passed else 'FAIL'}: {c.name}" + (f" ({c.detail})" if c.detail else "")
+        md += ["", "## Checks", ""] + [f"- {c.status}: {c.name}" + (f" ({c.detail})" if c.detail else "")
                                        for c in report.checks]
         (ANALYSIS_RESULTS / "truth_gaps.md").write_text("\n".join(md) + "\n", encoding="utf-8")
         print(f"Gap report written to {ANALYSIS_RESULTS / 'truth_gaps.md'}")

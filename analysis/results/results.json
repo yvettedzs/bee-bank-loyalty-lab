@@ -2,7 +2,10 @@
   "note": "SYNTHETIC DATA. Phase 3 results, computed from the warehouse only.",
   "funnel": {
     "earn_within_120d_share": 0.1692,
+    "earn_within_120d_base": "members with at least 120 days in the window (21,538)",
     "ever_earned_share": 0.6017,
+    "ever_earned_base": "all registered members (23,258)",
+    "ever_earned_share_registered_by_31_aug_2025": 0.6456,
     "median_days_to_first_earn": 168.0,
     "members_with_120d_exposure": 21538,
     "stages": [
@@ -37,7 +40,7 @@
         "rate": 0.1692
       },
       {
-        "stage": "First earn by 31 Dec 2025",
+        "stage": "First earn by 31 Dec 2025 (members registered by 31 Aug 2025)",
         "count": 13905,
         "rate_base": "Registered by 31 Aug 2025 (120-day window complete)",
         "rate": 0.6456
@@ -45,13 +48,13 @@
       {
         "stage": "Redeemed in the app at least once",
         "count": 9970,
-        "rate_base": "First earn by 31 Dec 2025",
+        "rate_base": "First earn by 31 Dec 2025 (members registered by 31 Aug 2025)",
         "rate": 0.717
       },
       {
         "stage": "Repeat earner (2+ active months)",
         "count": 12167,
-        "rate_base": "First earn by 31 Dec 2025",
+        "rate_base": "First earn by 31 Dec 2025 (members registered by 31 Aug 2025)",
         "rate": 0.875
       }
     ]
@@ -180,23 +183,31 @@
       "n_products"
     ],
     "models": {
-      "gradient_boosting": {
-        "qini_coefficient": 0.001958,
-        "top_20pct_observed_uplift_pp": 4.313,
-        "top_20pct_cost_per_incremental_eur": 117.79,
-        "break_even_depth": 0.35,
-        "break_even_cost_per_incremental_eur": 97.87
-      },
       "logistic": {
         "qini_coefficient": 0.002861,
         "top_20pct_observed_uplift_pp": 6.122,
         "top_20pct_cost_per_incremental_eur": 85.44,
         "break_even_depth": 0.2,
         "break_even_cost_per_incremental_eur": 85.44
+      },
+      "gradient_boosting": {
+        "qini_coefficient": 0.001958,
+        "top_20pct_observed_uplift_pp": 4.313,
+        "top_20pct_cost_per_incremental_eur": 117.79,
+        "break_even_depth": 0.35,
+        "break_even_cost_per_incremental_eur": 97.87
       }
     },
-    "chosen_model": "logistic",
-    "chosen_by": "highest Qini coefficient (out-of-sample)",
+    "primary_model": "logistic",
+    "primary_model_reason": "logistic regression is the primary model because it is the simpler baseline. This choice was fixed after the first run, so gradient boosting is shown alongside for transparency, not as a selection.",
+    "top_20pct_cost_per_incremental_range_eur": [
+      85.44,
+      117.79
+    ],
+    "top_20pct_observed_uplift_range_pp": [
+      4.313,
+      6.122
+    ],
     "overall_observed_uplift_pp": 3.129,
     "assumed_value_new_savings_account_eur": 100
   },
@@ -280,5 +291,162 @@
       "ci_high_pp": 2.402,
       "ci_width_pp": 2.4044
     }
-  ]
+  ],
+  "profit": {
+    "business_question": "Where should the next BeeEuro go? Which customers, actions and offers should the BeeEuro budget go to, so that each BeeEuro produces behaviour the bank wouldn't have got without it?",
+    "success_measure": "incremental profit = margin from behaviour the programme caused - net BeeEuros paid; return per BeeEuro = margin caused / net BeeEuros paid (> 1.0 = profitable)",
+    "assumptions": {
+      "first_year_margin_eur": {
+        "SAVINGS": 100,
+        "CREDIT_CARD": 120,
+        "INVESTMENT": 150,
+        "HOME_INS": 60,
+        "TRAVEL_INS": 15
+      },
+      "interchange_debit": 0.002,
+      "interchange_credit": 0.003,
+      "credit_share_for_card_holders": 0.5,
+      "partner_funded_share_base": 0.5,
+      "source": "labelled assumptions, see docs/calibration_sources.md"
+    },
+    "campaign": {
+      "all_targeted": {
+        "n_treatment": 10004,
+        "n_holdout": 2501,
+        "uplift_pp": 3.129,
+        "incremental_accounts": 313.0,
+        "incremental_accounts_ci95": [
+          213.5,
+          402.5
+        ],
+        "gross_paid_be": 36850.0,
+        "net_paid_be": 35650.0,
+        "margin_per_account_eur": 100,
+        "margin_caused_eur": 31300.0,
+        "incremental_profit_eur": -4350.0,
+        "incremental_profit_ci95_eur": [
+          -14299.8,
+          4599.87
+        ],
+        "return_per_be": 0.878,
+        "return_per_be_ci95": [
+          0.5989,
+          1.129
+        ],
+        "break_even_value_per_account_eur": 113.9,
+        "gross_cost_per_incremental_account_eur": 117.73,
+        "evidence": "causal (randomized holdout)"
+      },
+      "top_20pct_logistic": {
+        "n_treatment": 2017,
+        "n_holdout": 484,
+        "uplift_pp": 6.122,
+        "incremental_accounts": 123.5,
+        "incremental_accounts_ci95": [
+          72.3,
+          164.8
+        ],
+        "gross_paid_be": 10550.0,
+        "net_paid_be": 10150.0,
+        "margin_per_account_eur": 100,
+        "margin_caused_eur": 12348.55,
+        "incremental_profit_eur": 2198.55,
+        "incremental_profit_ci95_eur": [
+          -2921.35,
+          6329.29
+        ],
+        "return_per_be": 1.2166,
+        "return_per_be_ci95": [
+          0.7122,
+          1.6236
+        ],
+        "break_even_value_per_account_eur": 82.2,
+        "gross_cost_per_incremental_account_eur": 85.44,
+        "evidence": "causal (randomized holdout)"
+      },
+      "top_20pct_gradient_boosting": {
+        "n_treatment": 1988,
+        "n_holdout": 513,
+        "uplift_pp": 4.313,
+        "incremental_accounts": 85.7,
+        "incremental_accounts_ci95": [
+          32.3,
+          129.9
+        ],
+        "gross_paid_be": 10100.0,
+        "net_paid_be": 9850.0,
+        "margin_per_account_eur": 100,
+        "margin_caused_eur": 8574.27,
+        "incremental_profit_eur": -1275.73,
+        "incremental_profit_ci95_eur": [
+          -6617.83,
+          3142.47
+        ],
+        "return_per_be": 0.8705,
+        "return_per_be_ci95": [
+          0.3281,
+          1.319
+        ],
+        "break_even_value_per_account_eur": 114.88,
+        "gross_cost_per_incremental_account_eur": 117.79,
+        "evidence": "causal (randomized holdout)"
+      }
+    },
+    "campaign_top_20pct_return_range": [
+      0.8705,
+      1.2166
+    ],
+    "campaign_break_even_value_per_account_eur": {
+      "all_targeted": 113.9,
+      "top_20pct_logistic": 82.2,
+      "top_20pct_gradient_boosting": 114.88
+    },
+    "partner_cashback": [
+      {
+        "partner_funded_share": 0.0,
+        "is_base_case": false,
+        "partner_spend_eur": 28580144.38,
+        "interchange_eur": 62009.18,
+        "cashback_net_be": 1742633.59,
+        "bank_paid_be": 1742633.59,
+        "incremental_profit_upper_bound_eur": -1680624.41,
+        "return_per_be_upper_bound": 0.0356,
+        "note": "",
+        "evidence": "correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"
+      },
+      {
+        "partner_funded_share": 0.5,
+        "is_base_case": true,
+        "partner_spend_eur": 28580144.38,
+        "interchange_eur": 62009.18,
+        "cashback_net_be": 1742633.59,
+        "bank_paid_be": 871316.79,
+        "incremental_profit_upper_bound_eur": -809307.61,
+        "return_per_be_upper_bound": 0.0712,
+        "note": "",
+        "evidence": "correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"
+      },
+      {
+        "partner_funded_share": 1.0,
+        "is_base_case": false,
+        "partner_spend_eur": 28580144.38,
+        "interchange_eur": 62009.18,
+        "cashback_net_be": 1742633.59,
+        "bank_paid_be": 0.0,
+        "incremental_profit_upper_bound_eur": 62009.18,
+        "return_per_be_upper_bound": null,
+        "note": "bank pays nothing: return not defined",
+        "evidence": "correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"
+      }
+    ],
+    "finding_interchange_vs_cashback": {
+      "name": "Interchange can't pay for partner cashback",
+      "average_interchange_rate": 0.00217,
+      "average_cashback_rate": 0.06097,
+      "interchange_covers_share_of_cashback": 0.0356,
+      "partner_funded_share_needed_to_break_even": 0.9644,
+      "text": "Interchange earns about 0.22% of partner spend, while cashback costs about 6.1%. Even if every euro of partner spend were caused by the programme, interchange would cover only 4% of the cashback. Partner cashback can only be profitable for Bee Bank if partners fund at least 96% of it.",
+      "evidence": "correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)"
+    }
+  }
 }

@@ -1,5 +1,10 @@
 # Bee Bank Loyalty Lab
 
+> **The business question: where should the next BeeEuro go?**
+> Bee Bank gives out ~€1.8M a year in BeeEuros. Which customers, actions and offers
+> should that money go to, so that each BeeEuro produces behaviour the bank wouldn't
+> have got without it?
+
 A portfolio project that shows the core skills of a loyalty-programme data analyst:
 KPI design, funnel and journey analysis, campaign measurement against a control group,
 segmentation, and turning the findings into recommendations for management.
@@ -47,6 +52,18 @@ segmentation, and turning the findings into recommendations for management.
   the **whole** balance to EUR; partial conversion isn't allowed.
 - **Joint accounts:** coins go to the main account holder, who alone can redeem them.
 - Balances are kept to 2 decimals (cents).
+
+## Success measure: incremental profit
+
+- **Incremental profit** = margin from behaviour the programme caused − net BeeEuros paid.
+- **Return per BeeEuro** = margin caused ÷ net BeeEuros paid. Above 1.0 means the BeeEuros pay for themselves.
+- Margins, interchange rates and the partner-funded share of cashback are **labelled
+  assumptions** (`analysis/config.py`, reasons in `docs/calibration_sources.md`).
+- "Caused" needs a control group. The savings campaign has one (causal). Everything
+  at programme level is **correlational** (an upper bound) until there is a permanent
+  5% programme holdout (`docs/future_data_needs.md`).
+- MAE stays the North Star for **engagement**; incremental profit says whether that
+  engagement is worth what it costs.
 
 ## North Star: Monthly Active Earners (MAE)
 

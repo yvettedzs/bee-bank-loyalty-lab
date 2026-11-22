@@ -13,7 +13,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from analysis import campaign, config, data, features, funnel, segmentation
+from analysis import campaign, config, data, features, funnel, profit, segmentation
 
 
 def _jsonable(x):
@@ -56,6 +56,9 @@ def main() -> None:
     seg_pre, profile_pre = segmentation.segment(pre)
     profile_pre.to_csv(config.RESULTS_DIR / "segment_profiles_pre_campaign.csv")
     segments = pd.DataFrame({"segment_full_window": seg_full}).join(seg_pre.rename("segment_pre_campaign"))
+    # Ever earned (same rule as MAE, restated): the population for the tested segmentation check
+    first_earn = frames["first_earn"].set_index("member_id")["first_earn_date"]
+    segments["ever_earned"] = first_earn.reindex(segments.index).notna()
     segments.index.name = "member_id"
     segments.reset_index().to_parquet(config.MEMBER_OUTPUT_DIR / "member_segments.parquet", index=False)
     results["segmentation"] = {
@@ -88,7 +91,7 @@ def main() -> None:
     X = pre.loc[df.index]
     scores = pd.DataFrame(index=df.index)
     model_results = {}
-    for model in ["gradient_boosting", "logistic"]:
+    for model in config.UPLIFT_MODELS:
         scores[model] = campaign.t_learner_scores(X, df["treated"], df["opened"], model)
         curve = campaign.by_depth(df.join(scores[model].rename("score")), "score")
         curve.to_csv(config.RESULTS_DIR / f"uplift_by_depth_{model}.csv", index=False)
@@ -101,20 +104,62 @@ def main() -> None:
             "break_even_depth": float(be["depth"].iloc[0]) if len(be) else None,
             "break_even_cost_per_incremental_eur": round(float(be["cost_per_incremental_eur"].iloc[0]), 2) if len(be) else None,
         }
-    best = max(model_results, key=lambda m: model_results[m]["qini_coefficient"])
     scores.index.name = "member_id"
     scores.reset_index().to_parquet(config.MEMBER_OUTPUT_DIR / "uplift_scores.parquet", index=False)
+    top_costs = [model_results[m]["top_20pct_cost_per_incremental_eur"] for m in config.UPLIFT_MODELS]
+    top_uplifts = [model_results[m]["top_20pct_observed_uplift_pp"] for m in config.UPLIFT_MODELS]
     results["uplift_model"] = {
         "approach": "T-learner (one classifier per group), 5-fold cross-fitting, features known before 1 Apr 2025",
         "features": list(X.columns),
         "models": model_results,
-        "chosen_model": best,
-        "chosen_by": "highest Qini coefficient (out-of-sample)",
+        "primary_model": config.PRIMARY_UPLIFT_MODEL,
+        "primary_model_reason": ("logistic regression is the primary model because it is the simpler baseline. "
+                                 "This choice was fixed after the first run, so gradient boosting is shown alongside "
+                                 "for transparency, not as a selection."),
+        # Always quote the top 20% as a range across both models, never one model alone
+        "top_20pct_cost_per_incremental_range_eur": [min(top_costs), max(top_costs)],
+        "top_20pct_observed_uplift_range_pp": [min(top_uplifts), max(top_uplifts)],
         "overall_observed_uplift_pp": results["campaign"]["uplift_pp"],
         "assumed_value_new_savings_account_eur": config.ASSUMED_VALUE_NEW_SAVINGS_ACCOUNT_EUR,
     }
     results["uplift_by_age_band"] = by_age.to_dict(orient="records")
     results["uplift_by_pre_campaign_segment"] = by_seg.to_dict(orient="records")
+
+    # --- 5. Profit framework -----------------------------------------------------------
+    df["net_paid_be"] = profit.net_campaign_paid(frames).reindex(df.index).fillna(0.0)
+    savings_margin = config.ASSUMED_FIRST_YEAR_MARGIN_EUR["SAVINGS"]
+    scenarios = profit.campaign_scenarios(df, scores)
+    campaign_profit = {name: profit.campaign_profit(d, savings_margin) for name, d in scenarios.items()}
+    sens = profit.savings_value_sensitivity(scenarios)
+    sens.to_csv(config.RESULTS_DIR / "profit_campaign_value_sensitivity.csv", index=False)
+    partner, finding = profit.partner_cashback_economics(frames)
+    partner.to_csv(config.RESULTS_DIR / "profit_partner_cashback.csv", index=False)
+    products = profit.product_reward_economics(frames, results["campaign"]["campaign_incremental_share"])
+    products.to_csv(config.RESULTS_DIR / "profit_product_rewards.csv", index=False)
+    by_segment = profit.programme_by_segment(frames, seg_full, results["campaign"]["campaign_incremental_share"])
+    by_segment.to_csv(config.RESULTS_DIR / "profit_by_segment.csv", index=False)
+    top_returns = [campaign_profit[f"top_20pct_{m}"]["return_per_be"] for m in config.UPLIFT_MODELS]
+    results["profit"] = {
+        "business_question": ("Where should the next BeeEuro go? Which customers, actions and offers should the "
+                              "BeeEuro budget go to, so that each BeeEuro produces behaviour the bank wouldn't have "
+                              "got without it?"),
+        "success_measure": "incremental profit = margin from behaviour the programme caused - net BeeEuros paid; "
+                           "return per BeeEuro = margin caused / net BeeEuros paid (> 1.0 = profitable)",
+        "assumptions": {
+            "first_year_margin_eur": config.ASSUMED_FIRST_YEAR_MARGIN_EUR,
+            "interchange_debit": config.ASSUMED_INTERCHANGE_DEBIT,
+            "interchange_credit": config.ASSUMED_INTERCHANGE_CREDIT,
+            "credit_share_for_card_holders": config.ASSUMED_CREDIT_SHARE_FOR_CARD_HOLDERS,
+            "partner_funded_share_base": config.ASSUMED_PARTNER_FUNDED_SHARE,
+            "source": "labelled assumptions, see docs/calibration_sources.md",
+        },
+        "campaign": campaign_profit,
+        "campaign_top_20pct_return_range": [min(top_returns), max(top_returns)],
+        "campaign_break_even_value_per_account_eur": {
+            name: p["break_even_value_per_account_eur"] for name, p in campaign_profit.items()},
+        "partner_cashback": partner.to_dict(orient="records"),
+        "finding_interchange_vs_cashback": finding,
+    }
 
     (config.RESULTS_DIR / "results.json").write_text(json.dumps(_jsonable(results), indent=2), encoding="utf-8")
     print(f"Phase 3 results written to {config.RESULTS_DIR} in {time.time() - t0:.0f}s")
@@ -123,7 +168,14 @@ def main() -> None:
     print(f"Campaign: +{c['uplift_pp']:.2f}pp {c['uplift_ci95_pp']}, cost per incremental account "
           f"{c['cost_per_incremental_account_eur']:.2f} EUR {c['cost_per_incremental_account_ci95_eur']}")
     print(json.dumps(_jsonable(results["uplift_model"]["models"]), indent=2))
-    print(by_seg.to_string(index=False))
+    for name, p in campaign_profit.items():
+        print(f"Profit {name}: return per BE {p['return_per_be']} {p['return_per_be_ci95']}, "
+              f"profit {p['incremental_profit_eur']} EUR, break-even value {p['break_even_value_per_account_eur']} EUR")
+    print(finding["text"])
+    print(partner[["partner_funded_share", "interchange_eur", "bank_paid_be", "return_per_be_upper_bound"]].to_string(index=False))
+    print(products[products["is_base_margin"]][["product_code", "kept_openings", "net_reward_paid_be",
+                                                "incrementality_case", "return_per_be", "break_even_margin_eur"]].to_string(index=False))
+    print(by_segment.drop(columns="evidence").to_string(index=False))
 
 
 if __name__ == "__main__":

@@ -19,14 +19,16 @@
 
 Same definition on both sides: all 50 BE€ payouts / extra accounts caused in the treatment group. The truth counts the extra accounts directly (generator only); the analysis estimates them from the holdout.
 
+Profit (reported): return per BE€ at 100 EUR per account is estimated at 0.878 [0.599, 1.129]; the true value is 0.783 (inside the CI).
+
 ## Uplift model
 
-Chosen model: **logistic** (highest out-of-sample Qini). Overall observed uplift 3.13pp.
+Primary model: **logistic** (logistic regression is the primary model because it is the simpler baseline. This choice was fixed after the first run, so gradient boosting is shown alongside for transparency, not as a selection.) Overall observed uplift 3.13pp. Top-20% cost per incremental account across both models: 85.44-117.79 EUR.
 
 | Model | Qini coefficient | Top-20% observed uplift | Beats overall |
 |---|---|---|---|
-| gradient_boosting | 0.00196 | 4.31pp | yes |
 | logistic | 0.00286 | 6.12pp | yes |
+| gradient_boosting | 0.00196 | 4.31pp | yes |
 
 Mean predicted uplift by TRUE segment vs the true segment uplift:
 
@@ -41,12 +43,17 @@ Hoarders vs partner shoppers (reported, not tested; their true uplifts differ by
 
 ## Segmentation
 
-| Version | Matched accuracy | Accuracy with our names | Adjusted Rand index |
-|---|---|---|---|
-| full window (23,258 members) | 73.6% | 73.6% | 0.466 |
-| pre-campaign (19,456 members) | 68.3% | 68.3% | 0.400 |
+Tested: matched accuracy on members who have **ever earned** (minimum 80%). Overall accuracy and the ceiling are reported. The 80% bar was set before the ceiling was known.
 
-Confusion matrix, full window (rows: recovered, columns: true):
+| Version | Members | Matched accuracy | Accuracy with our names | Adjusted Rand index |
+|---|---|---|---|---|
+| full window, ever earned (tested) | 13,995 | 66.3% | 66.3% | 0.318 |
+| full window, all members | 23,258 | 73.6% | 73.6% | 0.466 |
+| pre-campaign, all members | 19,456 | 68.3% | 68.3% | 0.400 |
+
+Ceiling for all members: **87.2%**. 2,968 members (12.8%) can't be told apart by behaviour, by design: non-sleepers who never earned, and sleepers who did earn.
+
+Confusion matrix, full window, all members (rows: recovered, columns: true):
 
 | segment_full_window | cash_out_hoarder | partner_shopper | product_collector | sleeper |
 |---|---|---|---|---|
@@ -81,8 +88,8 @@ Segments here use only features from before 1 Apr 2025, so the campaign can't ch
 - PASS: true uplift 3.00pp inside the 95% CI [2.13, 4.02] (estimate 3.13pp)
 - PASS: observed uplift matches the ground truth
 - PASS: true cost per incremental account 132.08 EUR inside the 95% CI [91.55, 172.60] (estimate 117.73 EUR)
-- PASS: logistic (chosen): top-20% observed uplift 6.12pp > overall 3.13pp
-- PASS: logistic (chosen): Qini curve above random (coefficient 0.00286 > 0)
+- PASS: logistic (primary): top-20% observed uplift 6.12pp > overall 3.13pp
+- PASS: logistic (primary): Qini curve above random (coefficient 0.00286 > 0)
 - PASS: predicted uplift ranks product collectors highest (cash_out_hoarder 3.67pp, partner_shopper 4.02pp, product_collector 5.05pp, sleeper 1.47pp)
 - PASS: predicted uplift ranks sleepers lowest
-- FAIL: full window: matched accuracy 73.6% (minimum 80%; with our names 73.6%; ARI 0.466)
+- ACCEPTED FAILURE: see analysis/README.md: full window, ever earned (tested): matched accuracy 66.3% (minimum 80%; ceiling 87.2%; with our names 66.3%; ARI 0.318)

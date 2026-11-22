@@ -8,6 +8,9 @@ import pandas as pd
 from analysis import config
 
 DATA_END = pd.Timestamp(config.DATA_END)
+# Base: members registered by 31 Aug 2025 (64.6%). The headline "ever earned"
+# (60.2%) uses ALL members; see activation_summary(). Same definition, different base.
+EVER_STAGE = "First earn by 31 Dec 2025 (members registered by 31 Aug 2025)"
 
 
 def funnel(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -38,9 +41,9 @@ def funnel(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
         ("Registered by 31 Aug 2025 (120-day window complete)", len(mature), None),
         ("First earn within 120 days", int((mature["days_to_first_earn"] <= 120).fillna(False).astype(bool).sum()),
          "Registered by 31 Aug 2025 (120-day window complete)"),
-        ("First earn by 31 Dec 2025", len(earners), "Registered by 31 Aug 2025 (120-day window complete)"),
-        ("Redeemed in the app at least once", len(redeemers & set(earners["member_id"])), "First earn by 31 Dec 2025"),
-        ("Repeat earner (2+ active months)", int((active_months >= 2).sum()), "First earn by 31 Dec 2025"),
+        (EVER_STAGE, len(earners), "Registered by 31 Aug 2025 (120-day window complete)"),
+        ("Redeemed in the app at least once", len(redeemers & set(earners["member_id"])), EVER_STAGE),
+        ("Repeat earner (2+ active months)", int((active_months >= 2).sum()), EVER_STAGE),
     ]
     counts = {stage: count for stage, count, _ in stages}
     rates = [round(count / counts[base], 4) if base else None for _, count, base in stages]
@@ -58,7 +61,12 @@ def activation_summary(frames: dict[str, pd.DataFrame]) -> dict:
     within = (mature["days_to_first_earn"] <= 120).fillna(False).astype(bool)
     return {
         "earn_within_120d_share": round(float(within.mean()), 4),
+        "earn_within_120d_base": f"members with at least 120 days in the window ({len(mature):,})",
         "ever_earned_share": round(float(fe["first_earn_date"].notna().mean()), 4),
+        "ever_earned_base": f"all registered members ({len(fe):,})",
+        "ever_earned_share_registered_by_31_aug_2025": round(
+            float(fe.loc[pd.to_datetime(fe["registration_date"]) + pd.Timedelta(days=120) <= DATA_END,
+                         "first_earn_date"].notna().mean()), 4),
         "median_days_to_first_earn": float(fe["days_to_first_earn"].median()),
         "members_with_120d_exposure": int(len(mature)),
     }
