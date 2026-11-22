@@ -132,37 +132,92 @@ earn → redeem conversion, repeat-earn rate.
 
 ## Phases
 
-1. **Data generator** (`data_gen/`). Output: Parquet/CSV files in `data/raw/`,
-   `ground_truth.json` and `ground_truth_segments.parquet`. Check: row counts, value
-   ranges, planted effects present (`python -m data_gen.validate`).
-2. **SQL models + KPI dictionary** (`sql/`, `docs/`). DuckDB: staging → star schema →
-   KPI views, MAE first. Write `docs/kpi_dictionary.md` **before** the KPI SQL.
+All five phases are built (see *Status* below).
+
+1. **Data generator** (`data_gen/`). Output: Parquet files in `data/raw/` (CSV copies
+   with `--csv`), `ground_truth.json` and `ground_truth_segments.parquet`. Check: row
+   counts, value ranges, business rules, planted effects present (`python -m data_gen.validate`).
+2. **SQL models + KPI dictionary** (`sql/`, `docs/`). DuckDB, built by `python -m sql.build`
+   in this order: staging → star schema (core) → data-quality checks (dq) → KPI views (kpi).
+   dq runs before kpi because cost per MAE uses the unrecovered-refunds check. MAE first.
+   Write `docs/kpi_dictionary.md` **before** the KPI SQL.
    Add `docs/data_quality.md` with checks for the planted issues. The checks must
    count the refunds that weren't clawed back because the earn had already been
    cashed out at year end, and treat them as a cost to the bank: a separate line
    within cost per MAE, which is already part of net issued.
-3. **Analyses** (`analysis/`):
+   - Every KPI with a time window carries `window_complete` (and a `status` text);
+     incomplete windows are shown as incomplete, never as poor performance.
+   - Also built: the monthly BeeEuro liability roll-forward (`kpi_liability_rollforward`).
+   - Validation found one control failure that wasn't planted: 13 ledger entries after
+     opt-out (4 opted-out members credited 120 BE€). Documented in `docs/data_quality.md`;
+     `validate.py --sql` expects exactly 13.
+3. **Analyses** (`analysis/`, run with `python -m analysis.run_all`):
    - funnel and monthly cohort retention
    - campaign: naive vs. incremental conversion against the holdout, confidence
      intervals, **cost per incremental savings account** (all 50 BE€ payouts ÷ extra
      accounts the campaign caused), uplift model to find persuadable customers.
      The uplift model uses plain scikit-learn with a two-model (T-learner) approach:
      one model for treatment, one for holdout, uplift = difference in predicted
-     probability. No scikit-uplift or causalml.
-   - segmentation: recover the 4 behavioural segments
+     probability. No scikit-uplift or causalml. **Logistic regression is the primary
+     model** (the simpler baseline, fixed after the first run); gradient boosting is
+     shown alongside, and top-20% results are always quoted as a range across both.
+     Features come only from before the campaign start (1 Apr 2025).
+   - segmentation: recover the 4 behavioural segments. A full-window segmentation
+     describes members; a pre-campaign one is used for the campaign cuts.
+   - profit framework (`analysis/profit.py`): incremental profit and return per
+     BeeEuro, causal for the campaign, correlational (upper bound) at programme level.
    - check every result against the ground truth and report the gap. The analyses
-     write their results to a file, and `validate.py` compares that file with
-     `ground_truth.json` / `ground_truth_segments.parquet`.
-4. **Power BI prep** (`powerbi/`). Star-schema CSVs plus DAX measure definitions for
-   MAE, MAE rate and the guardrails. I build the .pbix myself.
-5. **Story page** (`story/`). A single self-contained HTML page with 5 chapters:
+     write their results to `analysis/results/` (and per-member files to
+     `data/processed/analysis/`), and `validate.py --analysis` compares them with
+     `ground_truth.json` / `ground_truth_segments.parquet`, writing `truth_gaps.md`.
+4. **Power BI prep** (`powerbi/`, `python -m powerbi.export`). Star-schema CSVs (in
+   `powerbi/data/`, git-ignored), DAX measures for MAE, MAE rate, the guardrails, the
+   liability roll-forward and the profit measures (with two what-if parameters: value
+   per savings account and partner-funded share), a model guide and
+   `expected_values.csv` to check the report against. `dim_month` also holds Jan 2026
+   (late credits only, `in_analysis_window = false`), which every month-based measure
+   ignores. I build the report myself and save it as a **Power BI Project (.pbip)**.
+5. **Story page** (`story/`, `python -m story.build`). A single self-contained HTML page
+   (`story/index.html`), answer first, with 5 chapters, each ending with
+   "What this means for the next BeeEuro":
    1. What does success look like? (KPI tree, MAE)
    2. Where do customers drop out? (funnel, cohorts)
    3. Did the campaign work? (holdout, uplift, cost per incremental account)
    4. Who are our customers? (segments)
-   5. So what should we do? (3 recommendations)
+   5. So what should we do? (4 recommendations)
 
-   Plus `story/management_memo.md`: a one-page memo with the 3 recommendations.
+   Plus `story/management_memo.md`: a one-page memo with the 4 recommendations.
+   Every number comes from `analysis/results/` and the warehouse, never the ground truth.
+
+## Rebuild and test
+
+- `python -m pipeline` rebuilds everything from scratch and stops at the first failure:
+  generate → validate → sql.build → validate --sql → analysis.run_all →
+  validate --analysis → powerbi.export → story.build.
+- `python -m pytest -q` runs every test (data generator, SQL, analyses, Power BI export, story).
+
+## Status
+
+- **All five phases built.** Validation: raw data 90/90, warehouse vs truth 21/21,
+  analyses vs truth 9/10 plus **one accepted failure**: segmentation matched accuracy
+  on members who have ever earned is 66.3% against an 80% bar (ceiling 87.2%, because
+  ~13% of members can't be told apart by design). It's reported as
+  `ACCEPTED FAILURE: see analysis/README.md`; no other check may have that status.
+- **Headline results:**
+  - Funnel leak: 16.9% of members earn within 120 days; 60.2% have ever earned.
+  - Campaign: +3.13pp (95% CI 2.13–4.02); 57.5% of payouts went to people who
+    would have opened anyway; return per BE€ 0.88 (CI 0.60–1.13) at 100 € per
+    account; top 20% 0.87–1.22 across the two models.
+  - Partner cashback is 91% of net BeeEuros issued; card fees cover ~4% of it, so it
+    pays only if partners fund ≥96% (correlational).
+  - Product offers: 1.47 per BE€ at the campaign's 42.5% incremental share
+    (0.64–1.70 by product); 3.47 only as the all-caused upper bound (correlational).
+- **Recommendations (story page and memo):** 1) renegotiate partner funding first, test
+  any rate cut against a holdout; 2) don't repeat the savings campaign untargeted, test
+  the top 20% with a holdout; 3) set up a permanent 5% programme holdout; 4) resize
+  the travel insurance reward.
+- **Not yet verified:** the DAX measures have only been checked through a pandas mirror
+  of their logic; the first real Power BI build is the test.
 
 ## Repo structure
 
@@ -170,18 +225,24 @@ earn → redeem conversion, repeat-earn rate.
 bee-bank-loyalty-lab/
 ├── CLAUDE.md
 ├── README.md
+├── pipeline.py      # python -m pipeline: rebuild everything
+├── pytest.ini       # test markers
+├── .gitattributes   # leave line endings of the vendored JS and the story page alone
 ├── data_gen/   # Python: generator, validate.py, ground_truth.json + ground_truth_segments.parquet
-├── data/       # raw/ and processed/ (git-ignored if large)
-├── sql/        # DuckDB: staging → star schema → KPI views
-├── analysis/   # funnel, cohorts, campaign + uplift, segmentation
-├── powerbi/    # star-schema CSVs + DAX measures
-├── story/      # HTML story page + management memo
-└── docs/       # KPI dictionary, data quality, calibration sources, future data needs
+├── data/       # raw/ and processed/ (git-ignored; rebuilt by the pipeline)
+├── sql/        # DuckDB: staging → core (star schema) → dq (data-quality checks) → kpi (views)
+├── analysis/   # funnel, cohorts, campaign + uplift, segmentation, profit; results/ = outputs
+├── powerbi/    # export.py, DAX measures, model guide, expected_values.csv (data/ git-ignored)
+├── story/      # build.py + facts.py → index.html (story page) + management_memo.md; vendor/ = Plotly bundle
+└── docs/       # KPI dictionary, data quality, calibration sources and value assumptions, future data needs
 ```
 
 ## Tech stack
 
 - Python 3.11+ (the venv runs 3.13), pandas or polars, numpy, DuckDB, scikit-learn,
   statsmodels. The uplift model is plain scikit-learn (T-learner); no scikit-uplift or causalml.
-- Charts: Plotly or Vega-Lite, embedded in the story page.
-- Use a virtual environment and keep `requirements.txt` up to date.
+- Charts: Plotly. The story page inlines the Plotly basic partial bundle (plotly.js 4.1.1,
+  vendored in `story/vendor/` with its MIT licence; it matches the pinned Python plotly 7.1.0).
+  The cohort heatmap is an HTML table, so no other chart types are needed.
+- Use a virtual environment and keep `requirements.txt` up to date (every package pinned;
+  DuckDB is pinned exactly at 2.0.1 because 2.x changed the Python API).

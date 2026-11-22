@@ -1,0 +1,4 @@
+# Leave line endings alone for the vendored JavaScript bundle and the generated story page:
+# both are delivered exactly as built, byte for byte.
+story/vendor/*.js -text
+story/index.html -text

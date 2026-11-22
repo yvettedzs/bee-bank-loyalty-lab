@@ -741,7 +741,9 @@ Full story, charts and checks: `story/index.html`.
 
 def main() -> None:
     f = F.compute()
-    OUT.write_text(page(f), encoding="utf-8")
+    # LF line endings on every platform: index.html is marked -text in .gitattributes,
+    # so Git stores it exactly as written.
+    OUT.write_text(page(f), encoding="utf-8", newline="\n")
     MEMO.write_text(memo(f), encoding="utf-8")
     (ROOT / "story" / "facts.json").write_text(json.dumps(F.headline_numbers(f), indent=2), encoding="utf-8")
     print(f"Wrote {OUT} ({OUT.stat().st_size / 1e6:.1f} MB), {MEMO.name} and facts.json")
