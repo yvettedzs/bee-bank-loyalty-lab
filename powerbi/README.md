@@ -49,7 +49,7 @@ Sort `dim_month[year_month]` by `month_index`, and `dim_date[year_month]` by `ye
 
 | From (many) | To (one) | Active | Notes |
 |---|---|---|---|
-| `dim_date[year_month]` | `dim_month[year_month]` | yes | month attributes and incomplete-window flags reach dates. Filter by **dim_month** fields |
+| `dim_date[year_month]` | `dim_month[year_month]` | yes | month attributes and incomplete-window flags reach dates. Filter by **dim_month** fields. Every date has a month: `dim_month` also holds **Jan 2026** (see below) |
 | `fct_beeeuro_ledger[action_date_key]` | `dim_date[date_key]` | **yes** | MAE, issued, cost: by **action** date |
 | `fct_beeeuro_ledger[credited_date_key]` | `dim_date[date_key]` | **no** | liability and roll-forward: by **credit** date, via `USERELATIONSHIP` in the measures |
 | `fct_beeeuro_ledger[member_id]` | `dim_customer[customer_id]` | yes | |
@@ -90,6 +90,10 @@ Create a table `_Measures` and paste the measures from `measures.dax`. They foll
 
 ## 6. Rules for the report
 
+- **January 2026 is outside the analysis window.** `dim_month` has 19 rows: the 18 analysis months plus Jan 2026, so that every `dim_date` row has a month.
+  Jan 2026 holds only late credits for Dec 2025 actions (4,164.76 BE€ "in transit"): `in_analysis_window = FALSE`, every `…_complete` flag FALSE, and `mae_status` = "late credits only".
+  Every month-based measure checks `[In analysis window]` and returns BLANK for it. The credit-date measures (liability, roll-forward) also stop at `[Data end]` (31 Dec 2025), so late credits never leak into a total.
+  To hide the row from month axes, add a visual- or page-level filter `dim_month[in_analysis_window] = TRUE`.
 - **Incomplete windows are not poor performance.** Windowed rates return BLANK when their window runs past 31 Dec 2025; `… to date` measures show the partial value.
   Use the `… window complete` measures for conditional formatting: grey or transparent bars, plus a legend item "incomplete". Power BI has no native hatching.
   Dec 2025 MAE is shown but flagged (`MAE status`).

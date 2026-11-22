@@ -68,8 +68,14 @@ SQL = {
 
 
 def _dim_month(con) -> pd.DataFrame:
-    """Months with every incomplete-window flag (see docs/kpi_dictionary.md)."""
-    return con.execute("""
+    """Months with every incomplete-window flag (see docs/kpi_dictionary.md).
+
+    The 18 analysis months, plus January 2026 so that every dim_date row has a
+    month. Jan 2026 holds only late credits (for Dec 2025 actions):
+    in_analysis_window = false, and every month-based measure ignores it.
+    (Added here, not in the SQL dim_month, which drives the KPI views.)
+    """
+    months = con.execute("""
         SELECT m.year_month, m.month_index, m.month_start, m.month_end,
                CAST(strftime(m.month_end, '%Y%m%d') AS INTEGER) AS month_end_date_key,
                year(m.month_start) AS year,
@@ -88,6 +94,14 @@ def _dim_month(con) -> pd.DataFrame:
         JOIN kpi_activation a ON a.registration_month = m.year_month
         JOIN kpi_repeat_earn r USING (year_month)
         ORDER BY m.month_index""").df()
+    months.insert(1, "in_analysis_window", True)
+    flags = [c for c in months.columns if c.endswith("_complete")]
+    late = {"year_month": "2026-01", "in_analysis_window": False,
+            "month_index": int(months["month_index"].max()) + 1,
+            "month_start": pd.Timestamp("2026-01-01"), "month_end": pd.Timestamp("2026-01-31"),
+            "month_end_date_key": 20260131, "year": 2026, "is_partial_year": True,
+            "mae_status": "late credits only: outside the analysis window", **{c: False for c in flags}}
+    return pd.concat([months, pd.DataFrame([late])], ignore_index=True)
 
 
 def _dim_customer(con) -> pd.DataFrame:
@@ -198,6 +212,11 @@ def expected_values(con, t: dict[str, pd.DataFrame]) -> pd.DataFrame:
         add("Net issued BE€", r.year_month, r.net_issued_be, source="kpi_cost_per_mae")
         add("Unrecovered refunds BE€", r.year_month, r.of_which_unrecovered_refunds_be, source="kpi_cost_per_mae")
         add("Cost per MAE", r.year_month, r.cost_per_mae_be, source="kpi_cost_per_mae")
+    # Jan 2026 is in dim_month (late credits only) but outside the analysis window:
+    # every month-based measure must show BLANK for it.
+    for measure in ["MAE", "MAE rate", "Net issued BE€", "Liability opening", "Liability closing",
+                    "Roll-forward earns", "Repeat-earn rate"]:
+        add(measure, "2026-01", None, scenario="outside analysis window: must be BLANK", source="dim_month (export)")
     for r in t["kpi_liability_rollforward"].itertuples():
         for col, name in [("opening_be", "Liability opening"), ("earns_be", "Roll-forward earns"),
                           ("goodwill_be", "Roll-forward goodwill"), ("redemptions_be", "Roll-forward redemptions"),

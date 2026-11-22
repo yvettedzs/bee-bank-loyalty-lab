@@ -32,8 +32,13 @@ def built():
     con.close()
 
 
+OUTSIDE = "outside analysis window: must be BLANK"
+
+
 def exp(expected, measure, period=None, scenario=None):
     e = expected[expected["measure"] == measure]
+    if scenario != OUTSIDE:
+        e = e[e["scenario"] != OUTSIDE]       # Jan 2026 rows are checked separately
     if period is not None:
         e = e[e["period"] == period]
     if scenario is not None:
@@ -47,11 +52,47 @@ def exp(expected, measure, period=None, scenario=None):
     ("fct_beeeuro_ledger", "fct_beeeuro_ledger"), ("fct_partner_transaction", "fct_partner_transaction"),
     ("fct_product_opening", "fct_product_opening"), ("fct_member_month", "fct_member_month"),
     ("fct_campaign_assignment", "fct_campaign_assignment"), ("dim_customer", "dim_customer"),
-    ("dim_date", "dim_date"), ("dim_month", "dim_month"),
+    ("dim_date", "dim_date"),
 ])
 def test_row_counts_match_the_warehouse(built, table, sql):
     con, t, _ = built
     assert len(t[table]) == con.execute(f"SELECT count(*) FROM {sql}").fetchone()[0]
+
+
+def test_dim_month_has_the_18_analysis_months_plus_january_2026(built):
+    con, t, e = built
+    m = t["dim_month"]
+    inside = m[m["in_analysis_window"]]
+    assert len(inside) == con.execute("SELECT count(*) FROM dim_month").fetchone()[0] == 18
+    late = m[~m["in_analysis_window"]]
+    assert list(late["year_month"]) == ["2026-01"]
+    # every incomplete-window flag is false for it, and it's clearly labelled
+    assert not late[[c for c in m.columns if c.endswith("_complete")]].any(axis=None)
+    assert "late credits only" in late["mae_status"].iloc[0]
+    # every dim_date row now has a month
+    assert set(t["dim_date"]["year_month"]) <= set(m["year_month"])
+    # the only data in Jan 2026 is late credits: no actions, purchases or member-months
+    led = t["fct_beeeuro_ledger"]
+    assert (led["action_month"] == "2026-01").sum() == 0 and (led["credited_month"] == "2026-01").sum() > 0
+    assert (t["fct_member_month"]["year_month"] == "2026-01").sum() == 0
+    # expected values say month-based measures must be BLANK for it
+    blanks = e[e["scenario"] == OUTSIDE]
+    assert set(blanks["period"]) == {"2026-01"} and blanks["value"].isna().all()
+    assert {"MAE", "Liability closing", "Roll-forward earns"} <= set(blanks["measure"])
+
+
+def test_month_based_dax_measures_ignore_months_outside_the_window():
+    dax = (ROOT / "powerbi" / "measures.dax").read_text(encoding="utf-8")
+    blocks = dict(re.findall(r"^([A-Za-z][^=\n/]*?) =\s*\n?(.*?)(?=^\S[^\n]* =\s*$|^\S[^\n]* =\s|\Z)", dax, flags=re.M | re.S))
+    month_based = ["MAE", "MAE restated", "Registered members", "MAE rate", "Gross issued BE€", "Reversals BE€",
+                   "Net issued BE€", "Unrecovered refunds BE€", "Redeemed BE€", "Converted BE€",
+                   "Liability closing BE€", "Liability opening BE€", "RF earns BE€", "RF goodwill BE€",
+                   "RF redemptions BE€", "RF reversals BE€", "RF conversions BE€", "RF check (must be 0)", "Repeat-earn rate"]
+    for name in month_based:
+        assert "[In analysis window]" in blocks[name], name
+    for name in ["RF earns BE€", "RF goodwill BE€", "RF redemptions BE€", "RF reversals BE€", "RF conversions BE€"]:
+        assert "DATE ( 2025, 12, 31 )" in blocks[name], name          # credit-date lines stop at the data end
+    assert "[Data end]" in blocks["Liability closing BE€"]
 
 
 @pytest.mark.parametrize("table,key", [
@@ -72,7 +113,8 @@ def test_relationships_resolve(built):
     assert set(t["fct_member_month"]["year_month"]) <= months
     assert set(t["fct_partner_transaction"]["txn_date_key"]) <= dates
     assert set(t["fct_partner_transaction"]["partner_id"]) <= set(t["dim_partner"]["partner_id"])
-    assert set(t["kpi_liability_rollforward"]["year_month"]) == months
+    in_window = set(t["dim_month"].loc[t["dim_month"]["in_analysis_window"], "year_month"])
+    assert set(t["kpi_liability_rollforward"]["year_month"]) == in_window
 
 
 def test_no_ground_truth_in_the_export(built):
@@ -152,7 +194,7 @@ def test_cost_lines(built):
 def test_liability_and_rollforward_by_credit_date(built):
     _, t, e = built
     led = t["fct_beeeuro_ledger"]
-    months = t["dim_month"]
+    months = t["dim_month"][t["dim_month"]["in_analysis_window"]]     # [In analysis window]
     end_keys = months.set_index("year_month")["month_end_date_key"]
     closing = end_keys.map(lambda k: led.loc[led["credited_date_key"] <= k, "amount_be"].sum())
     assert np.allclose(closing, exp(e, "Liability closing"), atol=0.005)
