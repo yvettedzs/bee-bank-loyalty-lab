@@ -1,0 +1,22 @@
+{
+  "raw": {
+    "checks": 90,
+    "passed": 90,
+    "accepted_failures": [],
+    "failed": []
+  },
+  "sql": {
+    "checks": 21,
+    "passed": 21,
+    "accepted_failures": [],
+    "failed": []
+  },
+  "analysis": {
+    "checks": 10,
+    "passed": 9,
+    "accepted_failures": [
+      "full window, ever earned (tested): matched accuracy 66.3%"
+    ],
+    "failed": []
+  }
+}

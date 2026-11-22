@@ -10,6 +10,7 @@ Runs, in order, and stops at the first failure:
   5. analysis.run_all          Phase 3 analyses
   6. data_gen.validate --analysis   results vs ground truth (one accepted failure)
   7. powerbi.export            Power BI tables + expected values
+  8. story.build               story page + management memo
 """
 import subprocess
 import sys
@@ -23,6 +24,7 @@ STEPS = [
     ["analysis.run_all"],
     ["data_gen.validate", "--analysis"],
     ["powerbi.export"],
+    ["story.build"],
 ]
 
 

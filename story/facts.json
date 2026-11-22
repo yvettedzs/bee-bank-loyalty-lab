@@ -1,0 +1,29 @@
+{
+  "partner_share_of_net_issued_pct": 91,
+  "partner_return_low": 0.04,
+  "partner_return_high": 0.07,
+  "partner_break_even_share_pct": 96,
+  "interchange_covers_pct": 4,
+  "campaign_return": 0.88,
+  "campaign_return_ci": [
+    0.6,
+    1.13
+  ],
+  "top20_return_low": 0.87,
+  "top20_return_high": 1.22,
+  "uplift_pp": 3.13,
+  "uplift_ci": [
+    2.13,
+    4.02
+  ],
+  "wasted_payout_pct": 57.5,
+  "break_even_value_all": 114,
+  "earn_within_120d_pct": 16.9,
+  "ever_earned_pct": 60.2,
+  "product_return_adjusted": 1.47,
+  "product_adjusted_low": 0.64,
+  "product_adjusted_high": 1.7,
+  "product_return_upper": 3.47,
+  "campaign_incremental_share_pct": 42.5,
+  "travel_return_borrowed": 0.64
+}

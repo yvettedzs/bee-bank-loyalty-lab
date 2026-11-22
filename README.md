@@ -28,8 +28,11 @@ python -m venv .venv
 | 5 | `python -m analysis.run_all` | analyses in `analysis/results/` |
 | 6 | `python -m data_gen.validate --analysis` | results vs ground truth (`analysis/results/truth_gaps.md`; one accepted failure) |
 | 7 | `python -m powerbi.export` | Power BI tables in `powerbi/data/` + `powerbi/expected_values.csv` |
+| 8 | `python -m story.build` | [story page](story/index.html) (one self-contained HTML file) + [management memo](story/management_memo.md) |
 
-Tests: `python -m pytest -q` (data generator, SQL, analyses, Power BI export).
+Tests: `python -m pytest -q` (data generator, SQL, analyses, Power BI export, story page).
+
+**Start here:** open [`story/index.html`](story/index.html) in a browser, or read the one-page [management memo](story/management_memo.md).
 
 ## Where to look
 
@@ -40,7 +43,7 @@ Tests: `python -m pytest -q` (data generator, SQL, analyses, Power BI export).
 | `analysis/` | Funnel, cohorts, campaign + uplift model, segmentation, profit framework ([README](analysis/README.md)) |
 | `powerbi/` | DAX measures, model guide and expected values ([README](powerbi/README.md)) |
 | `docs/` | [KPI dictionary](docs/kpi_dictionary.md), [data quality](docs/data_quality.md), [calibration sources and value assumptions](docs/calibration_sources.md), [future data needs](docs/future_data_needs.md) |
-| `story/` | Story page and management memo (Phase 5) |
+| `story/` | Story page and management memo, built from the analysis results (`build.py`, `facts.py`); Plotly basic bundle vendored in `story/vendor/` (MIT licence) |
 
 ## Headline findings (synthetic data)
 

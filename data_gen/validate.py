@@ -635,7 +635,23 @@ def main():
     else:
         report = run(args.raw, args.truth_dir, args.structure_only)
     report.print()
+    if not args.structure_only and args.raw == ROOT / "data" / "raw":
+        _write_summary("analysis" if args.analysis else "sql" if args.sql else "raw", report)
     sys.exit(0 if report.ok else 1)
+
+
+def _write_summary(mode: str, report: Report) -> None:
+    """Counts only (no ground-truth values), for the story page's "How the numbers were checked" box."""
+    path = ANALYSIS_RESULTS / "validation_summary.json"
+    summary = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    summary[mode] = {
+        "checks": len(report.checks),
+        "passed": sum(c.passed for c in report.checks),
+        "accepted_failures": [c.name for c in report.checks if c.accepted],
+        "failed": [c.name for c in report.checks if not c.passed and not c.accepted],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

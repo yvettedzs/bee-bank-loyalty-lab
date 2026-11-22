@@ -9,3 +9,6 @@ pytest==9.2.0
 scikit-learn==1.9.1
 statsmodels==0.15.0
 scipy==1.18.1          # label matching in validate.py --analysis
+
+# Phase 5: story page (the matching plotly.js 4.1.1 basic bundle is vendored in story/vendor/)
+plotly==7.1.0
