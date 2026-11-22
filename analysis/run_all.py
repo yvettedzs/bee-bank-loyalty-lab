@@ -138,6 +138,12 @@ def main() -> None:
     products.to_csv(config.RESULTS_DIR / "profit_product_rewards.csv", index=False)
     by_segment = profit.programme_by_segment(frames, seg_full, results["campaign"]["campaign_incremental_share"])
     by_segment.to_csv(config.RESULTS_DIR / "profit_by_segment.csv", index=False)
+    by_earn = profit.returns_by_earn_type(frames, campaign_profit["all_targeted"], partner, products)
+    by_earn.to_csv(config.RESULTS_DIR / "profit_by_earn_type.csv", index=False)
+    profit.assumptions_table().to_csv(config.RESULTS_DIR / "profit_assumptions.csv", index=False)
+    pd.DataFrame([{"scenario": k, **{c: v for c, v in p.items() if not isinstance(v, list)},
+                   "ci95_low_return": p["return_per_be_ci95"][0], "ci95_high_return": p["return_per_be_ci95"][1]}
+                  for k, p in campaign_profit.items()]).to_csv(config.RESULTS_DIR / "profit_campaign.csv", index=False)
     top_returns = [campaign_profit[f"top_20pct_{m}"]["return_per_be"] for m in config.UPLIFT_MODELS]
     results["profit"] = {
         "business_question": ("Where should the next BeeEuro go? Which customers, actions and offers should the "

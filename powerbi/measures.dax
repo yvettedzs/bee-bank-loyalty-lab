@@ -1,0 +1,290 @@
+// =====================================================================================
+// Bee Bank Loyalty Lab: DAX measures (SYNTHETIC DATA)
+// Definitions: docs/kpi_dictionary.md. Model and relationships: powerbi/README.md.
+// Check every number against powerbi/expected_values.csv.
+//
+// Put all measures in one table named _Measures. Table and column names match the
+// CSV files in powerbi/data/. Two what-if parameters (see README):
+//   'Value per savings account'  = GENERATESERIES(50, 200, 10), default 100
+//   'Partner-funded share'       = GENERATESERIES(0, 1, 0.05),  default 0.5
+//
+// DAX trap: BLANK() <= 120 is TRUE. Every "within N days" measure therefore tests
+// NOT ISBLANK() first, so never-earners don't count as early earners.
+// =====================================================================================
+
+
+// ---------- Labels ----------------------------------------------------------------------
+
+Synthetic data label =
+    SELECTEDVALUE ( about_this_dataset[label] ) & ": " & SELECTEDVALUE ( about_this_dataset[text] )
+
+
+// ---------- North Star: MAE (by ACTION date; active relationship to dim_date) ------------
+
+MAE =
+    CALCULATE (
+        DISTINCTCOUNT ( fct_beeeuro_ledger[member_id] ),
+        fct_beeeuro_ledger[is_qualifying_published] = TRUE ()
+    )
+
+MAE restated =
+    CALCULATE (
+        DISTINCTCOUNT ( fct_beeeuro_ledger[member_id] ),
+        fct_beeeuro_ledger[is_qualifying_restated] = TRUE ()
+    )
+
+Restatement gap = [MAE restated] - [MAE]
+
+// Members registered (and not opted out) at the end of the last month in context
+Registered members =
+    VAR LastMonth = MAX ( dim_month[month_index] )
+    RETURN
+        CALCULATE (
+            COUNTROWS ( fct_member_month ),
+            fct_member_month[registered_at_month_end] = TRUE (),
+            FILTER ( ALL ( dim_month ), dim_month[month_index] = LastMonth )
+        )
+
+MAE rate = DIVIDE ( [MAE], [Registered members] )
+
+MAE published window complete = SELECTEDVALUE ( dim_month[published_window_complete] )
+MAE restated window complete  = SELECTEDVALUE ( dim_month[restated_window_complete] )
+MAE status                    = SELECTEDVALUE ( dim_month[mae_status] )
+
+
+// ---------- Guardrail: cost per MAE (each line by its own ACTION date) -----------------
+
+Gross issued BE€ =
+    CALCULATE (
+        SUM ( fct_beeeuro_ledger[amount_be] ),
+        KEEPFILTERS ( fct_beeeuro_ledger[entry_type] IN { "earn_partner", "earn_product", "earn_campaign", "goodwill" } )
+    )
+
+Reversals BE€ =
+    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "reversal" )
+
+Net issued BE€ = [Gross issued BE€] - [Reversals BE€]
+
+// Of which: refunds/cancellations never clawed back after year-end cash-out (already inside net issued)
+Unrecovered refunds BE€ =
+    CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[is_unrecovered_void] = TRUE () )
+
+Unrecovered refunds window complete = SELECTEDVALUE ( dim_month[unrecovered_window_complete] )
+
+Cost per MAE = DIVIDE ( [Net issued BE€], [MAE] )
+Gross cost per MAE = DIVIDE ( [Gross issued BE€], [MAE] )
+
+
+// ---------- Guardrail: in-app redemption rate (by calendar year) ------------------------
+
+Redeemed BE€ =
+    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "redeem" )
+
+Converted BE€ =
+    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "year_end_conversion" )
+
+In-app redemption rate = DIVIDE ( [Redeemed BE€], [Redeemed BE€] + [Converted BE€] )
+
+// 2024 is a partial year (Jul-Dec): show the rate, but not as like-for-like with 2025
+Is partial year = SELECTEDVALUE ( dim_month[is_partial_year] )
+
+
+// ---------- Guardrail: BeeEuro liability and roll-forward (by CREDIT date) --------------
+// Uses the INACTIVE relationship fct_beeeuro_ledger[credited_date_key] -> dim_date[date_key].
+
+Liability closing BE€ =
+    VAR EndDate = MAX ( dim_date[date] )
+    RETURN
+        CALCULATE (
+            SUM ( fct_beeeuro_ledger[amount_be] ),
+            REMOVEFILTERS ( dim_month ),
+            REMOVEFILTERS ( dim_date ),
+            dim_date[date] <= EndDate,
+            USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+        )
+
+Liability opening BE€ =
+    VAR StartDate = MIN ( dim_date[date] )
+    RETURN
+        CALCULATE (
+            SUM ( fct_beeeuro_ledger[amount_be] ),
+            REMOVEFILTERS ( dim_month ),
+            REMOVEFILTERS ( dim_date ),
+            dim_date[date] < StartDate,
+            USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+        ) + 0
+
+RF earns BE€ =
+    CALCULATE (
+        SUM ( fct_beeeuro_ledger[amount_be] ),
+        fct_beeeuro_ledger[is_earn] = TRUE (),
+        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+    ) + 0
+
+RF goodwill BE€ =
+    CALCULATE (
+        SUM ( fct_beeeuro_ledger[amount_be] ),
+        fct_beeeuro_ledger[entry_type] = "goodwill",
+        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+    ) + 0
+
+RF redemptions BE€ =
+    - CALCULATE (
+        SUM ( fct_beeeuro_ledger[amount_be] ),
+        fct_beeeuro_ledger[entry_type] = "redeem",
+        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+    ) + 0
+
+RF reversals BE€ =
+    - CALCULATE (
+        SUM ( fct_beeeuro_ledger[amount_be] ),
+        fct_beeeuro_ledger[entry_type] = "reversal",
+        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+    ) + 0
+
+RF conversions BE€ =
+    - CALCULATE (
+        SUM ( fct_beeeuro_ledger[amount_be] ),
+        fct_beeeuro_ledger[entry_type] = "year_end_conversion",
+        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+    ) + 0
+
+// Must be 0 in every month
+RF check (must be 0) =
+    [Liability opening BE€] + [RF earns BE€] + [RF goodwill BE€]
+        - [RF redemptions BE€] - [RF reversals BE€] - [RF conversions BE€]
+        - [Liability closing BE€]
+
+
+// ---------- Guardrail: campaign incremental share (fct_campaign_assignment) ------------
+
+Campaign treated = CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 1 )
+Campaign holdout = CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 0 )
+
+Campaign opening rate treatment =
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 1,
+                    fct_campaign_assignment[opened_savings_in_window] = TRUE () ),
+        [Campaign treated] )
+
+Campaign opening rate holdout =
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 0,
+                    fct_campaign_assignment[opened_savings_in_window] = TRUE () ),
+        [Campaign holdout] )
+
+Campaign uplift pp = ( [Campaign opening rate treatment] - [Campaign opening rate holdout] ) * 100
+
+Campaign incremental accounts =
+    [Campaign treated] * ( [Campaign opening rate treatment] - [Campaign opening rate holdout] )
+
+Campaign incremental share =
+    DIVIDE ( [Campaign opening rate treatment] - [Campaign opening rate holdout], [Campaign opening rate treatment] )
+
+Campaign gross paid BE€ =
+    CALCULATE ( SUM ( fct_campaign_assignment[payout_be] ), fct_campaign_assignment[treated] = 1 )
+
+Campaign net paid BE€ =
+    CALCULATE ( SUM ( fct_campaign_assignment[net_paid_be] ), fct_campaign_assignment[treated] = 1 )
+
+Cost per incremental account = DIVIDE ( [Campaign gross paid BE€], [Campaign incremental accounts] )
+
+
+// ---------- Success measure: incremental profit and return per BeeEuro ------------------
+// Campaign rows are CAUSAL. To see the top 20%, filter fct_campaign_assignment[is_top_20pct_logistic]
+// or [is_top_20pct_gradient_boosting] = TRUE: always show BOTH models as a range.
+
+Value per savings account =
+    SELECTEDVALUE ( 'Value per savings account'[Value per savings account], 100 )
+
+Campaign margin caused EUR = [Value per savings account] * [Campaign incremental accounts]
+
+Campaign incremental profit EUR = [Campaign margin caused EUR] - [Campaign net paid BE€]
+
+Campaign return per BE€ = DIVIDE ( [Campaign margin caused EUR], [Campaign net paid BE€] )
+
+// The value per account at which return = 1.0
+Campaign break-even value EUR = DIVIDE ( [Campaign net paid BE€], [Campaign incremental accounts] )
+
+// Partner cashback: CORRELATIONAL upper bound (assumes all partner spend was caused by the
+// programme). To make it causal: the 5% programme holdout (docs/future_data_needs.md, section 1).
+
+Partner-funded share =
+    SELECTEDVALUE ( 'Partner-funded share'[Partner-funded share], 0.5 )
+
+Interchange EUR = SUM ( fct_partner_transaction[interchange_eur] )
+
+// Partner cashback net of its reversals (earn_category carries the earn type onto reversals)
+Partner cashback net BE€ =
+    CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[earn_category] = "earn_partner" )
+
+Partner cashback bank-paid BE€ = [Partner cashback net BE€] * ( 1 - [Partner-funded share] )
+
+Partner cashback return per BE€ (upper bound) =
+    DIVIDE ( [Interchange EUR], [Partner cashback bank-paid BE€] )   // BLANK when partners fund 100%
+
+Partner cashback incremental profit EUR (upper bound) =
+    [Interchange EUR] - [Partner cashback bank-paid BE€]
+
+Partner-funded share needed to break even =
+    1 - DIVIDE ( [Interchange EUR], [Partner cashback net BE€] )
+
+Evidence label = SELECTEDVALUE ( profit_by_earn_type[evidence] )
+
+
+// ---------- Input KPIs (cohorts: use dim_customer[registration_month] or [first_earn_month] as the axis)
+
+Cohort size =
+    CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[is_member] = TRUE () )
+
+Activation window complete =
+    LOOKUPVALUE ( dim_month[activation_window_complete],
+                  dim_month[year_month], SELECTEDVALUE ( dim_customer[registration_month] ) )
+
+Activation rate (120 days) to date =
+    DIVIDE (
+        COUNTROWS ( FILTER ( dim_customer,
+            dim_customer[is_member] = TRUE ()
+                && NOT ISBLANK ( dim_customer[days_to_first_earn] )
+                && dim_customer[days_to_first_earn] <= 120 ) ),
+        [Cohort size] )
+
+// BLANK when the 120-day window runs past 31 Dec 2025 (incomplete, not poor performance)
+Activation rate (120 days) =
+    IF ( [Activation window complete], [Activation rate (120 days) to date] )
+
+Ever earned share to date =
+    DIVIDE (
+        COUNTROWS ( FILTER ( dim_customer, dim_customer[is_member] = TRUE () && NOT ISBLANK ( dim_customer[first_earn_date] ) ) ),
+        [Cohort size] )
+
+Median days to first earn =
+    MEDIANX ( FILTER ( dim_customer, NOT ISBLANK ( dim_customer[days_to_first_earn] ) ), dim_customer[days_to_first_earn] )
+
+Time to first earn window complete =
+    LOOKUPVALUE ( dim_month[ttfe_window_complete],
+                  dim_month[year_month], SELECTEDVALUE ( dim_customer[registration_month] ) )
+
+Earners =
+    COUNTROWS ( FILTER ( dim_customer, NOT ISBLANK ( dim_customer[first_earn_date] ) ) )
+
+Earn to redeem window complete =
+    LOOKUPVALUE ( dim_month[earn_to_redeem_window_complete],
+                  dim_month[year_month], SELECTEDVALUE ( dim_customer[first_earn_month] ) )
+
+Earn to redeem (90 days) to date =
+    DIVIDE (
+        COUNTROWS ( FILTER ( dim_customer,
+            NOT ISBLANK ( dim_customer[days_first_earn_to_redeem] )
+                && dim_customer[days_first_earn_to_redeem] <= 90 ) ),
+        [Earners] )
+
+Earn to redeem (90 days) =
+    IF ( [Earn to redeem window complete], [Earn to redeem (90 days) to date] )
+
+// Repeat-earn: share of month M's MAE also in MAE in M+1 (axis: dim_month[year_month])
+Repeat-earn rate =
+    VAR Active = CALCULATE ( COUNTROWS ( fct_member_month ), fct_member_month[is_active_published] = TRUE () )
+    VAR Again  = CALCULATE ( COUNTROWS ( fct_member_month ), fct_member_month[is_active_published] = TRUE (),
+                             fct_member_month[is_active_next_month_published] = TRUE () )
+    RETURN IF ( SELECTEDVALUE ( dim_month[repeat_earn_window_complete] ), DIVIDE ( Again, Active ) )

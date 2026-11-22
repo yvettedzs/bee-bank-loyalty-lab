@@ -1,0 +1,10 @@
+assumption,value,unit,status
+first_year_margin_savings,100.0,"EUR per new product, first year only","ASSUMPTION, not data: see docs/calibration_sources.md"
+first_year_margin_credit_card,120.0,"EUR per new product, first year only","ASSUMPTION, not data: see docs/calibration_sources.md"
+first_year_margin_investment,150.0,"EUR per new product, first year only","ASSUMPTION, not data: see docs/calibration_sources.md"
+first_year_margin_home_ins,60.0,"EUR per new product, first year only","ASSUMPTION, not data: see docs/calibration_sources.md"
+first_year_margin_travel_ins,15.0,"EUR per new product, first year only","ASSUMPTION, not data: see docs/calibration_sources.md"
+interchange_debit,0.002,share of spend (EU cap),"ASSUMPTION, not data: see docs/calibration_sources.md"
+interchange_credit,0.003,share of spend (EU cap),"ASSUMPTION, not data: see docs/calibration_sources.md"
+credit_share_for_card_holders,0.5,share of partner spend,"ASSUMPTION, not data: see docs/calibration_sources.md"
+partner_funded_share_base,0.5,share of cashback; scenarios 0 and 1,"ASSUMPTION, not data: see docs/calibration_sources.md"

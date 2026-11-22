@@ -1,0 +1,4 @@
+scenario,n_treatment,n_holdout,uplift_pp,incremental_accounts,gross_paid_be,net_paid_be,margin_per_account_eur,margin_caused_eur,incremental_profit_eur,return_per_be,break_even_value_per_account_eur,gross_cost_per_incremental_account_eur,evidence,ci95_low_return,ci95_high_return
+all_targeted,10004,2501,3.129,313.0,36850.0,35650.0,100,31300.0,-4350.0,0.878,113.9,117.73,causal (randomized holdout),0.5989,1.129
+top_20pct_logistic,2017,484,6.122,123.5,10550.0,10150.0,100,12348.55,2198.55,1.2166,82.2,85.44,causal (randomized holdout),0.7122,1.6236
+top_20pct_gradient_boosting,1988,513,4.313,85.7,10100.0,9850.0,100,8574.27,-1275.73,0.8705,114.88,117.79,causal (randomized holdout),0.3281,1.319

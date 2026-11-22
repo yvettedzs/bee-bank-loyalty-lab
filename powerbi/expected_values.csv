@@ -1,0 +1,380 @@
+measure,period,scenario,value,source
+MAE,2024-07,,47.0,kpi_mae_monthly
+MAE restated,2024-07,,47.0,kpi_mae_monthly
+Registered members,2024-07,,13054.0,kpi_mae_monthly
+MAE rate,2024-07,,0.0036,kpi_mae_monthly
+MAE,2024-08,,292.0,kpi_mae_monthly
+MAE restated,2024-08,,289.0,kpi_mae_monthly
+Registered members,2024-08,,16002.0,kpi_mae_monthly
+MAE rate,2024-08,,0.0182,kpi_mae_monthly
+MAE,2024-09,,930.0,kpi_mae_monthly
+MAE restated,2024-09,,922.0,kpi_mae_monthly
+Registered members,2024-09,,16755.0,kpi_mae_monthly
+MAE rate,2024-09,,0.0555,kpi_mae_monthly
+MAE,2024-10,,1928.0,kpi_mae_monthly
+MAE restated,2024-10,,1917.0,kpi_mae_monthly
+Registered members,2024-10,,17206.0,kpi_mae_monthly
+MAE rate,2024-10,,0.1121,kpi_mae_monthly
+MAE,2024-11,,3054.0,kpi_mae_monthly
+MAE restated,2024-11,,3042.0,kpi_mae_monthly
+Registered members,2024-11,,17573.0,kpi_mae_monthly
+MAE rate,2024-11,,0.1738,kpi_mae_monthly
+MAE,2024-12,,4394.0,kpi_mae_monthly
+MAE restated,2024-12,,4381.0,kpi_mae_monthly
+Registered members,2024-12,,17971.0,kpi_mae_monthly
+MAE rate,2024-12,,0.2445,kpi_mae_monthly
+MAE,2025-01,,5596.0,kpi_mae_monthly
+MAE restated,2025-01,,5569.0,kpi_mae_monthly
+Registered members,2025-01,,18351.0,kpi_mae_monthly
+MAE rate,2025-01,,0.3049,kpi_mae_monthly
+MAE,2025-02,,6492.0,kpi_mae_monthly
+MAE restated,2025-02,,6458.0,kpi_mae_monthly
+Registered members,2025-02,,18717.0,kpi_mae_monthly
+MAE rate,2025-02,,0.3469,kpi_mae_monthly
+MAE,2025-03,,7198.0,kpi_mae_monthly
+MAE restated,2025-03,,7172.0,kpi_mae_monthly
+Registered members,2025-03,,19115.0,kpi_mae_monthly
+MAE rate,2025-03,,0.3766,kpi_mae_monthly
+MAE,2025-04,,7701.0,kpi_mae_monthly
+MAE restated,2025-04,,7680.0,kpi_mae_monthly
+Registered members,2025-04,,19517.0,kpi_mae_monthly
+MAE rate,2025-04,,0.3946,kpi_mae_monthly
+MAE,2025-05,,7978.0,kpi_mae_monthly
+MAE restated,2025-05,,7952.0,kpi_mae_monthly
+Registered members,2025-05,,19914.0,kpi_mae_monthly
+MAE rate,2025-05,,0.4006,kpi_mae_monthly
+MAE,2025-06,,8100.0,kpi_mae_monthly
+MAE restated,2025-06,,8072.0,kpi_mae_monthly
+Registered members,2025-06,,20335.0,kpi_mae_monthly
+MAE rate,2025-06,,0.3983,kpi_mae_monthly
+MAE,2025-07,,8358.0,kpi_mae_monthly
+MAE restated,2025-07,,8337.0,kpi_mae_monthly
+Registered members,2025-07,,20714.0,kpi_mae_monthly
+MAE rate,2025-07,,0.4035,kpi_mae_monthly
+MAE,2025-08,,8153.0,kpi_mae_monthly
+MAE restated,2025-08,,8131.0,kpi_mae_monthly
+Registered members,2025-08,,21132.0,kpi_mae_monthly
+MAE rate,2025-08,,0.3858,kpi_mae_monthly
+MAE,2025-09,,8038.0,kpi_mae_monthly
+MAE restated,2025-09,,8016.0,kpi_mae_monthly
+Registered members,2025-09,,21549.0,kpi_mae_monthly
+MAE rate,2025-09,,0.373,kpi_mae_monthly
+MAE,2025-10,,8126.0,kpi_mae_monthly
+MAE restated,2025-10,,8110.0,kpi_mae_monthly
+Registered members,2025-10,,21955.0,kpi_mae_monthly
+MAE rate,2025-10,,0.3701,kpi_mae_monthly
+MAE,2025-11,,7863.0,kpi_mae_monthly
+MAE restated,2025-11,,7839.0,kpi_mae_monthly
+Registered members,2025-11,,22381.0,kpi_mae_monthly
+MAE rate,2025-11,,0.3513,kpi_mae_monthly
+MAE,2025-12,,7859.0,kpi_mae_monthly
+MAE restated,2025-12,,7859.0,kpi_mae_monthly
+Registered members,2025-12,,22842.0,kpi_mae_monthly
+MAE rate,2025-12,,0.3441,kpi_mae_monthly
+Gross issued BE€,2024-07,,384.32,kpi_cost_per_mae
+Reversals BE€,2024-07,,0.0,kpi_cost_per_mae
+Net issued BE€,2024-07,,384.32,kpi_cost_per_mae
+Unrecovered refunds BE€,2024-07,,0.0,kpi_cost_per_mae
+Cost per MAE,2024-07,,8.18,kpi_cost_per_mae
+Gross issued BE€,2024-08,,3302.02,kpi_cost_per_mae
+Reversals BE€,2024-08,,14.92,kpi_cost_per_mae
+Net issued BE€,2024-08,,3287.1,kpi_cost_per_mae
+Unrecovered refunds BE€,2024-08,,0.0,kpi_cost_per_mae
+Cost per MAE,2024-08,,11.26,kpi_cost_per_mae
+Gross issued BE€,2024-09,,14994.22,kpi_cost_per_mae
+Reversals BE€,2024-09,,242.61,kpi_cost_per_mae
+Net issued BE€,2024-09,,14751.61,kpi_cost_per_mae
+Unrecovered refunds BE€,2024-09,,0.0,kpi_cost_per_mae
+Cost per MAE,2024-09,,15.86,kpi_cost_per_mae
+Gross issued BE€,2024-10,,35888.09,kpi_cost_per_mae
+Reversals BE€,2024-10,,486.76,kpi_cost_per_mae
+Net issued BE€,2024-10,,35401.33,kpi_cost_per_mae
+Unrecovered refunds BE€,2024-10,,0.0,kpi_cost_per_mae
+Cost per MAE,2024-10,,18.36,kpi_cost_per_mae
+Gross issued BE€,2024-11,,55602.2,kpi_cost_per_mae
+Reversals BE€,2024-11,,1333.25,kpi_cost_per_mae
+Net issued BE€,2024-11,,54268.95,kpi_cost_per_mae
+Unrecovered refunds BE€,2024-11,,17.35,kpi_cost_per_mae
+Cost per MAE,2024-11,,17.77,kpi_cost_per_mae
+Gross issued BE€,2024-12,,87270.65,kpi_cost_per_mae
+Reversals BE€,2024-12,,1840.88,kpi_cost_per_mae
+Net issued BE€,2024-12,,85429.77,kpi_cost_per_mae
+Unrecovered refunds BE€,2024-12,,399.79,kpi_cost_per_mae
+Cost per MAE,2024-12,,19.44,kpi_cost_per_mae
+Gross issued BE€,2025-01,,100863.6,kpi_cost_per_mae
+Reversals BE€,2025-01,,2387.83,kpi_cost_per_mae
+Net issued BE€,2025-01,,98475.77,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-01,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-01,,17.6,kpi_cost_per_mae
+Gross issued BE€,2025-02,,120518.81,kpi_cost_per_mae
+Reversals BE€,2025-02,,3120.56,kpi_cost_per_mae
+Net issued BE€,2025-02,,117398.25,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-02,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-02,,18.08,kpi_cost_per_mae
+Gross issued BE€,2025-03,,133310.11,kpi_cost_per_mae
+Reversals BE€,2025-03,,4235.15,kpi_cost_per_mae
+Net issued BE€,2025-03,,129074.96,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-03,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-03,,17.93,kpi_cost_per_mae
+Gross issued BE€,2025-04,,151379.35,kpi_cost_per_mae
+Reversals BE€,2025-04,,3616.94,kpi_cost_per_mae
+Net issued BE€,2025-04,,147762.41,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-04,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-04,,19.19,kpi_cost_per_mae
+Gross issued BE€,2025-05,,161184.17,kpi_cost_per_mae
+Reversals BE€,2025-05,,4958.79,kpi_cost_per_mae
+Net issued BE€,2025-05,,156225.38,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-05,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-05,,19.58,kpi_cost_per_mae
+Gross issued BE€,2025-06,,166516.91,kpi_cost_per_mae
+Reversals BE€,2025-06,,4896.33,kpi_cost_per_mae
+Net issued BE€,2025-06,,161620.58,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-06,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-06,,19.95,kpi_cost_per_mae
+Gross issued BE€,2025-07,,170650.93,kpi_cost_per_mae
+Reversals BE€,2025-07,,5709.45,kpi_cost_per_mae
+Net issued BE€,2025-07,,164941.48,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-07,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-07,,19.73,kpi_cost_per_mae
+Gross issued BE€,2025-08,,151658.42,kpi_cost_per_mae
+Reversals BE€,2025-08,,5425.91,kpi_cost_per_mae
+Net issued BE€,2025-08,,146232.51,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-08,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-08,,17.94,kpi_cost_per_mae
+Gross issued BE€,2025-09,,157628.21,kpi_cost_per_mae
+Reversals BE€,2025-09,,4442.4,kpi_cost_per_mae
+Net issued BE€,2025-09,,153185.81,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-09,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-09,,19.06,kpi_cost_per_mae
+Gross issued BE€,2025-10,,160754.39,kpi_cost_per_mae
+Reversals BE€,2025-10,,4624.05,kpi_cost_per_mae
+Net issued BE€,2025-10,,156130.34,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-10,,0.0,kpi_cost_per_mae
+Cost per MAE,2025-10,,19.21,kpi_cost_per_mae
+Gross issued BE€,2025-11,,146803.95,kpi_cost_per_mae
+Reversals BE€,2025-11,,4692.15,kpi_cost_per_mae
+Net issued BE€,2025-11,,142111.8,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-11,,3.62,kpi_cost_per_mae
+Cost per MAE,2025-11,,18.07,kpi_cost_per_mae
+Gross issued BE€,2025-12,,144281.22,kpi_cost_per_mae
+Reversals BE€,2025-12,,4500.0,kpi_cost_per_mae
+Net issued BE€,2025-12,,139781.22,kpi_cost_per_mae
+Unrecovered refunds BE€,2025-12,,47.82,kpi_cost_per_mae
+Cost per MAE,2025-12,,17.79,kpi_cost_per_mae
+Liability opening,2024-07,,0.0,kpi_liability_rollforward
+Roll-forward earns,2024-07,,318.95,kpi_liability_rollforward
+Roll-forward goodwill,2024-07,,40.0,kpi_liability_rollforward
+Roll-forward redemptions,2024-07,,85.41,kpi_liability_rollforward
+Roll-forward reversals,2024-07,,0.0,kpi_liability_rollforward
+Roll-forward conversions,2024-07,,0.0,kpi_liability_rollforward
+Liability closing,2024-07,,273.54,kpi_liability_rollforward
+Liability opening,2024-08,,273.54,kpi_liability_rollforward
+Roll-forward earns,2024-08,,2967.11,kpi_liability_rollforward
+Roll-forward goodwill,2024-08,,135.0,kpi_liability_rollforward
+Roll-forward redemptions,2024-08,,601.15,kpi_liability_rollforward
+Roll-forward reversals,2024-08,,14.92,kpi_liability_rollforward
+Roll-forward conversions,2024-08,,0.0,kpi_liability_rollforward
+Liability closing,2024-08,,2759.58,kpi_liability_rollforward
+Liability opening,2024-09,,2759.58,kpi_liability_rollforward
+Roll-forward earns,2024-09,,14532.98,kpi_liability_rollforward
+Roll-forward goodwill,2024-09,,215.0,kpi_liability_rollforward
+Roll-forward redemptions,2024-09,,3287.78,kpi_liability_rollforward
+Roll-forward reversals,2024-09,,242.24,kpi_liability_rollforward
+Roll-forward conversions,2024-09,,0.0,kpi_liability_rollforward
+Liability closing,2024-09,,13977.54,kpi_liability_rollforward
+Liability opening,2024-10,,13977.54,kpi_liability_rollforward
+Roll-forward earns,2024-10,,34545.84,kpi_liability_rollforward
+Roll-forward goodwill,2024-10,,90.0,kpi_liability_rollforward
+Roll-forward redemptions,2024-10,,8261.72,kpi_liability_rollforward
+Roll-forward reversals,2024-10,,473.59,kpi_liability_rollforward
+Roll-forward conversions,2024-10,,0.0,kpi_liability_rollforward
+Liability closing,2024-10,,39878.07,kpi_liability_rollforward
+Liability opening,2024-11,,39878.07,kpi_liability_rollforward
+Roll-forward earns,2024-11,,55044.19,kpi_liability_rollforward
+Roll-forward goodwill,2024-11,,175.0,kpi_liability_rollforward
+Roll-forward redemptions,2024-11,,19204.52,kpi_liability_rollforward
+Roll-forward reversals,2024-11,,1315.28,kpi_liability_rollforward
+Roll-forward conversions,2024-11,,0.0,kpi_liability_rollforward
+Liability closing,2024-11,,74577.46,kpi_liability_rollforward
+Liability opening,2024-12,,74577.46,kpi_liability_rollforward
+Roll-forward earns,2024-12,,86110.04,kpi_liability_rollforward
+Roll-forward goodwill,2024-12,,130.0,kpi_liability_rollforward
+Roll-forward redemptions,2024-12,,32254.13,kpi_liability_rollforward
+Roll-forward reversals,2024-12,,1798.01,kpi_liability_rollforward
+Roll-forward conversions,2024-12,,49953.95,kpi_liability_rollforward
+Liability closing,2024-12,,76811.41,kpi_liability_rollforward
+Liability opening,2025-01,,76811.41,kpi_liability_rollforward
+Roll-forward earns,2025-01,,100448.12,kpi_liability_rollforward
+Roll-forward goodwill,2025-01,,190.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-01,,38922.8,kpi_liability_rollforward
+Roll-forward reversals,2025-01,,2383.0,kpi_liability_rollforward
+Roll-forward conversions,2025-01,,0.0,kpi_liability_rollforward
+Liability closing,2025-01,,136143.73,kpi_liability_rollforward
+Liability opening,2025-02,,136143.73,kpi_liability_rollforward
+Roll-forward earns,2025-02,,119804.87,kpi_liability_rollforward
+Roll-forward goodwill,2025-02,,115.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-02,,57250.78,kpi_liability_rollforward
+Roll-forward reversals,2025-02,,3142.75,kpi_liability_rollforward
+Roll-forward conversions,2025-02,,0.0,kpi_liability_rollforward
+Liability closing,2025-02,,195670.07,kpi_liability_rollforward
+Liability opening,2025-03,,195670.07,kpi_liability_rollforward
+Roll-forward earns,2025-03,,133542.88,kpi_liability_rollforward
+Roll-forward goodwill,2025-03,,80.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-03,,70856.59,kpi_liability_rollforward
+Roll-forward reversals,2025-03,,4212.11,kpi_liability_rollforward
+Roll-forward conversions,2025-03,,0.0,kpi_liability_rollforward
+Liability closing,2025-03,,254224.25,kpi_liability_rollforward
+Liability opening,2025-04,,254224.25,kpi_liability_rollforward
+Roll-forward earns,2025-04,,149943.36,kpi_liability_rollforward
+Roll-forward goodwill,2025-04,,155.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-04,,84876.44,kpi_liability_rollforward
+Roll-forward reversals,2025-04,,3625.65,kpi_liability_rollforward
+Roll-forward conversions,2025-04,,0.0,kpi_liability_rollforward
+Liability closing,2025-04,,315820.52,kpi_liability_rollforward
+Liability opening,2025-05,,315820.52,kpi_liability_rollforward
+Roll-forward earns,2025-05,,161882.07,kpi_liability_rollforward
+Roll-forward goodwill,2025-05,,210.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-05,,95366.94,kpi_liability_rollforward
+Roll-forward reversals,2025-05,,4839.16,kpi_liability_rollforward
+Roll-forward conversions,2025-05,,0.0,kpi_liability_rollforward
+Liability closing,2025-05,,377706.49,kpi_liability_rollforward
+Liability opening,2025-06,,377706.49,kpi_liability_rollforward
+Roll-forward earns,2025-06,,165500.79,kpi_liability_rollforward
+Roll-forward goodwill,2025-06,,130.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-06,,106672.01,kpi_liability_rollforward
+Roll-forward reversals,2025-06,,4957.33,kpi_liability_rollforward
+Roll-forward conversions,2025-06,,0.0,kpi_liability_rollforward
+Liability closing,2025-06,,431707.94,kpi_liability_rollforward
+Liability opening,2025-07,,431707.94,kpi_liability_rollforward
+Roll-forward earns,2025-07,,170201.73,kpi_liability_rollforward
+Roll-forward goodwill,2025-07,,220.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-07,,116063.42,kpi_liability_rollforward
+Roll-forward reversals,2025-07,,5703.22,kpi_liability_rollforward
+Roll-forward conversions,2025-07,,0.0,kpi_liability_rollforward
+Liability closing,2025-07,,480363.03,kpi_liability_rollforward
+Liability opening,2025-08,,480363.03,kpi_liability_rollforward
+Roll-forward earns,2025-08,,152619.86,kpi_liability_rollforward
+Roll-forward goodwill,2025-08,,115.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-08,,118001.83,kpi_liability_rollforward
+Roll-forward reversals,2025-08,,5411.71,kpi_liability_rollforward
+Roll-forward conversions,2025-08,,0.0,kpi_liability_rollforward
+Liability closing,2025-08,,509684.35,kpi_liability_rollforward
+Liability opening,2025-09,,509684.35,kpi_liability_rollforward
+Roll-forward earns,2025-09,,156387.01,kpi_liability_rollforward
+Roll-forward goodwill,2025-09,,165.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-09,,118532.51,kpi_liability_rollforward
+Roll-forward reversals,2025-09,,4447.91,kpi_liability_rollforward
+Roll-forward conversions,2025-09,,0.0,kpi_liability_rollforward
+Liability closing,2025-09,,543255.94,kpi_liability_rollforward
+Liability opening,2025-10,,543255.94,kpi_liability_rollforward
+Roll-forward earns,2025-10,,161489.57,kpi_liability_rollforward
+Roll-forward goodwill,2025-10,,195.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-10,,119715.37,kpi_liability_rollforward
+Roll-forward reversals,2025-10,,4654.18,kpi_liability_rollforward
+Roll-forward conversions,2025-10,,0.0,kpi_liability_rollforward
+Liability closing,2025-10,,580570.96,kpi_liability_rollforward
+Liability opening,2025-11,,580570.96,kpi_liability_rollforward
+Roll-forward earns,2025-11,,146467.83,kpi_liability_rollforward
+Roll-forward goodwill,2025-11,,340.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-11,,119792.67,kpi_liability_rollforward
+Roll-forward reversals,2025-11,,4716.91,kpi_liability_rollforward
+Roll-forward conversions,2025-11,,0.0,kpi_liability_rollforward
+Liability closing,2025-11,,602869.21,kpi_liability_rollforward
+Liability opening,2025-12,,602869.21,kpi_liability_rollforward
+Roll-forward earns,2025-12,,143908.22,kpi_liability_rollforward
+Roll-forward goodwill,2025-12,,330.0,kpi_liability_rollforward
+Roll-forward redemptions,2025-12,,118600.98,kpi_liability_rollforward
+Roll-forward reversals,2025-12,,4508.62,kpi_liability_rollforward
+Roll-forward conversions,2025-12,,350810.44,kpi_liability_rollforward
+Liability closing,2025-12,,273187.39,kpi_liability_rollforward
+In-app redemption rate,2024,partial year,0.5605,kpi_redemption_rate
+In-app redemption rate,2025,,0.7685,kpi_redemption_rate
+Activation rate (120 days),2024-07,,0.171,kpi_activation
+Activation rate (120 days),2024-08,,0.1679,kpi_activation
+Activation rate (120 days),2024-09,,0.1429,kpi_activation
+Activation rate (120 days),2024-10,,0.153,kpi_activation
+Activation rate (120 days),2024-11,,0.1354,kpi_activation
+Activation rate (120 days),2024-12,,0.1429,kpi_activation
+Activation rate (120 days),2025-01,,0.2165,kpi_activation
+Activation rate (120 days),2025-02,,0.2,kpi_activation
+Activation rate (120 days),2025-03,,0.202,kpi_activation
+Activation rate (120 days),2025-04,,0.1557,kpi_activation
+Activation rate (120 days),2025-05,,0.1523,kpi_activation
+Activation rate (120 days),2025-06,,0.2175,kpi_activation
+Activation rate (120 days),2025-07,,0.1525,kpi_activation
+Activation rate (120 days),2025-08,,0.1442,kpi_activation
+Earn to redeem (90 days),2024-07,,0.5745,kpi_earn_to_redeem
+Earn to redeem (90 days),2024-08,,0.6287,kpi_earn_to_redeem
+Earn to redeem (90 days),2024-09,,0.6328,kpi_earn_to_redeem
+Earn to redeem (90 days),2024-10,,0.6112,kpi_earn_to_redeem
+Earn to redeem (90 days),2024-11,,0.5739,kpi_earn_to_redeem
+Earn to redeem (90 days),2024-12,,0.5596,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-01,,0.5546,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-02,,0.5263,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-03,,0.5294,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-04,,0.5154,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-05,,0.4489,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-06,,0.4409,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-07,,0.4369,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-08,,0.4269,kpi_earn_to_redeem
+Earn to redeem (90 days),2025-09,,0.4987,kpi_earn_to_redeem
+Repeat-earn rate,2024-07,,0.3617,kpi_repeat_earn
+Repeat-earn rate,2024-08,,0.726,kpi_repeat_earn
+Repeat-earn rate,2024-09,,0.8129,kpi_repeat_earn
+Repeat-earn rate,2024-10,,0.8039,kpi_repeat_earn
+Repeat-earn rate,2024-11,,0.8255,kpi_repeat_earn
+Repeat-earn rate,2024-12,,0.8177,kpi_repeat_earn
+Repeat-earn rate,2025-01,,0.8401,kpi_repeat_earn
+Repeat-earn rate,2025-02,,0.8352,kpi_repeat_earn
+Repeat-earn rate,2025-03,,0.8312,kpi_repeat_earn
+Repeat-earn rate,2025-04,,0.8233,kpi_repeat_earn
+Repeat-earn rate,2025-05,,0.8338,kpi_repeat_earn
+Repeat-earn rate,2025-06,,0.8484,kpi_repeat_earn
+Repeat-earn rate,2025-07,,0.8268,kpi_repeat_earn
+Repeat-earn rate,2025-08,,0.8224,kpi_repeat_earn
+Repeat-earn rate,2025-09,,0.8404,kpi_repeat_earn
+Repeat-earn rate,2025-10,,0.827,kpi_repeat_earn
+Repeat-earn rate,2025-11,,0.8476,kpi_repeat_earn
+Campaign incremental share,campaign,,0.4247,kpi_campaign_incremental_share
+Campaign uplift pp,campaign,,3.13,kpi_campaign_incremental_share
+Campaign return per BE€,campaign,"all_targeted, value 100 EUR",0.878,profit_campaign
+Campaign incremental profit EUR,campaign,"all_targeted, value 100 EUR",-4350.0,profit_campaign
+Campaign break-even value EUR,campaign,all_targeted,113.9,profit_campaign
+Campaign return per BE€,campaign,"top_20pct_logistic, value 100 EUR",1.2166,profit_campaign
+Campaign incremental profit EUR,campaign,"top_20pct_logistic, value 100 EUR",2198.55,profit_campaign
+Campaign break-even value EUR,campaign,top_20pct_logistic,82.2,profit_campaign
+Campaign return per BE€,campaign,"top_20pct_gradient_boosting, value 100 EUR",0.8705,profit_campaign
+Campaign incremental profit EUR,campaign,"top_20pct_gradient_boosting, value 100 EUR",-1275.73,profit_campaign
+Campaign break-even value EUR,campaign,top_20pct_gradient_boosting,114.88,profit_campaign
+Campaign return per BE€,campaign,"all_targeted, value 50 EUR",0.439,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"all_targeted, value 150 EUR",1.317,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"all_targeted, value 200 EUR",1.756,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"top_20pct_logistic, value 50 EUR",0.6083,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"top_20pct_logistic, value 150 EUR",1.8249,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"top_20pct_logistic, value 200 EUR",2.4332,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"top_20pct_gradient_boosting, value 50 EUR",0.4352,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"top_20pct_gradient_boosting, value 150 EUR",1.3057,profit_campaign_value_sensitivity
+Campaign return per BE€,campaign,"top_20pct_gradient_boosting, value 200 EUR",1.741,profit_campaign_value_sensitivity
+Partner cashback return per BE€ (upper bound),all,partner-funded share 0%,0.0356,profit_partner_cashback
+Partner cashback incremental profit EUR (upper bound),all,partner-funded share 0%,-1680624.41,profit_partner_cashback
+Partner cashback return per BE€ (upper bound),all,partner-funded share 50%,0.0712,profit_partner_cashback
+Partner cashback incremental profit EUR (upper bound),all,partner-funded share 50%,-809307.61,profit_partner_cashback
+Partner cashback return per BE€ (upper bound),all,partner-funded share 100%,,profit_partner_cashback
+Partner cashback incremental profit EUR (upper bound),all,partner-funded share 100%,62009.18,profit_partner_cashback
+Return per BE€ by earn type,all,Savings campaign (50 BE€),0.878,profit_by_earn_type
+Return per BE€ by earn type,all,Partner cashback,0.0712,profit_by_earn_type
+Return per BE€ by earn type,all,Product offers (upper bound),3.4674,profit_by_earn_type
+Return per BE€ by earn type,all,Product offers (borrowed campaign share),1.4726,profit_by_earn_type
+Return per BE€ by earn type,all,Goodwill credits,0.0,profit_by_earn_type
+Return per BE€ by segment (upper bound),all,cash_out_hoarder,0.5408,profit_by_segment
+Return per BE€ by segment (upper bound),all,partner_shopper,0.0708,profit_by_segment
+Return per BE€ by segment (upper bound),all,product_collector,1.232,profit_by_segment
+Return per BE€ by segment (upper bound),all,sleeper,1.0731,profit_by_segment
+Return per BE€ by product,all,"CREDIT_CARD, upper_bound",4.0,profit_product_rewards
+Return per BE€ by product,all,"CREDIT_CARD, borrowed_campaign_share",1.6988,profit_product_rewards
+Return per BE€ by product,all,"HOME_INS, upper_bound",3.0,profit_product_rewards
+Return per BE€ by product,all,"HOME_INS, borrowed_campaign_share",1.2741,profit_product_rewards
+Return per BE€ by product,all,"INVESTMENT, upper_bound",3.75,profit_product_rewards
+Return per BE€ by product,all,"INVESTMENT, borrowed_campaign_share",1.5926,profit_product_rewards
+Return per BE€ by product,all,"TRAVEL_INS, upper_bound",1.5,profit_product_rewards
+Return per BE€ by product,all,"TRAVEL_INS, borrowed_campaign_share",0.6371,profit_product_rewards

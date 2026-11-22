@@ -10,3 +10,9 @@ __pycache__/
 data/raw/*
 !data/raw/README.md
 data/processed/*
+
+# Power BI: exported CSVs are rebuilt with `python -m powerbi.export`
+powerbi/data/
+# Power BI Project local files (Desktop also writes its own .gitignore)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

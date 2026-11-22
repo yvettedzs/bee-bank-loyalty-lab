@@ -6,6 +6,7 @@ These tests never read the ground truth.
 
 Run from the repo root:  python -m pytest sql/tests -q
 """
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -157,6 +158,29 @@ def test_liability_equals_credited_ledger_balance(con):
         WHERE k.liability_eur <> (SELECT sum(amount_be) FROM fct_beeeuro_ledger l
                                   WHERE l.credited_date <= m.month_end)""")
     assert mismatches == 0
+
+
+def test_liability_rollforward_identity(con):
+    r = df(con, "SELECT * FROM kpi_liability_rollforward ORDER BY month_index")
+    assert r["opening_be"].iloc[0] == 0
+    # opening + earns + goodwill - redemptions - reversals - conversions = closing
+    # (amounts are exact DECIMALs in SQL; the DataFrame holds floats, so compare to < 1 cent)
+    lines = r["opening_be"] + r["earns_be"] + r["goodwill_be"] - r["redemptions_be"] - r["reversals_be"] - r["conversions_be"]
+    assert np.allclose(lines, r["closing_be"], atol=0.005)
+    # each opening is the previous closing
+    assert np.allclose(r["opening_be"].iloc[1:].to_numpy(), r["closing_be"].iloc[:-1].to_numpy(), atol=0.005)
+    # closing equals the liability KPI
+    liab = df(con, "SELECT liability_eur FROM kpi_liability_monthly ORDER BY month_index")["liability_eur"]
+    assert np.allclose(r["closing_be"].to_numpy(), liab.to_numpy(), atol=0.005)
+    # what's in transit at data end is exactly what was credited after 31 Dec 2025
+    after = float(one(con, "SELECT sum(amount_be) FROM fct_beeeuro_ledger WHERE credited_date > DATE '2025-12-31'"))
+    assert after > 0 and r["in_transit_after_month_end_be"].iloc[-1] == pytest.approx(after, abs=0.005)
+
+
+def test_member_month_sessions_match_session_table(con):
+    assert one(con, "SELECT sum(app_sessions) FROM fct_member_month") == one(con, """
+        SELECT count(*) FROM fct_app_session s JOIN fct_member_month m
+          ON m.member_id = s.customer_id AND m.year_month = strftime(s.session_date, '%Y-%m')""")
 
 
 def test_liability_drops_after_year_end_2025(con):

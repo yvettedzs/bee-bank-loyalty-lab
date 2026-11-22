@@ -29,6 +29,13 @@ credited AS (
     SELECT member_id, credited_month AS year_month, sum(amount_be) AS net_credited_be
     FROM fct_beeeuro_ledger
     GROUP BY ALL
+),
+sessions AS (   -- app use per member-month (the session-level table stays out of Power BI)
+    SELECT customer_id AS member_id, strftime(session_date, '%Y-%m') AS year_month,
+           count(*) AS app_sessions,
+           count(*) FILTER (WHERE viewed_beeeuro_hub) AS beeeuro_hub_views
+    FROM fct_app_session
+    GROUP BY ALL
 )
 SELECT
     g.member_id,
@@ -46,7 +53,10 @@ SELECT
     coalesce(f.converted_be, 0)                                                         AS converted_be,
     sum(coalesce(c.net_credited_be, 0)) OVER (
         PARTITION BY g.member_id ORDER BY g.month_index
-    )                                                                                   AS balance_end_be
+    )                                                                                   AS balance_end_be,
+    coalesce(s.app_sessions, 0)                                                         AS app_sessions,
+    coalesce(s.beeeuro_hub_views, 0)                                                    AS beeeuro_hub_views
 FROM grid AS g
 LEFT JOIN flows    AS f USING (member_id, year_month)
-LEFT JOIN credited AS c USING (member_id, year_month);
+LEFT JOIN credited AS c USING (member_id, year_month)
+LEFT JOIN sessions AS s USING (member_id, year_month);

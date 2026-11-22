@@ -1,0 +1,6 @@
+earn_type,net_bank_paid_be,margin_caused_eur,evidence,incremental_profit_eur,return_per_be,partner_funded_share
+Savings campaign (50 BE€),35650.0,31300.0,causal (randomized holdout),-4350.0,0.878,0.5
+Partner cashback,871316.79,62009.18,"correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)",-809307.61,0.0712,0.5
+Product offers (upper bound),125130.0,433875.0,"correlational: upper bound, assumes all behaviour was caused by the programme; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)",308745.0,3.4674,0.5
+Product offers (borrowed campaign share),125130.0,184266.72,"correlational, using the savings campaign's measured incremental share as a stand-in; to make it causal: a permanent 5% programme-level holdout (docs/future_data_needs.md, section 1)",59136.72,1.4726,0.5
+Goodwill credits,3050.0,0.0,no margin: service gesture,-3050.0,0.0,0.5

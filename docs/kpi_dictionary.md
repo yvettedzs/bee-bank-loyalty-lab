@@ -138,6 +138,13 @@ The business question is *where should the next BeeEuro go?* MAE measures engage
 - **Note on Dec 2024:** month-end liability rises slightly (74.6k € → 76.8k €) even though 49,954 € was converted on 31 Dec. This is real, not a bug. Liability grew about 50k € during December, peaking at 125.2k € on 30 Dec. In 2024 most balances belonged to partner shoppers (55% of BE€), and only 15% of them converted. The daily balance drops from 125.2k € to 76.8k € on 31 Dec.
 - **SQL:** `kpi_liability_monthly`.
 
+### 6b. BeeEuro liability roll-forward
+- **Question it answers:** Why did the liability move this month?
+- **Formula:** opening + earns + goodwill − redemptions − reversals − conversions = closing. Opening = the previous month's closing; July 2024 opens at 0.
+- **Date logic:** every line is by **credit** date, like the liability. Closing always equals KPI 6.
+- **In transit:** credits for late-December 2025 actions that land on 1–2 Jan 2026 fall outside December's closing. They're shown in `in_transit_after_month_end_be`, for information.
+- **SQL:** `kpi_liability_rollforward`.
+
 ---
 
 ## Input KPIs (they drive MAE)

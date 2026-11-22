@@ -104,8 +104,8 @@ def savings_value_sensitivity(scenarios: dict[str, pd.DataFrame]) -> pd.DataFram
 
 # --- Programme level (correlational) --------------------------------------------------
 
-def _interchange(frames: dict[str, pd.DataFrame], tx: pd.DataFrame) -> pd.Series:
-    """Interchange per transaction, with the assumed debit/credit mix."""
+def interchange_per_txn(frames: dict[str, pd.DataFrame], tx: pd.DataFrame) -> pd.Series:
+    """Interchange per transaction (EUR, by txn_id), with the assumed debit/credit mix."""
     cards = frames["holdings"][frames["holdings"]["product_code"] == "CREDIT_CARD"][["member_id", "opened_at", "closed_at"]]
     t = tx.merge(cards, on="member_id", how="left")
     holds = t["opened_at"].notna() & (t["opened_at"] <= t["txn_ts"]) & (t["closed_at"].isna() | (t["closed_at"] > t["txn_ts"]))
@@ -113,6 +113,9 @@ def _interchange(frames: dict[str, pd.DataFrame], tx: pd.DataFrame) -> pd.Series
     t = t.sort_values("credit_share").drop_duplicates("txn_id", keep="last").set_index("txn_id")
     rate = t["credit_share"] * config.ASSUMED_INTERCHANGE_CREDIT + (1 - t["credit_share"]) * config.ASSUMED_INTERCHANGE_DEBIT
     return (t["amount_eur"] * rate).reindex(tx["txn_id"]).fillna(0.0)
+
+
+_interchange = interchange_per_txn   # internal alias
 
 
 def partner_cashback_economics(frames: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict]:
@@ -190,6 +193,46 @@ def product_reward_economics(frames: dict[str, pd.DataFrame], borrowed_increment
                              "break_even_margin_eur": round(net_paid / (kept * inc_share), 2) if kept else None,
                              "evidence": evidence})
     return pd.DataFrame(rows)
+
+
+def returns_by_earn_type(frames: dict[str, pd.DataFrame], campaign_all: dict, partner: pd.DataFrame,
+                         products: pd.DataFrame) -> pd.DataFrame:
+    """One row per way of earning, base-case assumptions, with its evidence label."""
+    base_partner = partner[partner["is_base_case"]].iloc[0]
+    base_products = products[products["is_base_margin"]]
+    led = frames["ledger"]
+    goodwill = float(led.loc[led["entry_type"] == "goodwill", "amount_be"].sum())
+    rows = [
+        {"earn_type": "Savings campaign (50 BE€)", "net_bank_paid_be": campaign_all["net_paid_be"],
+         "margin_caused_eur": campaign_all["margin_caused_eur"], "evidence": CAUSAL},
+        {"earn_type": "Partner cashback", "net_bank_paid_be": float(base_partner["bank_paid_be"]),
+         "margin_caused_eur": float(base_partner["interchange_eur"]), "evidence": CORRELATIONAL},
+    ]
+    for case, evidence in [("upper_bound", CORRELATIONAL), ("borrowed_campaign_share", BORROWED)]:
+        p = base_products[base_products["incrementality_case"] == case]
+        rows.append({"earn_type": f"Product offers ({case.replace('_', ' ')})",
+                     "net_bank_paid_be": float(p["net_reward_paid_be"].sum()),
+                     "margin_caused_eur": float(p["margin_caused_eur"].sum()), "evidence": evidence})
+    rows.append({"earn_type": "Goodwill credits", "net_bank_paid_be": goodwill, "margin_caused_eur": 0.0,
+                 "evidence": "no margin: service gesture"})
+    out = pd.DataFrame(rows)
+    out["incremental_profit_eur"] = out["margin_caused_eur"] - out["net_bank_paid_be"]
+    out["return_per_be"] = (out["margin_caused_eur"] / out["net_bank_paid_be"]).where(out["net_bank_paid_be"] > 0)
+    out["partner_funded_share"] = config.ASSUMED_PARTNER_FUNDED_SHARE
+    return out.round(4)
+
+
+def assumptions_table() -> pd.DataFrame:
+    """All value assumptions, in one table (reasons: docs/calibration_sources.md)."""
+    rows = [(f"first_year_margin_{k.lower()}", v, "EUR per new product, first year only")
+            for k, v in config.ASSUMED_FIRST_YEAR_MARGIN_EUR.items()]
+    rows += [("interchange_debit", config.ASSUMED_INTERCHANGE_DEBIT, "share of spend (EU cap)"),
+             ("interchange_credit", config.ASSUMED_INTERCHANGE_CREDIT, "share of spend (EU cap)"),
+             ("credit_share_for_card_holders", config.ASSUMED_CREDIT_SHARE_FOR_CARD_HOLDERS, "share of partner spend"),
+             ("partner_funded_share_base", config.ASSUMED_PARTNER_FUNDED_SHARE, "share of cashback; scenarios 0 and 1")]
+    out = pd.DataFrame(rows, columns=["assumption", "value", "unit"])
+    out["status"] = "ASSUMPTION, not data: see docs/calibration_sources.md"
+    return out
 
 
 def programme_by_segment(frames: dict[str, pd.DataFrame], segments: pd.Series,
