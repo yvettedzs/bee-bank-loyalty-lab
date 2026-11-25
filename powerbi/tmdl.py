@@ -22,6 +22,8 @@ import argparse
 import re
 from pathlib import Path
 
+from powerbi import dax_lint
+
 ROOT = Path(__file__).resolve().parent.parent
 DAX = ROOT / "powerbi" / "measures.dax"
 TMDL = ROOT / "powerbi" / "measures.tmdl"
@@ -193,6 +195,8 @@ def generate(csv_columns: dict[str, set[str]] | None = None, base: int = BASE_IN
     assert len(names) == len(set(names)), "duplicate measure names"
     folders = [n for ns in FOLDERS.values() for n in ns]
     assert sorted(folders) == sorted(names), f"folder table out of date: {set(folders) ^ set(names)}"
+    syntax = dax_lint.check_measures(measures)            # never write a .tmdl with broken DAX
+    assert not syntax, f"DAX syntax problems in measures.dax: {syntax}"
     if csv_columns is not None:
         for table, cols in column_refs(measures).items():
             if table in WHAT_IF:

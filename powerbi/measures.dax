@@ -138,7 +138,7 @@ RF earns BE€ =
         CALCULATE (
             SUM ( fct_beeeuro_ledger[amount_be] ),
             fct_beeeuro_ledger[is_earn] = TRUE (),
-            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
             USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
         ) + 0 )
 
@@ -147,7 +147,7 @@ RF goodwill BE€ =
         CALCULATE (
             SUM ( fct_beeeuro_ledger[amount_be] ),
             fct_beeeuro_ledger[entry_type] = "goodwill",
-            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
             USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
         ) + 0 )
 
@@ -156,7 +156,7 @@ RF redemptions BE€ =
         - CALCULATE (
             SUM ( fct_beeeuro_ledger[amount_be] ),
             fct_beeeuro_ledger[entry_type] = "redeem",
-            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
             USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
         ) + 0 )
 
@@ -165,7 +165,7 @@ RF reversals BE€ =
         - CALCULATE (
             SUM ( fct_beeeuro_ledger[amount_be] ),
             fct_beeeuro_ledger[entry_type] = "reversal",
-            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
             USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
         ) + 0 )
 
@@ -174,7 +174,7 @@ RF conversions BE€ =
         - CALCULATE (
             SUM ( fct_beeeuro_ledger[amount_be] ),
             fct_beeeuro_ledger[entry_type] = "year_end_conversion",
-            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+            KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
             USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
         ) + 0 )
 
