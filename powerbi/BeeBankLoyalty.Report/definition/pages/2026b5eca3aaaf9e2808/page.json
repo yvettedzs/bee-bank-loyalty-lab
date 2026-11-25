@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2026b5eca3aaaf9e2808",
+  "displayName": "MAE and Cost",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "3b43f1d9e3b17ca59d16",
+        "ordinal": 0,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_month"
+              }
+            },
+            "Property": "in_analysis_window"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "dim_month",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "in_analysis_window"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {}
+            }
+          ]
+        }
+      }
+    ],
+    "filterSortOrder": "Custom"
+  },
+  "visualInteractions": [
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "fa186d4fbe07cc01cf8a",
+      "type": "DataFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "9231aa744ed9c42e0fc5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "c93e1f7a7750d27e0ee1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "a5a05438ea936358ffa5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "11e377f3d2b0f93d0084",
+      "type": "NoFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "574403732853b3acfaf9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "d1e24604cee6493dafa6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "639a5bbdcd716c65833c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "31fca4d821bc0ff9e576",
+      "target": "1b1fac9f0adc8463343c",
+      "type": "DataFilter"
+    }
+  ]
+}

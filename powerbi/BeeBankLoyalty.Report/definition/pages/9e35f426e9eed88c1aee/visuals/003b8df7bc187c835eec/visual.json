@@ -4,10 +4,10 @@
   "position": {
     "x": 150,
     "y": 344.28571428571433,
-    "z": 1,
+    "z": 1000,
     "height": 185.71428571428572,
     "width": 835.71428571428578,
-    "tabOrder": 1
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "tableEx",
@@ -62,51 +62,5 @@
       }
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "76266a7a79c252260932",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Selected value per savings account"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "c836c83dcfd609131008",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Campaign incremental profit EUR"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "83ed8ee05dbdb129a1cb",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Campaign return per BE€"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

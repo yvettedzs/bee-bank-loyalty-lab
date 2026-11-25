@@ -99,23 +99,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "70ad1f409bd43b93f868",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Value per savings account"
-              }
-            },
-            "Property": "Value per savings account"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

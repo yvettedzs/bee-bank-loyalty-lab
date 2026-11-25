@@ -4,10 +4,10 @@
   "position": {
     "x": 704.28571428571433,
     "y": 54.285714285714292,
-    "z": 3,
+    "z": 3000,
     "height": 92.857142857142861,
     "width": 524.28571428571433,
-    "tabOrder": 3
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "slicer",
@@ -99,23 +99,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "ed939d9acf1976832b2e",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Partner-funded share"
-              }
-            },
-            "Property": "Partner-funded share"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

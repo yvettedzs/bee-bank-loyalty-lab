@@ -3,7 +3,7 @@ table dim_month
 
 	column year_month
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm
 		lineageTag: e13062d5-c17d-4ee7-856b-9a538f26e032
 		summarizeBy: none
 		sourceColumn: year_month
@@ -11,6 +11,8 @@ table dim_month
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column in_analysis_window
 		dataType: boolean
