@@ -37,7 +37,7 @@ table about_this_dataset
 		mode: import
 		source =
 				let
-				  Source = Csv.Document(File.Contents("C:\Users\Lenovo\Documents\bee-bank-loyalty-lab\powerbi\data\about_this_dataset.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  Source = Csv.Document(File.Contents(DataFolder & "about_this_dataset.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
 				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
 				in
 				  #"Promoted headers"
