@@ -1,6 +1,7 @@
 """Export the star schema, KPI helpers and profit tables for Power BI (synthetic data).
 
     python -m powerbi.export            # -> powerbi/data/*.csv (git-ignored) + powerbi/expected_values.csv
+                                        #    + powerbi/measures.tmdl and tmdl_names.md (from measures.dax)
 
 Reads the DuckDB warehouse and the Phase 3 outputs. Never reads the ground truth.
 """
@@ -13,6 +14,7 @@ import pandas as pd
 
 from analysis import config as acfg
 from analysis import data, profit
+from powerbi import tmdl
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "powerbi" / "data"
@@ -275,6 +277,8 @@ def main() -> None:
     (args.out / "README.txt").write_text("SYNTHETIC DATA. Bee Bank and BeeEuro are fictional. "
                                          "Rebuild with `python -m powerbi.export`.\n", encoding="utf-8")
     expected_values(con, tables).to_csv(EXPECTED, index=False, encoding="utf-8")
+    # measures.tmdl + tmdl_names.md from measures.dax, checked against the exported columns
+    tmdl.write({name: set(df.columns) for name, df in tables.items()})
     print(f"Exported {len(tables)} tables to {args.out} and {EXPECTED.name} in {time.time() - t0:.0f}s")
     for name, df in tables.items():
         print(f"  {name:<36}{len(df):>10,} rows")

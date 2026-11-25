@@ -299,7 +299,8 @@ def test_dax_file_defines_every_measure_the_readme_lists():
     defined = set(re.findall(r"^([A-Za-z][^=\n/]*?) =", dax, flags=re.M))
     readme = (ROOT / "powerbi" / "README.md").read_text(encoding="utf-8")
     section = readme.split("## 5. Measures")[1].split("## 6.")[0]
-    listed = set(re.findall(r"`([^`]+)`", section)) - {"_Measures", "measures.dax", "docs/kpi_dictionary.md", "RF …"}
+    measure_list = section.split("The measures follow `docs/kpi_dictionary.md`:")[1]   # the bullet list of measures
+    listed = set(re.findall(r"`([^`]+)`", measure_list)) - {"RF …"}
     missing = {m for m in listed if m not in defined}
     assert not missing, missing
 

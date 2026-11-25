@@ -224,10 +224,12 @@ Cost per incremental account = DIVIDE ( [Campaign gross paid BE€], [Campaign i
 // Campaign rows are CAUSAL. To see the top 20%, filter fct_campaign_assignment[is_top_20pct_logistic]
 // or [is_top_20pct_gradient_boosting] = TRUE: always show BOTH models as a range.
 
-Value per savings account =
+// Named "Selected ..." so the measure never clashes with the what-if table and column
+// 'Value per savings account'[Value per savings account].
+Selected value per savings account =
     SELECTEDVALUE ( 'Value per savings account'[Value per savings account], 100 )
 
-Campaign margin caused EUR = [Value per savings account] * [Campaign incremental accounts]
+Campaign margin caused EUR = [Selected value per savings account] * [Campaign incremental accounts]
 
 Campaign incremental profit EUR = [Campaign margin caused EUR] - [Campaign net paid BE€]
 
@@ -239,7 +241,9 @@ Campaign break-even value EUR = DIVIDE ( [Campaign net paid BE€], [Campaign in
 // Partner cashback: CORRELATIONAL upper bound (assumes all partner spend was caused by the
 // programme). To make it causal: the 5% programme holdout (docs/future_data_needs.md, section 1).
 
-Partner-funded share =
+// Named "Selected ..." so the measure never clashes with the what-if table and column
+// 'Partner-funded share'[Partner-funded share].
+Selected partner-funded share =
     SELECTEDVALUE ( 'Partner-funded share'[Partner-funded share], 0.5 )
 
 Interchange EUR = SUM ( fct_partner_transaction[interchange_eur] )
@@ -248,7 +252,7 @@ Interchange EUR = SUM ( fct_partner_transaction[interchange_eur] )
 Partner cashback net BE€ =
     CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[earn_category] = "earn_partner" )
 
-Partner cashback bank-paid BE€ = [Partner cashback net BE€] * ( 1 - [Partner-funded share] )
+Partner cashback bank-paid BE€ = [Partner cashback net BE€] * ( 1 - [Selected partner-funded share] )
 
 Partner cashback return per BE€ (upper bound) =
     DIVIDE ( [Interchange EUR], [Partner cashback bank-paid BE€] )   // BLANK when partners fund 100%

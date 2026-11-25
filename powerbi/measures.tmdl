@@ -1,0 +1,476 @@
+		measure 'Synthetic data label' = ```
+				SELECTEDVALUE ( about_this_dataset[label] ) & ": " & SELECTEDVALUE ( about_this_dataset[text] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'In analysis window' = ```
+				SELECTEDVALUE ( dim_month[in_analysis_window], TRUE () )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Data end' = ```
+				DATE ( 2025, 12, 31 )
+				```
+			formatString: yyyy-mm-dd
+			displayFolder: Labels and windows
+
+		measure 'MAE' = ```
+				IF ( [In analysis window],
+				    CALCULATE (
+				        DISTINCTCOUNT ( fct_beeeuro_ledger[member_id] ),
+				        fct_beeeuro_ledger[is_qualifying_published] = TRUE ()
+				    ) )
+				```
+			formatString: #,0
+			displayFolder: North Star
+
+		measure 'MAE restated' = ```
+				IF ( [In analysis window],
+				    CALCULATE (
+				        DISTINCTCOUNT ( fct_beeeuro_ledger[member_id] ),
+				        fct_beeeuro_ledger[is_qualifying_restated] = TRUE ()
+				    ) )
+				```
+			formatString: #,0
+			displayFolder: North Star
+
+		measure 'Restatement gap' = ```
+				[MAE restated] - [MAE]
+				```
+			formatString: #,0
+			displayFolder: North Star
+
+		measure 'Registered members' = ```
+				VAR LastMonth =
+				    CALCULATE ( MAX ( dim_month[month_index] ), KEEPFILTERS ( dim_month[in_analysis_window] = TRUE () ) )
+				RETURN
+				    IF ( [In analysis window],
+				        CALCULATE (
+				            COUNTROWS ( fct_member_month ),
+				            fct_member_month[registered_at_month_end] = TRUE (),
+				            FILTER ( ALL ( dim_month ), dim_month[month_index] = LastMonth )
+				        ) )
+				```
+			formatString: #,0
+			displayFolder: North Star
+
+		measure 'MAE rate' = ```
+				IF ( [In analysis window], DIVIDE ( [MAE], [Registered members] ) )
+				```
+			formatString: 0.0%
+			displayFolder: North Star
+
+		measure 'MAE published window complete' = ```
+				SELECTEDVALUE ( dim_month[published_window_complete] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'MAE restated window complete' = ```
+				SELECTEDVALUE ( dim_month[restated_window_complete] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'MAE status' = ```
+				SELECTEDVALUE ( dim_month[mae_status] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Gross issued BE€' = ```
+				IF ( [In analysis window],
+				    CALCULATE (
+				        SUM ( fct_beeeuro_ledger[amount_be] ),
+				        KEEPFILTERS ( fct_beeeuro_ledger[entry_type] IN { "earn_partner", "earn_product", "earn_campaign", "goodwill" } )
+				    ) )
+				```
+			formatString: #,0.00
+			displayFolder: Cost
+
+		measure 'Reversals BE€' = ```
+				IF ( [In analysis window],
+				    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "reversal" ) )
+				```
+			formatString: #,0.00
+			displayFolder: Cost
+
+		measure 'Net issued BE€' = ```
+				IF ( [In analysis window], [Gross issued BE€] - [Reversals BE€] )
+				```
+			formatString: #,0.00
+			displayFolder: Cost
+
+		measure 'Unrecovered refunds BE€' = ```
+				IF ( [In analysis window],
+				    CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[is_unrecovered_void] = TRUE () ) )
+				```
+			formatString: #,0.00
+			displayFolder: Cost
+
+		measure 'Unrecovered refunds window complete' = ```
+				SELECTEDVALUE ( dim_month[unrecovered_window_complete] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Cost per MAE' = ```
+				DIVIDE ( [Net issued BE€], [MAE] )
+				```
+			formatString: 0.00
+			displayFolder: Cost
+
+		measure 'Gross cost per MAE' = ```
+				DIVIDE ( [Gross issued BE€], [MAE] )
+				```
+			formatString: 0.00
+			displayFolder: Cost
+
+		measure 'Redeemed BE€' = ```
+				IF ( [In analysis window],
+				    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "redeem" ) )
+				```
+			formatString: #,0.00
+			displayFolder: Guardrails
+
+		measure 'Converted BE€' = ```
+				IF ( [In analysis window],
+				    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "year_end_conversion" ) )
+				```
+			formatString: #,0.00
+			displayFolder: Guardrails
+
+		measure 'In-app redemption rate' = ```
+				DIVIDE ( [Redeemed BE€], [Redeemed BE€] + [Converted BE€] )
+				```
+			formatString: 0.0%
+			displayFolder: Guardrails
+
+		measure 'Is partial year' = ```
+				SELECTEDVALUE ( dim_month[is_partial_year] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Liability closing BE€' = ```
+				VAR EndDate = MIN ( MAX ( dim_date[date] ), [Data end] )
+				RETURN
+				    IF ( [In analysis window],
+				        CALCULATE (
+				            SUM ( fct_beeeuro_ledger[amount_be] ),
+				            REMOVEFILTERS ( dim_month ),
+				            REMOVEFILTERS ( dim_date ),
+				            dim_date[date] <= EndDate,
+				            USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				        ) )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'Liability opening BE€' = ```
+				VAR StartDate = MIN ( dim_date[date] )
+				RETURN
+				    IF ( [In analysis window],
+				        CALCULATE (
+				            SUM ( fct_beeeuro_ledger[amount_be] ),
+				            REMOVEFILTERS ( dim_month ),
+				            REMOVEFILTERS ( dim_date ),
+				            dim_date[date] < StartDate,
+				            USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				        ) + 0 )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'RF earns BE€' = ```
+				IF ( [In analysis window],
+				    CALCULATE (
+				        SUM ( fct_beeeuro_ledger[amount_be] ),
+				        fct_beeeuro_ledger[is_earn] = TRUE (),
+				        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+				        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				    ) + 0 )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'RF goodwill BE€' = ```
+				IF ( [In analysis window],
+				    CALCULATE (
+				        SUM ( fct_beeeuro_ledger[amount_be] ),
+				        fct_beeeuro_ledger[entry_type] = "goodwill",
+				        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+				        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				    ) + 0 )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'RF redemptions BE€' = ```
+				IF ( [In analysis window],
+				    - CALCULATE (
+				        SUM ( fct_beeeuro_ledger[amount_be] ),
+				        fct_beeeuro_ledger[entry_type] = "redeem",
+				        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+				        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				    ) + 0 )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'RF reversals BE€' = ```
+				IF ( [In analysis window],
+				    - CALCULATE (
+				        SUM ( fct_beeeuro_ledger[amount_be] ),
+				        fct_beeeuro_ledger[entry_type] = "reversal",
+				        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+				        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				    ) + 0 )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'RF conversions BE€' = ```
+				IF ( [In analysis window],
+				    - CALCULATE (
+				        SUM ( fct_beeeuro_ledger[amount_be] ),
+				        fct_beeeuro_ledger[entry_type] = "year_end_conversion",
+				        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) )   // = [Data end],
+				        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+				    ) + 0 )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'RF check (must be 0)' = ```
+				IF ( [In analysis window],
+				    [Liability opening BE€] + [RF earns BE€] + [RF goodwill BE€]
+				        - [RF redemptions BE€] - [RF reversals BE€] - [RF conversions BE€]
+				        - [Liability closing BE€] )
+				```
+			formatString: #,0.00
+			displayFolder: Liability
+
+		measure 'Campaign treated' = ```
+				CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 1 )
+				```
+			formatString: #,0
+			displayFolder: Guardrails
+
+		measure 'Campaign holdout' = ```
+				CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 0 )
+				```
+			formatString: #,0
+			displayFolder: Guardrails
+
+		measure 'Campaign opening rate treatment' = ```
+				DIVIDE (
+				    CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 1,
+				                fct_campaign_assignment[opened_savings_in_window] = TRUE () ),
+				    [Campaign treated] )
+				```
+			formatString: 0.00%
+			displayFolder: Guardrails
+
+		measure 'Campaign opening rate holdout' = ```
+				DIVIDE (
+				    CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 0,
+				                fct_campaign_assignment[opened_savings_in_window] = TRUE () ),
+				    [Campaign holdout] )
+				```
+			formatString: 0.00%
+			displayFolder: Guardrails
+
+		measure 'Campaign uplift pp' = ```
+				( [Campaign opening rate treatment] - [Campaign opening rate holdout] ) * 100
+				```
+			formatString: 0.00
+			displayFolder: Guardrails
+
+		measure 'Campaign incremental accounts' = ```
+				[Campaign treated] * ( [Campaign opening rate treatment] - [Campaign opening rate holdout] )
+				```
+			formatString: #,0
+			displayFolder: Guardrails
+
+		measure 'Campaign incremental share' = ```
+				DIVIDE ( [Campaign opening rate treatment] - [Campaign opening rate holdout], [Campaign opening rate treatment] )
+				```
+			formatString: 0.0%
+			displayFolder: Guardrails
+
+		measure 'Campaign gross paid BE€' = ```
+				CALCULATE ( SUM ( fct_campaign_assignment[payout_be] ), fct_campaign_assignment[treated] = 1 )
+				```
+			formatString: #,0.00
+			displayFolder: Guardrails
+
+		measure 'Campaign net paid BE€' = ```
+				CALCULATE ( SUM ( fct_campaign_assignment[net_paid_be] ), fct_campaign_assignment[treated] = 1 )
+				```
+			formatString: #,0.00
+			displayFolder: Guardrails
+
+		measure 'Cost per incremental account' = ```
+				DIVIDE ( [Campaign gross paid BE€], [Campaign incremental accounts] )
+				```
+			formatString: 0.00
+			displayFolder: Guardrails
+
+		measure 'Selected value per savings account' = ```
+				SELECTEDVALUE ( 'Value per savings account'[Value per savings account], 100 )
+				```
+			formatString: #,0
+			displayFolder: Profit
+
+		measure 'Campaign margin caused EUR' = ```
+				[Selected value per savings account] * [Campaign incremental accounts]
+				```
+			formatString: #,0.00
+			displayFolder: Profit
+
+		measure 'Campaign incremental profit EUR' = ```
+				[Campaign margin caused EUR] - [Campaign net paid BE€]
+				```
+			formatString: #,0.00
+			displayFolder: Profit
+
+		measure 'Campaign return per BE€' = ```
+				DIVIDE ( [Campaign margin caused EUR], [Campaign net paid BE€] )
+				```
+			formatString: 0.00
+			displayFolder: Profit
+
+		measure 'Campaign break-even value EUR' = ```
+				DIVIDE ( [Campaign net paid BE€], [Campaign incremental accounts] )
+				```
+			formatString: 0.00
+			displayFolder: Profit
+
+		measure 'Selected partner-funded share' = ```
+				SELECTEDVALUE ( 'Partner-funded share'[Partner-funded share], 0.5 )
+				```
+			formatString: 0%
+			displayFolder: Profit
+
+		measure 'Interchange EUR' = ```
+				SUM ( fct_partner_transaction[interchange_eur] )
+				```
+			formatString: #,0.00
+			displayFolder: Profit
+
+		measure 'Partner cashback net BE€' = ```
+				CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[earn_category] = "earn_partner" )
+				```
+			formatString: #,0.00
+			displayFolder: Profit
+
+		measure 'Partner cashback bank-paid BE€' = ```
+				[Partner cashback net BE€] * ( 1 - [Selected partner-funded share] )
+				```
+			formatString: #,0.00
+			displayFolder: Profit
+
+		measure 'Partner cashback return per BE€ (upper bound)' = ```
+				DIVIDE ( [Interchange EUR], [Partner cashback bank-paid BE€] )   // BLANK when partners fund 100%
+				```
+			formatString: 0.000
+			displayFolder: Profit
+
+		measure 'Partner cashback incremental profit EUR (upper bound)' = ```
+				[Interchange EUR] - [Partner cashback bank-paid BE€]
+				```
+			formatString: #,0.00
+			displayFolder: Profit
+
+		measure 'Partner-funded share needed to break even' = ```
+				1 - DIVIDE ( [Interchange EUR], [Partner cashback net BE€] )
+				```
+			formatString: 0.0%
+			displayFolder: Profit
+
+		measure 'Evidence label' = ```
+				SELECTEDVALUE ( profit_by_earn_type[evidence] )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Cohort size' = ```
+				CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[is_member] = TRUE () )
+				```
+			formatString: #,0
+			displayFolder: Input KPIs
+
+		measure 'Activation window complete' = ```
+				LOOKUPVALUE ( dim_month[activation_window_complete],
+				              dim_month[year_month], SELECTEDVALUE ( dim_customer[registration_month] ) )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Activation rate (120 days) to date' = ```
+				DIVIDE (
+				    COUNTROWS ( FILTER ( dim_customer,
+				        dim_customer[is_member] = TRUE ()
+				            && NOT ISBLANK ( dim_customer[days_to_first_earn] )
+				            && dim_customer[days_to_first_earn] <= 120 ) ),
+				    [Cohort size] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
+		measure 'Activation rate (120 days)' = ```
+				IF ( [Activation window complete], [Activation rate (120 days) to date] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
+		measure 'Ever earned share to date' = ```
+				DIVIDE (
+				    COUNTROWS ( FILTER ( dim_customer, dim_customer[is_member] = TRUE () && NOT ISBLANK ( dim_customer[first_earn_date] ) ) ),
+				    [Cohort size] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
+		measure 'Median days to first earn' = ```
+				MEDIANX ( FILTER ( dim_customer, NOT ISBLANK ( dim_customer[days_to_first_earn] ) ), dim_customer[days_to_first_earn] )
+				```
+			formatString: 0
+			displayFolder: Input KPIs
+
+		measure 'Time to first earn window complete' = ```
+				LOOKUPVALUE ( dim_month[ttfe_window_complete],
+				              dim_month[year_month], SELECTEDVALUE ( dim_customer[registration_month] ) )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Earners' = ```
+				COUNTROWS ( FILTER ( dim_customer, NOT ISBLANK ( dim_customer[first_earn_date] ) ) )
+				```
+			formatString: #,0
+			displayFolder: Input KPIs
+
+		measure 'Earn to redeem window complete' = ```
+				LOOKUPVALUE ( dim_month[earn_to_redeem_window_complete],
+				              dim_month[year_month], SELECTEDVALUE ( dim_customer[first_earn_month] ) )
+				```
+			displayFolder: Labels and windows
+
+		measure 'Earn to redeem (90 days) to date' = ```
+				DIVIDE (
+				    COUNTROWS ( FILTER ( dim_customer,
+				        NOT ISBLANK ( dim_customer[days_first_earn_to_redeem] )
+				            && dim_customer[days_first_earn_to_redeem] <= 90 ) ),
+				    [Earners] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
+		measure 'Earn to redeem (90 days)' = ```
+				IF ( [Earn to redeem window complete], [Earn to redeem (90 days) to date] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
+		measure 'Repeat-earn rate' = ```
+				VAR Active = CALCULATE ( COUNTROWS ( fct_member_month ), fct_member_month[is_active_published] = TRUE () )
+				VAR Again  = CALCULATE ( COUNTROWS ( fct_member_month ), fct_member_month[is_active_published] = TRUE (),
+				                         fct_member_month[is_active_next_month_published] = TRUE () )
+				RETURN IF ( [In analysis window] && SELECTEDVALUE ( dim_month[repeat_earn_window_complete] ), DIVIDE ( Again, Active ) )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
