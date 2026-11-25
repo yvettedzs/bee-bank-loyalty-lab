@@ -1,0 +1,145 @@
+table profit_product_rewards
+	lineageTag: bdee4460-55cf-4e9c-b966-fc294a8cd6c0
+
+	column product_code
+		dataType: string
+		lineageTag: 6f91164f-2821-4695-951e-e3f621281f2b
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column rewarded_openings
+		dataType: int64
+		formatString: 0
+		lineageTag: a2b5de9c-b394-4720-8cff-d0ef1d486d25
+		summarizeBy: sum
+		sourceColumn: rewarded_openings
+
+		annotation SummarizationSetBy = Automatic
+
+	column kept_openings
+		dataType: int64
+		formatString: 0
+		lineageTag: f733880e-a596-45d9-8242-e6de24dcd75e
+		summarizeBy: sum
+		sourceColumn: kept_openings
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_reward_paid_be
+		dataType: int64
+		formatString: 0
+		lineageTag: 65d13ecc-abde-4e7a-9f5c-63fa684aefee
+		summarizeBy: sum
+		sourceColumn: net_reward_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column margin_multiplier
+		dataType: double
+		lineageTag: 480d2ca3-ee92-420c-8055-2984d8adaed7
+		summarizeBy: sum
+		sourceColumn: margin_multiplier
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column first_year_margin_eur
+		dataType: double
+		lineageTag: 7eb3a4bd-e140-4a7b-907e-4fe6ae356b04
+		summarizeBy: sum
+		sourceColumn: first_year_margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_base_margin
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 50e4e5fa-1cb1-49c1-9423-7738b8920b19
+		summarizeBy: none
+		sourceColumn: is_base_margin
+
+		annotation SummarizationSetBy = Automatic
+
+	column incrementality_case
+		dataType: string
+		lineageTag: f9cd2e69-bf17-4450-a182-0bfe62b77307
+		summarizeBy: none
+		sourceColumn: incrementality_case
+
+		annotation SummarizationSetBy = Automatic
+
+	column incremental_share
+		dataType: double
+		lineageTag: 99b6fe47-cb92-4f48-a0c6-e2f8f6377656
+		summarizeBy: sum
+		sourceColumn: incremental_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_caused_eur
+		dataType: double
+		lineageTag: ac17ddc4-4497-4c5b-a277-40eac1766ccd
+		summarizeBy: sum
+		sourceColumn: margin_caused_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column incremental_profit_eur
+		dataType: double
+		lineageTag: aaf517eb-4fbf-4049-a2a0-a4e89e93c52a
+		summarizeBy: sum
+		sourceColumn: incremental_profit_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_per_be
+		dataType: double
+		lineageTag: 3cc2912a-95ea-4d49-87f6-eceb9f927989
+		summarizeBy: sum
+		sourceColumn: return_per_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column break_even_margin_eur
+		dataType: double
+		lineageTag: 3bdc9714-d3bf-4079-a28c-3197f7ac782b
+		summarizeBy: sum
+		sourceColumn: break_even_margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column evidence
+		dataType: string
+		lineageTag: 36654cc2-cb96-41f3-a2b7-4da494f80b0a
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition profit_product_rewards = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_product_rewards.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"rewarded_openings", Int64.Type}, {"product_code", type text}, {"kept_openings", Int64.Type}, {"net_reward_paid_be", Int64.Type}, {"margin_multiplier", type number}, {"first_year_margin_eur", type number}, {"is_base_margin", type logical}, {"incrementality_case", type text}, {"incremental_share", type number}, {"margin_caused_eur", type number}, {"incremental_profit_eur", type number}, {"return_per_be", type number}, {"break_even_margin_eur", type number}, {"evidence", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,124 @@
+table kpi_liability_rollforward
+	lineageTag: 50a0494a-9536-4f3e-a66f-97f016272bdd
+
+	column year_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: de1de6ea-48a3-4d72-ac88-5fe06c1c331d
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_index
+		dataType: int64
+		formatString: 0
+		lineageTag: bfaa75d9-d5c5-4fd6-8b1e-3bf1c2d135d1
+		summarizeBy: sum
+		sourceColumn: month_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column opening_be
+		dataType: double
+		lineageTag: 2b461d98-2028-4df1-911d-dfd72fba09ff
+		summarizeBy: sum
+		sourceColumn: opening_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column earns_be
+		dataType: double
+		lineageTag: 94bea875-00c4-4fef-bcae-c60e13258b9d
+		summarizeBy: sum
+		sourceColumn: earns_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column goodwill_be
+		dataType: int64
+		formatString: 0
+		lineageTag: 65cda5e4-4ac0-401b-9601-592c2c7fa090
+		summarizeBy: sum
+		sourceColumn: goodwill_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column redemptions_be
+		dataType: double
+		lineageTag: 3152602b-4467-4678-b235-f55b1bfb0ae0
+		summarizeBy: sum
+		sourceColumn: redemptions_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reversals_be
+		dataType: double
+		lineageTag: 1e87f10e-9686-40af-a948-b26e10e9cc0e
+		summarizeBy: sum
+		sourceColumn: reversals_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column conversions_be
+		dataType: double
+		lineageTag: aee7f86b-d73d-43b2-9d8d-552c5cb1b571
+		summarizeBy: sum
+		sourceColumn: conversions_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_change_be
+		dataType: double
+		lineageTag: 9da62454-a530-40ec-b028-3b7bf00bed60
+		summarizeBy: sum
+		sourceColumn: net_change_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column closing_be
+		dataType: double
+		lineageTag: 153328d1-d5cc-4427-8961-289242270d48
+		summarizeBy: sum
+		sourceColumn: closing_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column in_transit_after_month_end_be
+		dataType: double
+		lineageTag: 7ded145c-e20b-4ac6-a522-f946575b3058
+		summarizeBy: sum
+		sourceColumn: in_transit_after_month_end_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_liability_rollforward = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "kpi_liability_rollforward.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"opening_be", type number}, {"year_month", type date}, {"month_index", Int64.Type}, {"earns_be", type number}, {"goodwill_be", Int64.Type}, {"redemptions_be", type number}, {"reversals_be", type number}, {"conversions_be", type number}, {"net_change_be", type number}, {"closing_be", type number}, {"in_transit_after_month_end_be", type number}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

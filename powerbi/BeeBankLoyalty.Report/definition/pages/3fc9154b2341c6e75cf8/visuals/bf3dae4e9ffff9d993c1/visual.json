@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "bf3dae4e9ffff9d993c1",
+  "position": {
+    "x": 10,
+    "y": 0,
+    "z": 0,
+    "height": 670,
+    "width": 1038.5714285714287,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "registration_month"
+                }
+              },
+              "queryRef": "dim_customer.registration_month",
+              "nativeQueryRef": "registration_month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Cohort size"
+                }
+              },
+              "queryRef": "_Measures.Cohort size",
+              "nativeQueryRef": "Cohort size"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Activation rate (120 days)"
+                }
+              },
+              "queryRef": "_Measures.Activation rate (120 days)",
+              "nativeQueryRef": "Activation rate (120 days)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Activation window complete"
+                }
+              },
+              "queryRef": "_Measures.Activation window complete",
+              "nativeQueryRef": "Activation window complete"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Activation rate (120 days) to date"
+                }
+              },
+              "queryRef": "_Measures.Activation rate (120 days) to date",
+              "nativeQueryRef": "Activation rate (120 days) to date"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

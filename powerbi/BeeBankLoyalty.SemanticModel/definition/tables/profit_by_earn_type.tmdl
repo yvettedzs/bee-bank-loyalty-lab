@@ -1,0 +1,81 @@
+table profit_by_earn_type
+	lineageTag: f2ed2df8-a00b-4571-a00e-e02d0b8bcb5b
+
+	column earn_type
+		dataType: string
+		lineageTag: d6e3c5de-2bcf-4dd2-9284-d86efa69e22f
+		summarizeBy: none
+		sourceColumn: earn_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_bank_paid_be
+		dataType: double
+		lineageTag: bf6cb752-ea1b-44aa-adc0-3544564b11d7
+		summarizeBy: sum
+		sourceColumn: net_bank_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_caused_eur
+		dataType: double
+		lineageTag: 45598147-b009-4477-b776-e923332a1f20
+		summarizeBy: sum
+		sourceColumn: margin_caused_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column evidence
+		dataType: string
+		lineageTag: 34fb5c1a-edd8-4dea-8511-20490394ca6c
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column incremental_profit_eur
+		dataType: double
+		lineageTag: c649fc79-7cee-4fa6-8331-ee089cf27698
+		summarizeBy: sum
+		sourceColumn: incremental_profit_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_per_be
+		dataType: double
+		lineageTag: 595cd52b-e3c2-4317-80be-235e768dd43f
+		summarizeBy: sum
+		sourceColumn: return_per_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column partner_funded_share
+		dataType: double
+		lineageTag: 0bf6c802-387a-4746-b98a-fe1b9e20ddf5
+		summarizeBy: sum
+		sourceColumn: partner_funded_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition profit_by_earn_type = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_by_earn_type.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"net_bank_paid_be", type number}, {"earn_type", type text}, {"margin_caused_eur", type number}, {"evidence", type text}, {"incremental_profit_eur", type number}, {"return_per_be", type number}, {"partner_funded_share", type number}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

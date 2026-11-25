@@ -1,0 +1,160 @@
+table dim_month
+	lineageTag: 31f9a666-da54-4959-bb2c-c64d2cfa1707
+
+	column year_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e13062d5-c17d-4ee7-856b-9a538f26e032
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column in_analysis_window
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b3ff7c6b-2edf-4e73-819f-4b3d1f01866a
+		summarizeBy: none
+		sourceColumn: in_analysis_window
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_index
+		dataType: int64
+		formatString: 0
+		lineageTag: dfae0704-1986-42df-889e-bacc7706e34c
+		summarizeBy: sum
+		sourceColumn: month_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2f222453-8cc0-4e2b-982c-db16326c0148
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_end
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 87a594c6-c03e-4333-8d34-fca5a6c1faf4
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_end_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: b044ff21-a25f-41c4-a136-1305a685739c
+		summarizeBy: sum
+		sourceColumn: month_end_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: cb27c088-cfa1-42a9-8de6-da29c83ebbbc
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f14dec39-691d-4cc3-ac86-051bbc39647b
+		summarizeBy: none
+		sourceColumn: published_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column restated_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e697da21-09fe-4ac7-a0d4-474d0a7cb289
+		summarizeBy: none
+		sourceColumn: restated_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column unrecovered_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0187ecb6-8659-43e1-a4ca-b6b35ab87de5
+		summarizeBy: none
+		sourceColumn: unrecovered_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column activation_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4afbbf6a-e469-4da5-903d-8c7201d8ef50
+		summarizeBy: none
+		sourceColumn: activation_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column ttfe_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2af2612b-7915-4c3d-8bf3-d41bd2cb5036
+		summarizeBy: none
+		sourceColumn: ttfe_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column earn_to_redeem_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3763d190-3297-4d26-b0b9-c6622e8c14ae
+		summarizeBy: none
+		sourceColumn: earn_to_redeem_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column repeat_earn_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2e171a79-745f-43df-ac36-306aca394cb5
+		summarizeBy: none
+		sourceColumn: repeat_earn_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_partial_year
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c0f24d75-873b-4721-bf6c-2e588df2fd27
+		summarizeBy: none
+		sourceColumn: is_partial_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column mae_status
+		dataType: string
+		lineageTag: 370a8644-5bd2-454b-9c27-cde0c53a2436
+		summarizeBy: none
+		sourceColumn: mae_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_month = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_month.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"month_index", Int64.Type}, {"year_month", type date}, {"in_analysis_window", type logical}, {"month_start", type datetime}, {"month_end", type datetime}, {"month_end_date_key", Int64.Type}, {"year", Int64.Type}, {"published_window_complete", type logical}, {"restated_window_complete", type logical}, {"unrecovered_window_complete", type logical}, {"activation_window_complete", type logical}, {"ttfe_window_complete", type logical}, {"earn_to_redeem_window_complete", type logical}, {"repeat_earn_window_complete", type logical}, {"is_partial_year", type logical}, {"mae_status", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

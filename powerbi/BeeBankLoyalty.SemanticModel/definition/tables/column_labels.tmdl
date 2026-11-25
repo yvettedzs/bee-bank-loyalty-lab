@@ -1,0 +1,38 @@
+table column_labels
+	lineageTag: b8412c54-2051-4781-a5e9-2c5b918e6058
+
+	column table
+		dataType: string
+		lineageTag: 5e4aaf8a-05b4-4f97-87bd-0c042deded1c
+		summarizeBy: none
+		sourceColumn: table
+
+		annotation SummarizationSetBy = Automatic
+
+	column column
+		dataType: string
+		lineageTag: 461e9892-53d5-4bc5-9600-c5a3b51f3326
+		summarizeBy: none
+		sourceColumn: column
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: 491e0c69-2f17-40ba-b8cf-17b59c36e4c2
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition column_labels = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "column_labels.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+				in
+				    Promoted
+
+	annotation PBI_ResultType = Table
+

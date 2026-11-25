@@ -1,0 +1,110 @@
+table profit_partner_cashback
+	lineageTag: 6cc0df88-206c-40bf-a8ff-fb9eeaa53efc
+
+	column partner_funded_share
+		dataType: double
+		lineageTag: 248421e7-d658-4b92-835d-018cc9b6571d
+		summarizeBy: sum
+		sourceColumn: partner_funded_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_base_case
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0e37ee82-9c64-449b-92ca-37cbd1634335
+		summarizeBy: none
+		sourceColumn: is_base_case
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_spend_eur
+		dataType: double
+		lineageTag: 7d336639-82f8-4e5f-b81b-e5b186e09824
+		summarizeBy: sum
+		sourceColumn: partner_spend_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column interchange_eur
+		dataType: double
+		lineageTag: 9bf897ab-e41a-4288-82db-4de4cdefbb68
+		summarizeBy: sum
+		sourceColumn: interchange_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cashback_net_be
+		dataType: double
+		lineageTag: a6d967de-5e5a-4ca0-90e8-bfa6ab12a955
+		summarizeBy: sum
+		sourceColumn: cashback_net_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bank_paid_be
+		dataType: double
+		lineageTag: 1b383aea-39a2-469f-96c5-8633a62098a3
+		summarizeBy: sum
+		sourceColumn: bank_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column incremental_profit_upper_bound_eur
+		dataType: double
+		lineageTag: 822c2389-4bdb-49b6-9d07-4e3b40532c66
+		summarizeBy: sum
+		sourceColumn: incremental_profit_upper_bound_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_per_be_upper_bound
+		dataType: double
+		lineageTag: 2e8004bc-cf9a-4412-9564-8944e526c24d
+		summarizeBy: sum
+		sourceColumn: return_per_be_upper_bound
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column note
+		dataType: string
+		lineageTag: f0a95c61-dba6-40a6-8a6d-d73fc6a85b18
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	column evidence
+		dataType: string
+		lineageTag: 31158775-e493-48fa-87de-8c31219fbfcd
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition profit_partner_cashback = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_partner_cashback.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"partner_funded_share", type number}, {"is_base_case", type logical}, {"partner_spend_eur", type number}, {"interchange_eur", type number}, {"cashback_net_be", type number}, {"bank_paid_be", type number}, {"incremental_profit_upper_bound_eur", type number}, {"return_per_be_upper_bound", type number}, {"note", type text}, {"evidence", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

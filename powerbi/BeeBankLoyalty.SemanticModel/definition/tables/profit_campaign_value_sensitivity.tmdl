@@ -1,0 +1,88 @@
+table profit_campaign_value_sensitivity
+	lineageTag: a4858294-0cbf-4c3b-a8ce-a5e8ef7f5d16
+
+	column scenario
+		dataType: string
+		lineageTag: 77878304-0248-4ef7-a64f-12c6acecdbd9
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_per_account_eur
+		dataType: int64
+		formatString: 0
+		lineageTag: 00805a2d-dfe5-4acf-b401-daa6207398d9
+		summarizeBy: sum
+		sourceColumn: value_per_account_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column incremental_profit_eur
+		dataType: double
+		lineageTag: 6ef71ac1-cfac-456f-9d8c-38298e7d52f5
+		summarizeBy: sum
+		sourceColumn: incremental_profit_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_per_be
+		dataType: double
+		lineageTag: 2732fbaf-a3b5-41df-8ba5-9c82fdbcc0f8
+		summarizeBy: sum
+		sourceColumn: return_per_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column profitable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d0f3ed78-01e3-4284-ad42-e1944fe29d99
+		summarizeBy: none
+		sourceColumn: profitable
+
+		annotation SummarizationSetBy = Automatic
+
+	column break_even_value_eur
+		dataType: double
+		lineageTag: ddaf09c4-7da0-4594-81d4-d87a726b507b
+		summarizeBy: sum
+		sourceColumn: break_even_value_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_break_even_step
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6368dbd8-7ee2-4696-98d8-b362a995b8a4
+		summarizeBy: none
+		sourceColumn: is_break_even_step
+
+		annotation SummarizationSetBy = Automatic
+
+	column evidence
+		dataType: string
+		lineageTag: 8432aeea-944e-4874-8891-6e875bb83355
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition profit_campaign_value_sensitivity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_campaign_value_sensitivity.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"incremental_profit_eur", type number}, {"scenario", type text}, {"value_per_account_eur", Int64.Type}, {"return_per_be", type number}, {"profitable", type logical}, {"break_even_value_eur", type number}, {"is_break_even_step", type logical}, {"evidence", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b190cb149eaa98d9a5fa",
+  "position": {
+    "x": 150,
+    "y": 577.14285714285722,
+    "z": 2,
+    "height": 128.57142857142858,
+    "width": 835.71428571428578,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Selected partner-funded share"
+                }
+              },
+              "queryRef": "_Measures.Selected partner-funded share",
+              "nativeQueryRef": "Selected partner-funded share"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Partner cashback bank-paid BE€"
+                }
+              },
+              "queryRef": "_Measures.Partner cashback bank-paid BE€",
+              "nativeQueryRef": "Partner cashback bank-paid BE€"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Partner cashback return per BE€ (upper bound)"
+                }
+              },
+              "queryRef": "_Measures.Partner cashback return per BE€ (upper bound)",
+              "nativeQueryRef": "Partner cashback return per BE€ (upper bound)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "5589477e47dd492545e1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Selected partner-funded share"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a9e2120bbf8d6fbf4b7f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Partner cashback bank-paid BE€"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "72e633f007dc695a2b9b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Partner cashback return per BE€ (upper bound)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

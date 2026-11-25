@@ -1,0 +1,107 @@
+table fct_product_opening
+	lineageTag: 905e5700-daa0-4327-9098-8776b79e70ba
+
+	column holding_id
+		dataType: string
+		lineageTag: a0af00bf-2051-4cf5-815d-1b8c0af94f28
+		summarizeBy: none
+		sourceColumn: holding_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 1ef26bca-125f-483f-9487-1b50f1564450
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_code
+		dataType: string
+		lineageTag: 6b093948-a67c-47b5-a7f9-5a7471a39217
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 597f1b68-f773-486c-918c-82234cfd2a71
+		summarizeBy: none
+		sourceColumn: opened_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 959b4b74-392d-47cb-b026-c1ac5efca83c
+		summarizeBy: none
+		sourceColumn: opened_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed_at
+		dataType: string
+		lineageTag: 8af1ffd1-8c24-4cc3-88ba-69fea9ee985f
+		summarizeBy: none
+		sourceColumn: closed_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed_date
+		dataType: string
+		lineageTag: 3572b3db-65e4-4caa-94aa-30c96f23e198
+		summarizeBy: none
+		sourceColumn: closed_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_pre_programme
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 96874727-3fa2-4a5d-a088-573f3f95daf5
+		summarizeBy: none
+		sourceColumn: is_pre_programme
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_close
+		dataType: string
+		lineageTag: 555c560f-7d7b-4ded-856d-732d3966c512
+		summarizeBy: none
+		sourceColumn: days_to_close
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_id_in_period
+		dataType: string
+		lineageTag: 27adbecf-0976-4b25-b8b2-39c188e34718
+		summarizeBy: none
+		sourceColumn: offer_id_in_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 94442cbe-a85a-45fd-b8f4-06fd89a70534
+		summarizeBy: none
+		sourceColumn: opened_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_product_opening = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_product_opening.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"opened_at", type datetime}, {"holding_id", type text}, {"customer_id", type text}, {"product_code", type text}, {"opened_date", type datetime}, {"closed_at", type text}, {"closed_date", type text}, {"is_pre_programme", type logical}, {"days_to_close", type text}, {"offer_id_in_period", type text}, {"opened_date_key", Int64.Type}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

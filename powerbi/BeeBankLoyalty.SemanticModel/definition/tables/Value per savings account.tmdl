@@ -1,0 +1,26 @@
+table 'Value per savings account'
+	lineageTag: dff66c0b-0529-44f6-ae14-67fa06604ab1
+
+	measure 'Value per savings account Value' = SELECTEDVALUE('Value per savings account'[Value per savings account], 100)
+		formatString: 0
+		lineageTag: a9fa3808-da28-471c-ab0b-440ca8f783e8
+
+	column 'Value per savings account'
+		formatString: 0
+		lineageTag: 99cbb1a6-679a-44f6-80d6-cb940e29587b
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Value per savings account' = calculated
+		mode: import
+		source = GENERATESERIES(50, 200, 10)
+
+	annotation PBI_Id = 80fc9f1b13ef40abbc7549f8c0edd62d
+

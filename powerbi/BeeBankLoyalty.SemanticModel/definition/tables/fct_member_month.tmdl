@@ -1,0 +1,192 @@
+table fct_member_month
+	lineageTag: 0057f497-c696-47a0-b2f2-5a1146eff473
+
+	column member_id
+		dataType: string
+		lineageTag: c1f28dc7-d59c-4da7-a53c-e71a68394fb8
+		summarizeBy: none
+		sourceColumn: member_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 79c5f5ca-c4b8-4e35-9ae1-841aef014b0d
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_start
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 590d9406-dd8d-4fbf-98b3-54269d01af5a
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_end
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 462f45d2-4873-46a9-87e4-b9ae6dcb23a0
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_index
+		dataType: int64
+		formatString: 0
+		lineageTag: bcbf128f-870a-4dd3-8638-7f01cb7eb7df
+		summarizeBy: sum
+		sourceColumn: month_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column registered_at_month_end
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7e11c00a-51da-4173-8ebc-eb8cd04d5967
+		summarizeBy: none
+		sourceColumn: registered_at_month_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column earn_credits
+		dataType: int64
+		formatString: 0
+		lineageTag: 176b1835-83a9-4ffc-8c6f-23d989d7e5b5
+		summarizeBy: sum
+		sourceColumn: earn_credits
+
+		annotation SummarizationSetBy = Automatic
+
+	column earned_be
+		dataType: double
+		lineageTag: 57ab6794-3bfe-494c-b13d-fe07e0a82a85
+		summarizeBy: sum
+		sourceColumn: earned_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column goodwill_be
+		dataType: int64
+		formatString: 0
+		lineageTag: f449118c-b3d6-401b-992f-a33e9c4c0c95
+		summarizeBy: sum
+		sourceColumn: goodwill_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column reversed_be
+		dataType: double
+		lineageTag: 2c5e5029-68d7-493b-bd62-1d7d4d561916
+		summarizeBy: sum
+		sourceColumn: reversed_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column redeemed_be
+		dataType: double
+		lineageTag: 37977ff6-a842-4758-ad46-636ef37955c5
+		summarizeBy: sum
+		sourceColumn: redeemed_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column converted_be
+		dataType: double
+		lineageTag: 7a7235ba-7a53-4889-90b7-79a352e11197
+		summarizeBy: sum
+		sourceColumn: converted_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column balance_end_be
+		dataType: double
+		lineageTag: af5b041b-e11b-4195-849c-99bc35ef2371
+		summarizeBy: sum
+		sourceColumn: balance_end_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column app_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 93578d31-d8f8-4637-89bf-1a60edfa9bc3
+		summarizeBy: sum
+		sourceColumn: app_sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column beeeuro_hub_views
+		dataType: int64
+		formatString: 0
+		lineageTag: d7939a80-e6c9-4eaf-abf7-18c13471fac4
+		summarizeBy: sum
+		sourceColumn: beeeuro_hub_views
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_end_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d9260c0-c7f2-4a70-b43d-80e6bbbe54d7
+		summarizeBy: sum
+		sourceColumn: month_end_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active_published
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 34e692c2-0271-49f3-ac1e-d57f6042c3d8
+		summarizeBy: none
+		sourceColumn: is_active_published
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active_restated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: cbcab871-c0cc-4e3f-a2a1-abbb1fd49100
+		summarizeBy: none
+		sourceColumn: is_active_restated
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active_next_month_published
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 954e8b2d-6892-43e0-8c79-efba93c5b440
+		summarizeBy: none
+		sourceColumn: is_active_next_month_published
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_member_month = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_member_month.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"month_start", type datetime}, {"member_id", type text}, {"year_month", type date}, {"month_end", type datetime}, {"month_index", Int64.Type}, {"registered_at_month_end", type logical}, {"earn_credits", Int64.Type}, {"earned_be", type number}, {"goodwill_be", Int64.Type}, {"reversed_be", type number}, {"redeemed_be", type number}, {"converted_be", type number}, {"balance_end_be", type number}, {"app_sessions", Int64.Type}, {"beeeuro_hub_views", Int64.Type}, {"month_end_date_key", Int64.Type}, {"is_active_published", type logical}, {"is_active_restated", type logical}, {"is_active_next_month_published", type logical}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

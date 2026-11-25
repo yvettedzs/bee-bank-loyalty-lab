@@ -1,0 +1,458 @@
+table _Measures
+	lineageTag: 6ead2d08-a144-4f97-a70c-898b14ef19f9
+
+	measure 'Synthetic data label' = SELECTEDVALUE ( about_this_dataset[label] ) & ": " & SELECTEDVALUE ( about_this_dataset[text] )
+		displayFolder: Labels and windows
+		lineageTag: 72fac936-2619-4a0d-92fc-d56b3c491e0b
+
+	measure 'In analysis window' = SELECTEDVALUE ( dim_month[in_analysis_window], TRUE () )
+		displayFolder: Labels and windows
+		lineageTag: 4f74e18d-090a-45a0-8919-cac7f8abc834
+
+	measure 'Data end' = DATE ( 2025, 12, 31 )
+		formatString: yyyy-mm-dd
+		displayFolder: Labels and windows
+		lineageTag: 25f6bae5-7307-4e46-8bf3-1d0517f5b611
+
+	measure MAE =
+			IF ( [In analysis window],
+			    CALCULATE (
+			        DISTINCTCOUNT ( fct_beeeuro_ledger[member_id] ),
+			        fct_beeeuro_ledger[is_qualifying_published] = TRUE ()
+			    ) )
+		formatString: #,0
+		displayFolder: North Star
+		lineageTag: ea1ba28d-87da-4689-8343-ac37e545e3b7
+
+	measure 'MAE restated' =
+			IF ( [In analysis window],
+			    CALCULATE (
+			        DISTINCTCOUNT ( fct_beeeuro_ledger[member_id] ),
+			        fct_beeeuro_ledger[is_qualifying_restated] = TRUE ()
+			    ) )
+		formatString: #,0
+		displayFolder: North Star
+		lineageTag: 8cf453e8-b606-4b8c-b79e-7d74a67a8993
+
+	measure 'Restatement gap' = [MAE restated] - [MAE]
+		formatString: #,0
+		displayFolder: North Star
+		lineageTag: 1b88a185-06ac-4bc3-a445-b0ff2a00c834
+
+	measure 'Registered members' =
+			VAR LastMonth =
+			    CALCULATE ( MAX ( dim_month[month_index] ), KEEPFILTERS ( dim_month[in_analysis_window] = TRUE () ) )
+			RETURN
+			    IF ( [In analysis window],
+			        CALCULATE (
+			            COUNTROWS ( fct_member_month ),
+			            fct_member_month[registered_at_month_end] = TRUE (),
+			            FILTER ( ALL ( dim_month ), dim_month[month_index] = LastMonth )
+			        ) )
+		formatString: #,0
+		displayFolder: North Star
+		lineageTag: 210a7644-4127-4ffd-923c-a5c4fcf94abf
+
+	measure 'MAE rate' = IF ( [In analysis window], DIVIDE ( [MAE], [Registered members] ) )
+		formatString: 0.0%
+		displayFolder: North Star
+		lineageTag: e7a9a8cc-6ff5-4fcf-a8ad-51cc8521450d
+
+	measure 'MAE published window complete' = SELECTEDVALUE ( dim_month[published_window_complete] )
+		displayFolder: Labels and windows
+		lineageTag: c763343c-fce6-4731-94d8-1a9648671d8f
+
+	measure 'MAE restated window complete' = SELECTEDVALUE ( dim_month[restated_window_complete] )
+		displayFolder: Labels and windows
+		lineageTag: 432c7f2b-b0ae-45e6-9867-94c41bd5bc8e
+
+	measure 'MAE status' = SELECTEDVALUE ( dim_month[mae_status] )
+		displayFolder: Labels and windows
+		lineageTag: ae30a2e8-c58b-44f9-988f-429c93bf3603
+
+	measure 'Gross issued BE€' =
+			IF ( [In analysis window],
+			    CALCULATE (
+			        SUM ( fct_beeeuro_ledger[amount_be] ),
+			        KEEPFILTERS ( fct_beeeuro_ledger[entry_type] IN { "earn_partner", "earn_product", "earn_campaign", "goodwill" } )
+			    ) )
+		formatString: #,0.00
+		displayFolder: Cost
+		lineageTag: 866605b8-0103-4b34-bbea-eee9c4a33859
+
+	measure 'Reversals BE€' =
+			IF ( [In analysis window],
+			    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "reversal" ) )
+		formatString: #,0.00
+		displayFolder: Cost
+		lineageTag: f572c4fc-61e6-4038-8da3-65275135ac1f
+
+	measure 'Net issued BE€' = IF ( [In analysis window], [Gross issued BE€] - [Reversals BE€] )
+		formatString: #,0.00
+		displayFolder: Cost
+		lineageTag: d53e0573-8a3c-4989-80a7-c49ccbfe6059
+
+	measure 'Unrecovered refunds BE€' =
+			IF ( [In analysis window],
+			    CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[is_unrecovered_void] = TRUE () ) )
+		formatString: #,0.00
+		displayFolder: Cost
+		lineageTag: 03d1c1ca-274e-46f7-8949-cfdc2c7adee5
+
+	measure 'Unrecovered refunds window complete' = SELECTEDVALUE ( dim_month[unrecovered_window_complete] )
+		displayFolder: Labels and windows
+		lineageTag: a5d158e8-22e3-455c-a2e0-ac0ac968f4e9
+
+	measure 'Cost per MAE' = DIVIDE ( [Net issued BE€], [MAE] )
+		formatString: 0.00
+		displayFolder: Cost
+		lineageTag: bf149dda-2f56-4fb5-be8b-393e4b9806a4
+
+	measure 'Gross cost per MAE' = DIVIDE ( [Gross issued BE€], [MAE] )
+		formatString: 0.00
+		displayFolder: Cost
+		lineageTag: 9d872ca3-8c42-4d41-80bd-a38e8dc250dc
+
+	measure 'Redeemed BE€' =
+			IF ( [In analysis window],
+			    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "redeem" ) )
+		formatString: #,0.00
+		displayFolder: Guardrails
+		lineageTag: cc630cbc-93a7-457c-bbe9-4af25ddd39dc
+
+	measure 'Converted BE€' =
+			IF ( [In analysis window],
+			    - CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[entry_type] = "year_end_conversion" ) )
+		formatString: #,0.00
+		displayFolder: Guardrails
+		lineageTag: 4b4f750d-da7b-400d-abe8-ae45ac8106b1
+
+	measure 'In-app redemption rate' = DIVIDE ( [Redeemed BE€], [Redeemed BE€] + [Converted BE€] )
+		formatString: 0.0%
+		displayFolder: Guardrails
+		lineageTag: b170997a-3dc0-4eb6-a064-28c021e019ee
+
+	measure 'Is partial year' = SELECTEDVALUE ( dim_month[is_partial_year] )
+		displayFolder: Labels and windows
+		lineageTag: aab857d9-4e7f-4e76-83ad-bccaff6863bc
+
+	measure 'Liability closing BE€' =
+			VAR EndDate = MIN ( MAX ( dim_date[date] ), [Data end] )
+			RETURN
+			    IF ( [In analysis window],
+			        CALCULATE (
+			            SUM ( fct_beeeuro_ledger[amount_be] ),
+			            REMOVEFILTERS ( dim_month ),
+			            REMOVEFILTERS ( dim_date ),
+			            dim_date[date] <= EndDate,
+			            USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			        ) )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: 763e6837-ac44-4164-a794-b47f9a108a5c
+
+	measure 'Liability opening BE€' =
+			VAR StartDate = MIN ( dim_date[date] )
+			RETURN
+			    IF ( [In analysis window],
+			        CALCULATE (
+			            SUM ( fct_beeeuro_ledger[amount_be] ),
+			            REMOVEFILTERS ( dim_month ),
+			            REMOVEFILTERS ( dim_date ),
+			            dim_date[date] < StartDate,
+			            USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			        ) + 0 )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: b889b395-9aa4-4aec-9cdd-03b845dc6c76
+
+	measure 'RF earns BE€' =
+			IF ( [In analysis window],
+			    CALCULATE (
+			        SUM ( fct_beeeuro_ledger[amount_be] ),
+			        fct_beeeuro_ledger[is_earn] = TRUE (),
+			        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
+			        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			    ) + 0 )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: e7fd1062-f32a-4c10-9ce1-350b64099b47
+
+	measure 'RF goodwill BE€' =
+			IF ( [In analysis window],
+			    CALCULATE (
+			        SUM ( fct_beeeuro_ledger[amount_be] ),
+			        fct_beeeuro_ledger[entry_type] = "goodwill",
+			        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
+			        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			    ) + 0 )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: 6f614825-c1de-423e-a434-658b84d5b71f
+
+	measure 'RF redemptions BE€' =
+			IF ( [In analysis window],
+			    - CALCULATE (
+			        SUM ( fct_beeeuro_ledger[amount_be] ),
+			        fct_beeeuro_ledger[entry_type] = "redeem",
+			        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
+			        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			    ) + 0 )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: 87b88bae-93b7-4163-8b9c-fef166ded1a0
+
+	measure 'RF reversals BE€' =
+			IF ( [In analysis window],
+			    - CALCULATE (
+			        SUM ( fct_beeeuro_ledger[amount_be] ),
+			        fct_beeeuro_ledger[entry_type] = "reversal",
+			        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
+			        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			    ) + 0 )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: cc869d88-3ecd-4e7f-8333-bedaba7adde3
+
+	measure 'RF conversions BE€' =
+			IF ( [In analysis window],
+			    - CALCULATE (
+			        SUM ( fct_beeeuro_ledger[amount_be] ),
+			        fct_beeeuro_ledger[entry_type] = "year_end_conversion",
+			        KEEPFILTERS ( dim_date[date] <= DATE ( 2025, 12, 31 ) ),   // = [Data end]
+			        USERELATIONSHIP ( fct_beeeuro_ledger[credited_date_key], dim_date[date_key] )
+			    ) + 0 )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: e6c31979-3730-40ae-a2d8-045aa7b330ec
+
+	measure 'RF check (must be 0)' =
+			IF ( [In analysis window],
+			    [Liability opening BE€] + [RF earns BE€] + [RF goodwill BE€]
+			        - [RF redemptions BE€] - [RF reversals BE€] - [RF conversions BE€]
+			        - [Liability closing BE€] )
+		formatString: #,0.00
+		displayFolder: Liability
+		lineageTag: 6059bda5-692d-4712-bb65-8b5cbb18ef11
+
+	measure 'Campaign treated' = CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 1 )
+		formatString: #,0
+		displayFolder: Guardrails
+		lineageTag: 8151e0f3-7e82-4893-b194-ff604d218069
+
+	measure 'Campaign holdout' = CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 0 )
+		formatString: #,0
+		displayFolder: Guardrails
+		lineageTag: e29d3ff7-dcfe-47f5-b435-a380a0ce771d
+
+	measure 'Campaign opening rate treatment' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 1,
+			                fct_campaign_assignment[opened_savings_in_window] = TRUE () ),
+			    [Campaign treated] )
+		formatString: 0.00%
+		displayFolder: Guardrails
+		lineageTag: f9ef0fc7-42d3-41f9-aa7d-d75fda4bca14
+
+	measure 'Campaign opening rate holdout' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( fct_campaign_assignment ), fct_campaign_assignment[treated] = 0,
+			                fct_campaign_assignment[opened_savings_in_window] = TRUE () ),
+			    [Campaign holdout] )
+		formatString: 0.00%
+		displayFolder: Guardrails
+		lineageTag: 2bfa7023-158e-4b22-a190-011a7f4d756c
+
+	measure 'Campaign uplift pp' = ( [Campaign opening rate treatment] - [Campaign opening rate holdout] ) * 100
+		formatString: 0.00
+		displayFolder: Guardrails
+		lineageTag: 743ae3d9-f83d-425e-bec3-4e76b08b678a
+
+	measure 'Campaign incremental accounts' = [Campaign treated] * ( [Campaign opening rate treatment] - [Campaign opening rate holdout] )
+		formatString: #,0
+		displayFolder: Guardrails
+		lineageTag: 09a67617-df27-4953-8691-3092ec14d99c
+
+	measure 'Campaign incremental share' = DIVIDE ( [Campaign opening rate treatment] - [Campaign opening rate holdout], [Campaign opening rate treatment] )
+		formatString: 0.0%
+		displayFolder: Guardrails
+		lineageTag: 678c9dec-3315-45c1-9a74-b0bbe8f22384
+
+	measure 'Campaign gross paid BE€' = CALCULATE ( SUM ( fct_campaign_assignment[payout_be] ), fct_campaign_assignment[treated] = 1 )
+		formatString: #,0.00
+		displayFolder: Guardrails
+		lineageTag: e0c870df-5112-4d48-9216-9f6449a7438b
+
+	measure 'Campaign net paid BE€' = CALCULATE ( SUM ( fct_campaign_assignment[net_paid_be] ), fct_campaign_assignment[treated] = 1 )
+		formatString: #,0.00
+		displayFolder: Guardrails
+		lineageTag: e4883f32-a39e-48f5-95a1-4cb2af41acee
+
+	measure 'Cost per incremental account' = DIVIDE ( [Campaign gross paid BE€], [Campaign incremental accounts] )
+		formatString: 0.00
+		displayFolder: Guardrails
+		lineageTag: 2908e918-cd6d-47dc-9d87-35bb2649b9cb
+
+	measure 'Selected value per savings account' = SELECTEDVALUE ( 'Value per savings account'[Value per savings account], 100 )
+		formatString: #,0
+		displayFolder: Profit
+		lineageTag: aa62b3a6-d7a7-4a5d-867b-bae25fdeaf95
+
+	measure 'Campaign margin caused EUR' = [Selected value per savings account] * [Campaign incremental accounts]
+		formatString: #,0.00
+		displayFolder: Profit
+		lineageTag: 86d995e1-75c1-4c92-8663-7d4647d9c00f
+
+	measure 'Campaign incremental profit EUR' = [Campaign margin caused EUR] - [Campaign net paid BE€]
+		formatString: #,0.00
+		displayFolder: Profit
+		lineageTag: 74f05ee5-a948-4c62-bca1-84cde5f929a9
+
+	measure 'Campaign return per BE€' = DIVIDE ( [Campaign margin caused EUR], [Campaign net paid BE€] )
+		formatString: 0.00
+		displayFolder: Profit
+		lineageTag: 0d696070-b782-437c-af17-3e45d1d40e27
+
+	measure 'Campaign break-even value EUR' = DIVIDE ( [Campaign net paid BE€], [Campaign incremental accounts] )
+		formatString: 0.00
+		displayFolder: Profit
+		lineageTag: 333fc7e6-99b7-4da1-9626-b097eb2f094e
+
+	measure 'Selected partner-funded share' = SELECTEDVALUE ( 'Partner-funded share'[Partner-funded share], 0.5 )
+		formatString: 0%
+		displayFolder: Profit
+		lineageTag: 39f7623e-616b-4648-9ad4-e1019346c5cb
+
+	measure 'Interchange EUR' = SUM ( fct_partner_transaction[interchange_eur] )
+		formatString: #,0.00
+		displayFolder: Profit
+		lineageTag: 31f8017a-f060-44b1-be03-238faf80e813
+
+	measure 'Partner cashback net BE€' = CALCULATE ( SUM ( fct_beeeuro_ledger[amount_be] ), fct_beeeuro_ledger[earn_category] = "earn_partner" )
+		formatString: #,0.00
+		displayFolder: Profit
+		lineageTag: b203a75f-24e8-4241-9516-ce15f043fe7b
+
+	measure 'Partner cashback bank-paid BE€' = [Partner cashback net BE€] * ( 1 - [Selected partner-funded share] )
+		formatString: #,0.00
+		displayFolder: Profit
+		lineageTag: 97f2fb06-ba81-4719-8605-284b78ef1136
+
+	measure 'Partner cashback return per BE€ (upper bound)' = DIVIDE ( [Interchange EUR], [Partner cashback bank-paid BE€] )   // BLANK when partners fund 100%
+		formatString: 0.000
+		displayFolder: Profit
+		lineageTag: d3a9f125-9572-4bf4-804b-64593e6d508a
+
+	measure 'Partner cashback incremental profit EUR (upper bound)' = [Interchange EUR] - [Partner cashback bank-paid BE€]
+		formatString: #,0.00
+		displayFolder: Profit
+		lineageTag: 1ef746d4-ced1-4c5b-a7e6-b34fb4e26595
+
+	measure 'Partner-funded share needed to break even' = 1 - DIVIDE ( [Interchange EUR], [Partner cashback net BE€] )
+		formatString: 0.0%
+		displayFolder: Profit
+		lineageTag: e1bf32fa-4554-4b35-9eed-f1e19db5a8f6
+
+	measure 'Evidence label' = SELECTEDVALUE ( profit_by_earn_type[evidence] )
+		displayFolder: Labels and windows
+		lineageTag: 1ab7105b-5dfc-40e8-bff0-fe703453e335
+
+	measure 'Cohort size' = CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[is_member] = TRUE () )
+		formatString: #,0
+		displayFolder: Input KPIs
+		lineageTag: 8f72606c-18d7-43f5-8e36-3f7cf6816095
+
+	measure 'Activation window complete' =
+			LOOKUPVALUE ( dim_month[activation_window_complete],
+			              dim_month[year_month], SELECTEDVALUE ( dim_customer[registration_month] ) )
+		displayFolder: Labels and windows
+		lineageTag: f591f606-5c88-4479-b8f0-84b2c20b44f0
+
+	measure 'Activation rate (120 days) to date' =
+			DIVIDE (
+			    COUNTROWS ( FILTER ( dim_customer,
+			        dim_customer[is_member] = TRUE ()
+			            && NOT ISBLANK ( dim_customer[days_to_first_earn] )
+			            && dim_customer[days_to_first_earn] <= 120 ) ),
+			    [Cohort size] )
+		formatString: 0.0%
+		displayFolder: Input KPIs
+		lineageTag: 59050fab-3345-4fcb-af2c-70004b559575
+
+	measure 'Activation rate (120 days)' = IF ( [Activation window complete], [Activation rate (120 days) to date] )
+		formatString: 0.0%
+		displayFolder: Input KPIs
+		lineageTag: 11d8b035-fc61-4b94-bc0f-175637c7564c
+
+	measure 'Ever earned share to date' =
+			DIVIDE (
+			    COUNTROWS ( FILTER ( dim_customer, dim_customer[is_member] = TRUE () && NOT ISBLANK ( dim_customer[first_earn_date] ) ) ),
+			    [Cohort size] )
+		formatString: 0.0%
+		displayFolder: Input KPIs
+		lineageTag: d6ff3be2-6d23-40ec-bf9a-53e2b3f9523f
+
+	measure 'Median days to first earn' = MEDIANX ( FILTER ( dim_customer, NOT ISBLANK ( dim_customer[days_to_first_earn] ) ), dim_customer[days_to_first_earn] )
+		formatString: 0
+		displayFolder: Input KPIs
+		lineageTag: 044aee63-5b6f-45dc-baa1-d35263bd81d5
+
+	measure 'Time to first earn window complete' =
+			LOOKUPVALUE ( dim_month[ttfe_window_complete],
+			              dim_month[year_month], SELECTEDVALUE ( dim_customer[registration_month] ) )
+		displayFolder: Labels and windows
+		lineageTag: b87b0d38-dde8-40c1-aa25-b9321b703d23
+
+	measure Earners = COUNTROWS ( FILTER ( dim_customer, NOT ISBLANK ( dim_customer[first_earn_date] ) ) )
+		formatString: #,0
+		displayFolder: Input KPIs
+		lineageTag: 9954a69b-1930-4d71-8739-057078ed0df8
+
+	measure 'Earn to redeem window complete' =
+			LOOKUPVALUE ( dim_month[earn_to_redeem_window_complete],
+			              dim_month[year_month], SELECTEDVALUE ( dim_customer[first_earn_month] ) )
+		displayFolder: Labels and windows
+		lineageTag: 7edb6ec5-bbe1-4902-9719-f99b814948bb
+
+	measure 'Earn to redeem (90 days) to date' =
+			DIVIDE (
+			    COUNTROWS ( FILTER ( dim_customer,
+			        NOT ISBLANK ( dim_customer[days_first_earn_to_redeem] )
+			            && dim_customer[days_first_earn_to_redeem] <= 90 ) ),
+			    [Earners] )
+		formatString: 0.0%
+		displayFolder: Input KPIs
+		lineageTag: 45c20283-b226-4d45-9a31-a2f25cf680b5
+
+	measure 'Earn to redeem (90 days)' = IF ( [Earn to redeem window complete], [Earn to redeem (90 days) to date] )
+		formatString: 0.0%
+		displayFolder: Input KPIs
+		lineageTag: 56a05bec-aa57-4676-ae02-d10e4aec5078
+
+	measure 'Repeat-earn rate' =
+			VAR Active = CALCULATE ( COUNTROWS ( fct_member_month ), fct_member_month[is_active_published] = TRUE () )
+			VAR Again  = CALCULATE ( COUNTROWS ( fct_member_month ), fct_member_month[is_active_published] = TRUE (),
+			                         fct_member_month[is_active_next_month_published] = TRUE () )
+			RETURN IF ( [In analysis window] && SELECTEDVALUE ( dim_month[repeat_earn_window_complete] ), DIVIDE ( Again, Active ) )
+		formatString: 0.0%
+		displayFolder: Input KPIs
+		lineageTag: d246cd31-8520-4ed4-8b89-1e74310068e2
+
+	column Column1
+		dataType: string
+		lineageTag: 4b9ddacd-109f-4921-8d03-6d31eb3e0213
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t])
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

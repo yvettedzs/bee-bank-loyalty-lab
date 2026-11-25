@@ -1,0 +1,200 @@
+table fct_beeeuro_ledger
+	lineageTag: bebdbd2d-e628-4c21-bed0-342691901165
+
+	column ledger_id
+		dataType: string
+		lineageTag: 90487f80-2c6e-4d52-9317-c85410f4c66e
+		summarizeBy: none
+		sourceColumn: ledger_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_id
+		dataType: string
+		lineageTag: 37739f5d-7524-4984-a734-971bf2f45664
+		summarizeBy: none
+		sourceColumn: member_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column entry_type
+		dataType: string
+		lineageTag: 2a9d78b0-930c-46f7-a629-4109f79f3da4
+		summarizeBy: none
+		sourceColumn: entry_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_earn
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3a6382e4-3959-40ab-abd6-e995399b9baa
+		summarizeBy: none
+		sourceColumn: is_earn
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_be
+		dataType: double
+		lineageTag: 058b1137-251d-4a1d-8569-c4d917cf52f4
+		summarizeBy: sum
+		sourceColumn: amount_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column action_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 19ff263b-931c-4a82-b424-42cdf2a452bf
+		summarizeBy: none
+		sourceColumn: action_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: db4ae1a1-bfba-43dd-a032-299bc5c837a1
+		summarizeBy: none
+		sourceColumn: action_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 106bcf9c-c1d5-42bf-99e9-37632aeac3a2
+		summarizeBy: none
+		sourceColumn: action_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column credited_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 099b15be-a623-44e3-b0ab-b16e38cf4a87
+		summarizeBy: none
+		sourceColumn: credited_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column credited_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d133b44-e3ef-49c6-8b50-012e83711275
+		summarizeBy: sum
+		sourceColumn: credited_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column credited_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 86c34e30-2901-48e5-910c-5b98b5eb5c99
+		summarizeBy: none
+		sourceColumn: credited_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_type
+		dataType: string
+		lineageTag: f01d2ba4-4f9e-4ee2-8b60-976a3d3ffb67
+		summarizeBy: none
+		sourceColumn: source_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_id
+		dataType: string
+		lineageTag: 1da074da-9b79-4490-89f8-8fee8b9bd194
+		summarizeBy: none
+		sourceColumn: source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reverses_ledger_id
+		dataType: string
+		lineageTag: 5534e5d6-91e6-4a39-b12b-74d507db4561
+		summarizeBy: none
+		sourceColumn: reverses_ledger_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_id
+		dataType: string
+		lineageTag: 16cac318-34de-4fa4-ab32-0fd7a65df7c8
+		summarizeBy: none
+		sourceColumn: offer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_id
+		dataType: string
+		lineageTag: 9ad68211-5f1a-462e-9b4d-5c3f44d7befd
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_unrecovered_void
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bea12bc7-3749-4fab-9917-38e46fce28e9
+		summarizeBy: none
+		sourceColumn: is_unrecovered_void
+
+		annotation SummarizationSetBy = Automatic
+
+	column earn_category
+		dataType: string
+		lineageTag: cd5521fc-2053-42e7-99a7-b54339d46cde
+		summarizeBy: none
+		sourceColumn: earn_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_qualifying_published
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a3d0edae-ac52-4e44-a4da-559b3dec38d5
+		summarizeBy: none
+		sourceColumn: is_qualifying_published
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_qualifying_restated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a3a82b0e-b88e-46bd-bb88-f5d359aa5f63
+		summarizeBy: none
+		sourceColumn: is_qualifying_restated
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_on_action_date
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 076eb970-d738-440f-a50f-d850cd55d71c
+		summarizeBy: none
+		sourceColumn: member_on_action_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_beeeuro_ledger = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_beeeuro_ledger.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"amount_be", type number}, {"ledger_id", type text}, {"member_id", type text}, {"entry_type", type text}, {"is_earn", type logical}, {"action_ts", type datetime}, {"action_date_key", Int64.Type}, {"action_month", type date}, {"credited_ts", type datetime}, {"credited_date_key", Int64.Type}, {"credited_month", type date}, {"source_type", type text}, {"source_id", type text}, {"reverses_ledger_id", type text}, {"offer_id", type text}, {"campaign_id", type text}, {"is_unrecovered_void", type logical}, {"earn_category", type text}, {"is_qualifying_published", type logical}, {"is_qualifying_restated", type logical}, {"member_on_action_date", type logical}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

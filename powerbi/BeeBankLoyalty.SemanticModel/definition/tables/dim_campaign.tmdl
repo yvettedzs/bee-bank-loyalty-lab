@@ -1,0 +1,75 @@
+table dim_campaign
+	lineageTag: 8bb2ef30-c708-4b6f-88aa-eaf01ec01fb0
+
+	column campaign_id
+		dataType: string
+		lineageTag: 1bda00c4-3b59-48cb-8164-929ed9d11be0
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_name
+		dataType: string
+		lineageTag: ec65078a-783e-4668-a096-43570148f60d
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_id
+		dataType: string
+		lineageTag: 19589d90-81bd-41b0-a7c0-7efa79ed819a
+		summarizeBy: none
+		sourceColumn: offer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 916f9271-37e8-43dd-b424-6aaa76660561
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 55e51d88-7fe4-4693-ade0-f82dc98b9f3d
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column holdout_share
+		dataType: double
+		lineageTag: 1311e81b-1073-4364-be18-cf6670ea2046
+		summarizeBy: sum
+		sourceColumn: holdout_share
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eligibility
+		dataType: string
+		lineageTag: f238d5b9-4100-40f1-ab49-4e19137947bb
+		summarizeBy: none
+		sourceColumn: eligibility
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_campaign = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_campaign.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"start_date", type datetime}, {"campaign_id", type text}, {"campaign_name", type text}, {"offer_id", type text}, {"end_date", type datetime}, {"holdout_share", type number}, {"eligibility", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

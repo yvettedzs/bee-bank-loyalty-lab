@@ -1,0 +1,138 @@
+table fct_partner_transaction
+	lineageTag: 4d9301b8-03ac-4b30-aed6-11d4d0abba48
+
+	column txn_id
+		dataType: string
+		lineageTag: eaf6db42-661d-4bea-9a10-fe72ffdc5183
+		summarizeBy: none
+		sourceColumn: txn_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column paid_by_customer_id
+		dataType: string
+		lineageTag: 1743ab26-09a8-484d-b14c-6d4646fc73f6
+		summarizeBy: none
+		sourceColumn: paid_by_customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_id
+		dataType: string
+		lineageTag: f7228b4c-80b5-4164-b1c1-176f3e39a8d2
+		summarizeBy: none
+		sourceColumn: member_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column paid_by_second_holder
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a9579309-0161-4411-9eaf-4c0c276105ef
+		summarizeBy: none
+		sourceColumn: paid_by_second_holder
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: string
+		lineageTag: bb3bf519-0aff-49b4-b73f-388ed4369ec5
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_id
+		dataType: string
+		lineageTag: e6ee4e32-7de9-4c2e-bb55-8230f8c6a964
+		summarizeBy: none
+		sourceColumn: partner_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column txn_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a40dc886-4a7b-4b60-8658-a6a7bafe2fff
+		summarizeBy: none
+		sourceColumn: txn_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column txn_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 43342a30-4107-417e-b333-e19ec1761f32
+		summarizeBy: none
+		sourceColumn: txn_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_eur
+		dataType: double
+		lineageTag: d51ebf1f-0399-4ab1-9513-da5c7adae8c5
+		summarizeBy: sum
+		sourceColumn: amount_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_refunded
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5d195255-f2c8-4589-b919-8cf536493374
+		summarizeBy: none
+		sourceColumn: is_refunded
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 64965363-45e3-4155-a312-a609218a1989
+		summarizeBy: none
+		sourceColumn: refund_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_refund
+		dataType: int64
+		formatString: 0
+		lineageTag: 240f51b5-53ab-45c0-b2a6-1cb2fe1f6b3d
+		summarizeBy: sum
+		sourceColumn: days_to_refund
+
+		annotation SummarizationSetBy = Automatic
+
+	column txn_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 714f7189-aab4-4dac-bae7-44a1c13e9518
+		summarizeBy: none
+		sourceColumn: txn_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column interchange_eur
+		dataType: double
+		lineageTag: 0358ff10-acb0-44fa-930f-d070bcb60694
+		summarizeBy: sum
+		sourceColumn: interchange_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fct_partner_transaction = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_partner_transaction.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"txn_ts", type datetime}, {"txn_id", type text}, {"paid_by_customer_id", type text}, {"member_id", type text}, {"paid_by_second_holder", type logical}, {"account_id", type text}, {"partner_id", type text}, {"txn_date", type datetime}, {"amount_eur", type number}, {"is_refunded", type logical}, {"refund_ts", type datetime}, {"days_to_refund", Int64.Type}, {"txn_date_key", Int64.Type}, {"interchange_eur", type number}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

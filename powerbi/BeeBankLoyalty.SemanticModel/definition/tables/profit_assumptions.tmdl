@@ -1,0 +1,49 @@
+table profit_assumptions
+	lineageTag: d444c018-56b2-4c89-af6b-d7b0dcd797c9
+
+	column assumption
+		dataType: string
+		lineageTag: 4b927835-5706-45b3-8605-3c15e336ba68
+		summarizeBy: none
+		sourceColumn: assumption
+
+		annotation SummarizationSetBy = Automatic
+
+	column value
+		dataType: double
+		lineageTag: 186027d5-11be-490e-9d68-dbc172a30eae
+		summarizeBy: sum
+		sourceColumn: value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit
+		dataType: string
+		lineageTag: 10239a25-5447-41ff-a2c4-a703de958e87
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: c80ca8ed-6f15-4815-bde4-c8df1c573f20
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition profit_assumptions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_assumptions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"value", type number}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

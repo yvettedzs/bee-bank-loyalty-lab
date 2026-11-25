@@ -1,0 +1,61 @@
+relationship 5319ef99-b990-819b-4bd6-98eccd347c6a
+	fromColumn: dim_date.year_month
+	toColumn: dim_month.year_month
+
+relationship d3ddf68d-053f-f513-4da1-8cf75a4bb48a
+	fromColumn: fct_beeeuro_ledger.action_date_key
+	toColumn: dim_date.date_key
+
+relationship 2879c861-7994-1a19-1b84-563518151672
+	isActive: false
+	fromColumn: fct_beeeuro_ledger.credited_date_key
+	toColumn: dim_date.date_key
+
+relationship 2afa8bbd-4fee-c6fc-9979-9aa9523752e0
+	fromColumn: fct_beeeuro_ledger.member_id
+	toColumn: dim_customer.customer_id
+
+relationship 6244fed5-c3e2-c7c0-3b75-fdfb18546057
+	fromColumn: fct_member_month.year_month
+	toColumn: dim_month.year_month
+
+relationship 76f55dc7-5a91-a6cf-5a74-ecc5e962b5a1
+	fromColumn: fct_member_month.member_id
+	toColumn: dim_customer.customer_id
+
+relationship 803cb7bb-3ae9-77bc-d218-2673de2587df
+	fromColumn: fct_partner_transaction.txn_date_key
+	toColumn: dim_date.date_key
+
+relationship 49e4052a-204f-5d29-41a5-5daa0b4df8a7
+	fromColumn: fct_partner_transaction.member_id
+	toColumn: dim_customer.customer_id
+
+relationship 2a89364e-54a7-2a81-5077-0f8f924d5c6d
+	fromColumn: fct_partner_transaction.partner_id
+	toColumn: dim_partner.partner_id
+
+relationship 74ac4d1d-9210-da6f-5437-a23bb0d157a1
+	fromColumn: fct_product_opening.opened_date_key
+	toColumn: dim_date.date_key
+
+relationship 3bd82c85-7128-6367-dc46-c47aaab193a5
+	fromColumn: fct_product_opening.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 4aa46d80-edb2-157b-b43d-f374258f1792
+	fromColumn: fct_product_opening.product_code
+	toColumn: dim_product.product_code
+
+relationship a1e2f8e7-9df8-4885-d51e-85021df4eb3b
+	fromColumn: fct_campaign_assignment.member_id
+	toColumn: dim_customer.customer_id
+
+relationship 13f9ab20-eecc-7455-9126-511f8f6803ba
+	fromColumn: fct_campaign_assignment.campaign_id
+	toColumn: dim_campaign.campaign_id
+
+relationship 92020228-6d54-0a53-15df-3baa7afb71f1
+	fromColumn: kpi_liability_rollforward.year_month
+	toColumn: dim_month.year_month
+

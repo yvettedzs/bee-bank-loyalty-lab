@@ -1,0 +1,201 @@
+table dim_customer
+	lineageTag: 53506730-6f82-416f-bca3-d0f823868986
+
+	column customer_id
+		dataType: string
+		lineageTag: 1b80498c-4b92-46fe-976c-534a3054f523
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column birth_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8f30a32f-f46c-4598-b758-46077adea07f
+		summarizeBy: none
+		sourceColumn: birth_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_at_programme_start
+		dataType: int64
+		formatString: 0
+		lineageTag: 99f7edc1-55b1-4267-a104-217b53772e8f
+		summarizeBy: sum
+		sourceColumn: age_at_programme_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band
+		dataType: string
+		lineageTag: e05df73f-35e0-47da-a49c-f392d7b66529
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 9efdc823-060b-4d6b-8b37-1645cea3918d
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_since
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 982416e2-fc40-439b-a8bc-38e00224970b
+		summarizeBy: none
+		sourceColumn: customer_since
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: string
+		lineageTag: 9a66f0a7-daee-4f7e-9322-5d97158dbcd0
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_role
+		dataType: string
+		lineageTag: 930333a9-211c-494a-b746-8be362302405
+		summarizeBy: none
+		sourceColumn: account_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_joint_account
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 78b1cfa6-90e8-41d0-bd40-043ea73541fe
+		summarizeBy: none
+		sourceColumn: is_joint_account
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_member
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7b09916b-e749-4fe1-8c33-bcc20891b986
+		summarizeBy: none
+		sourceColumn: is_member
+
+		annotation SummarizationSetBy = Automatic
+
+	column registered_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fca02c02-d0b0-4b2d-bbaa-7764e93436b0
+		summarizeBy: none
+		sourceColumn: registered_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bb1aa455-f836-4074-96c9-0cbf06f02cf4
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column opted_out_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a3b362ed-10c4-4b98-abef-4e8eca9ae73b
+		summarizeBy: none
+		sourceColumn: opted_out_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 57b8d4cb-ad47-42b2-8dac-b583139c6875
+		summarizeBy: none
+		sourceColumn: registration_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column first_earn_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c2cac77b-6bd3-45fa-9dcf-39c40e3c3944
+		summarizeBy: none
+		sourceColumn: first_earn_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_first_earn
+		dataType: int64
+		formatString: 0
+		lineageTag: 37c40373-762d-4cf6-8ecd-71b1f781ffbb
+		summarizeBy: sum
+		sourceColumn: days_to_first_earn
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_earn_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b178e761-9930-471d-9d8c-b77e3e164ffb
+		summarizeBy: none
+		sourceColumn: first_earn_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column first_redeem_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 618c280f-5abd-4395-8047-d607f875aa11
+		summarizeBy: none
+		sourceColumn: first_redeem_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_first_earn_to_redeem
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ca16373-f7db-428d-a7a0-a78028fdeb31
+		summarizeBy: sum
+		sourceColumn: days_first_earn_to_redeem
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment_descriptive
+		dataType: string
+		lineageTag: 90ffd7ce-afce-448b-8ea6-742d09a27719
+		summarizeBy: none
+		sourceColumn: segment_descriptive
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment_precampaign
+		dataType: string
+		lineageTag: 638c653e-cacf-4161-bb5a-912312edc905
+		summarizeBy: none
+		sourceColumn: segment_precampaign
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"birth_date", type datetime}, {"customer_id", type text}, {"age_at_programme_start", Int64.Type}, {"age_band", type text}, {"region", type text}, {"customer_since", type datetime}, {"account_id", type text}, {"account_role", type text}, {"is_joint_account", type logical}, {"is_member", type logical}, {"registered_at", type datetime}, {"registration_date", type datetime}, {"opted_out_at", type datetime}, {"registration_month", type date}, {"first_earn_date", type datetime}, {"days_to_first_earn", Int64.Type}, {"first_earn_month", type date}, {"first_redeem_date", type datetime}, {"days_first_earn_to_redeem", Int64.Type}, {"segment_descriptive", type text}, {"segment_precampaign", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

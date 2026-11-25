@@ -1,0 +1,110 @@
+table profit_by_segment
+	lineageTag: d49a8a2a-f3fc-4cf7-850b-f108bb25a983
+
+	column segment
+		dataType: string
+		lineageTag: 891dfd95-f680-41e0-853f-8d9c2b2292fd
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column members
+		dataType: int64
+		formatString: 0
+		lineageTag: b3645b37-f928-4aa4-87e7-a291fdcbfe2b
+		summarizeBy: sum
+		sourceColumn: members
+
+		annotation SummarizationSetBy = Automatic
+
+	column bank_paid_be
+		dataType: double
+		lineageTag: 81f1a607-7f3f-4dd5-bebf-02406151514a
+		summarizeBy: sum
+		sourceColumn: bank_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column interchange_eur
+		dataType: double
+		lineageTag: e7b28636-ba65-4347-93f7-4e7e4be8abba
+		summarizeBy: sum
+		sourceColumn: interchange_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_margin_eur
+		dataType: double
+		lineageTag: 860b85e0-7a39-4b7f-8fae-305b405754d8
+		summarizeBy: sum
+		sourceColumn: product_margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column margin_upper_bound_eur
+		dataType: double
+		lineageTag: fb3646b7-672e-447b-b882-f58b8acbb01f
+		summarizeBy: sum
+		sourceColumn: margin_upper_bound_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_per_be_upper_bound
+		dataType: double
+		lineageTag: 7ad408e9-0fe7-4c09-9f06-1e65f5687bf7
+		summarizeBy: sum
+		sourceColumn: return_per_be_upper_bound
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bank_paid_be_per_member
+		dataType: double
+		lineageTag: de74f976-b0bb-4c33-956f-3878321c7b80
+		summarizeBy: sum
+		sourceColumn: bank_paid_be_per_member
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column campaign_incremental_share_applied
+		dataType: double
+		lineageTag: 033192ed-6542-43bb-b652-d96f278a210a
+		summarizeBy: sum
+		sourceColumn: campaign_incremental_share_applied
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column evidence
+		dataType: string
+		lineageTag: 198a43e2-4bbd-4eb3-9371-205d024cb6b0
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition profit_by_segment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_by_segment.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"bank_paid_be", type number}, {"segment", type text}, {"members", Int64.Type}, {"interchange_eur", type number}, {"product_margin_eur", type number}, {"margin_upper_bound_eur", type number}, {"return_per_be_upper_bound", type number}, {"bank_paid_be_per_member", type number}, {"campaign_incremental_share_applied", type number}, {"evidence", type text}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

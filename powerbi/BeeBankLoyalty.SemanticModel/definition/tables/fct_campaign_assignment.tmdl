@@ -1,0 +1,149 @@
+table fct_campaign_assignment
+	lineageTag: 23fee658-700a-4fab-812b-7264a6462b94
+
+	column member_id
+		dataType: string
+		lineageTag: 942ff02d-7634-447f-9bb0-c17df1887df5
+		summarizeBy: none
+		sourceColumn: member_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_id
+		dataType: string
+		lineageTag: a964a609-964d-4817-9482-4533324fca1a
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column assignment_group
+		dataType: string
+		lineageTag: d737e3cb-7035-4175-9b20-5a9639b58874
+		summarizeBy: none
+		sourceColumn: assignment_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column assigned_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6d0fea41-c13d-40f8-bc19-7646fb946473
+		summarizeBy: none
+		sourceColumn: assigned_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_savings_in_window
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a6ebb17d-e0a3-49ad-bae5-e8a818b26885
+		summarizeBy: none
+		sourceColumn: opened_savings_in_window
+
+		annotation SummarizationSetBy = Automatic
+
+	column savings_opened_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c490ca76-dbda-43a9-a90c-9ee76cfe29eb
+		summarizeBy: none
+		sourceColumn: savings_opened_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column received_payout
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: abe4555a-196d-4c1b-9798-94b894cfd7ed
+		summarizeBy: none
+		sourceColumn: received_payout
+
+		annotation SummarizationSetBy = Automatic
+
+	column payout_be
+		dataType: int64
+		formatString: 0
+		lineageTag: 193589f1-161f-4e5b-9853-9c3ae4dbb31d
+		summarizeBy: sum
+		sourceColumn: payout_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_paid_be
+		dataType: int64
+		formatString: 0
+		lineageTag: d588ea9a-3946-4dcf-93d8-9378e7f8740d
+		summarizeBy: sum
+		sourceColumn: net_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column uplift_score_logistic
+		dataType: double
+		lineageTag: 7003959d-b6de-4834-9cee-b2c51826ddb8
+		summarizeBy: sum
+		sourceColumn: uplift_score_logistic
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_top_20pct_logistic
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d0a936f8-9c8c-47ce-b93c-b1c4c8b5cd37
+		summarizeBy: none
+		sourceColumn: is_top_20pct_logistic
+
+		annotation SummarizationSetBy = Automatic
+
+	column uplift_score_gradient_boosting
+		dataType: double
+		lineageTag: 3f0b192c-2ca9-4478-90a3-d08bf61bbb02
+		summarizeBy: sum
+		sourceColumn: uplift_score_gradient_boosting
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_top_20pct_gradient_boosting
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 13e5c9dc-5a28-4b06-bb93-047fd07e9fd4
+		summarizeBy: none
+		sourceColumn: is_top_20pct_gradient_boosting
+
+		annotation SummarizationSetBy = Automatic
+
+	column uplift_decile_primary
+		dataType: int64
+		formatString: 0
+		lineageTag: c5730c2d-ddc3-4fbc-81ed-d2316c8446f7
+		summarizeBy: sum
+		sourceColumn: uplift_decile_primary
+
+		annotation SummarizationSetBy = Automatic
+
+	column treated
+		dataType: int64
+		formatString: 0
+		lineageTag: 3790e3d4-6539-44a5-859e-2ed7a9fbb055
+		summarizeBy: sum
+		sourceColumn: treated
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_campaign_assignment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fct_campaign_assignment.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"assigned_at", type datetime}, {"member_id", type text}, {"campaign_id", type text}, {"assignment_group", type text}, {"opened_savings_in_window", type logical}, {"savings_opened_at", type datetime}, {"received_payout", type logical}, {"payout_be", Int64.Type}, {"net_paid_be", Int64.Type}, {"uplift_score_logistic", type number}, {"is_top_20pct_logistic", type logical}, {"uplift_score_gradient_boosting", type number}, {"is_top_20pct_gradient_boosting", type logical}, {"uplift_decile_primary", Int64.Type}, {"treated", Int64.Type}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

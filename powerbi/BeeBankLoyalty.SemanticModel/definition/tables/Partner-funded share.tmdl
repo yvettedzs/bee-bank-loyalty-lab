@@ -1,0 +1,28 @@
+table 'Partner-funded share'
+	lineageTag: 47530629-ab88-4bfd-a3d4-48245bfce780
+
+	measure 'Partner-funded share Value' = SELECTEDVALUE('Partner-funded share'[Partner-funded share], "0.5")
+		lineageTag: 5c9cc9a0-fb0a-4e6f-9e3e-a75f6aeba534
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Partner-funded share'
+		lineageTag: 91766278-ad41-4ca5-89e9-87f11e7c332d
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Partner-funded share' = calculated
+		mode: import
+		source = GENERATESERIES(0, 1, 0.05)
+
+	annotation PBI_Id = e8172916285c474494c0fbc7c521097b
+

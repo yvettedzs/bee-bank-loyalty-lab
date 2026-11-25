@@ -1,0 +1,48 @@
+table dim_product
+	lineageTag: 0018e9f0-91bb-4b5b-abf8-f5f3f57604e2
+
+	column product_code
+		dataType: string
+		lineageTag: ed606edb-7d30-4691-a475-fe51294d8bb7
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 783ad165-a412-4544-90c2-b2fe0f2d8d49
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_tier
+		dataType: string
+		lineageTag: 44fea7be-423a-45ea-8432-664bea7d6804
+		summarizeBy: none
+		sourceColumn: value_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column assumed_first_year_margin_eur
+		dataType: int64
+		formatString: 0
+		lineageTag: eb49d797-f273-4348-ab7d-2fbf8a0f8cf4
+		summarizeBy: none
+		sourceColumn: assumed_first_year_margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_product.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"assumed_first_year_margin_eur", Int64.Type}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,75 @@
+table dim_offer
+	lineageTag: f42abc54-85d9-4cd2-87ce-85302a769467
+
+	column offer_id
+		dataType: string
+		lineageTag: e55afdf2-9848-483e-9889-1344cd14599b
+		summarizeBy: none
+		sourceColumn: offer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_code
+		dataType: string
+		lineageTag: 061072e1-1e82-4045-b5c2-ad3a926e5617
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: bd3b5c2e-955e-4457-a43f-ba75f533dee9
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c74e11cc-290c-436c-8d37-431a3841a354
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4ebde9a7-7e9d-4e4f-b865-e09161957fed
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column reward_be
+		dataType: int64
+		formatString: 0
+		lineageTag: 8806d4ff-88d9-495f-8c73-75906bb83256
+		summarizeBy: sum
+		sourceColumn: reward_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_campaign_offer
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7a4a78b7-33a3-47dd-95c0-0e46f095ed48
+		summarizeBy: none
+		sourceColumn: is_campaign_offer
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_offer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_offer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"start_date", type datetime}, {"offer_id", type text}, {"product_code", type text}, {"product_name", type text}, {"end_date", type datetime}, {"reward_be", Int64.Type}, {"is_campaign_offer", type logical}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

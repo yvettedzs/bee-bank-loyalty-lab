@@ -1,0 +1,46 @@
+table about_this_dataset
+	lineageTag: 0757ec88-17c1-42c2-b903-06529d61eeca
+
+	column label
+		dataType: string
+		lineageTag: 7b8e209e-83b4-49fb-93e9-0a54f77bbfa6
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	column text
+		dataType: string
+		lineageTag: 6e69bf92-1933-4915-8a0c-3e4850292dc4
+		summarizeBy: none
+		sourceColumn: text
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_window
+		dataType: string
+		lineageTag: fcf0d5ad-c5d4-4b78-a589-c80ce3089722
+		summarizeBy: none
+		sourceColumn: data_window
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		lineageTag: 4d535a56-dead-4110-b56e-abc45ba3ee0b
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	partition about_this_dataset = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("C:\Users\Lenovo\Documents\bee-bank-loyalty-lab\powerbi\data\about_this_dataset.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+				in
+				  #"Promoted headers"
+
+	annotation PBI_ResultType = Table
+

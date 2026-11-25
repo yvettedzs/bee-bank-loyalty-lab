@@ -1,0 +1,9 @@
+expression DataFolder =
+		let
+		    Source = "C:\Users\Lenovo\Documents\bee-bank-loyalty-lab\powerbi\data\" meta [IsParameterQuery = true, IsParameterQueryRequired = false, Type = type text]
+		in
+		    Source
+	lineageTag: 4e1499dd-af17-4cc8-ae39-6963ecfc8ae6
+
+	annotation PBI_ResultType = Text
+

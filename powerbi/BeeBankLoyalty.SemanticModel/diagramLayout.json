@@ -1,0 +1,347 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 1755.6666666666665,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 2146.4315971099909,
+            "y": 968.63063975992293
+          },
+          "nodeIndex": "about_this_dataset",
+          "nodeLineageTag": "0757ec88-17c1-42c2-b903-06529d61eeca",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 2158.2179279433744,
+            "y": 747.76311829486826
+          },
+          "nodeIndex": "column_labels",
+          "nodeLineageTag": "b8412c54-2051-4781-a5e9-2c5b918e6058",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1414.1880252149786,
+            "y": 11.666666666666629
+          },
+          "nodeIndex": "dim_campaign",
+          "nodeLineageTag": "8bb2ef30-c708-4b6f-88aa-eaf01ec01fb0",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 723.78388420508111,
+            "y": 0
+          },
+          "nodeIndex": "dim_customer",
+          "nodeLineageTag": "53506730-6f82-416f-bca3-d0f823868986",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 436.186197851342,
+            "y": 584.00060404948522
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "cf0d2920-c984-45b5-8e76-1a0c3693c238",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 777.16850544168926,
+            "y": 556.815621904704
+          },
+          "nodeIndex": "dim_month",
+          "nodeLineageTag": "31f9a666-da54-4959-bb2c-c64d2cfa1707",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 1820.6666666666667,
+            "y": 5.9999999999999964
+          },
+          "nodeIndex": "dim_offer",
+          "nodeLineageTag": "f42abc54-85d9-4cd2-87ce-85302a769467",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 160.04761796082039
+          },
+          "nodeIndex": "dim_partner",
+          "nodeLineageTag": "416a79c6-8ebb-4971-afae-41ee7457618a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1381.9999999999998,
+            "y": 980.33333333333337
+          },
+          "nodeIndex": "dim_product",
+          "nodeLineageTag": "0018e9f0-91bb-4b5b-abf8-f5f3f57604e2",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 318.02624800112255,
+            "y": 0
+          },
+          "nodeIndex": "fct_beeeuro_ledger",
+          "nodeLineageTag": "bebdbd2d-e628-4c21-bed0-342691901165",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1065.0000000000002,
+            "y": 0
+          },
+          "nodeIndex": "fct_campaign_assignment",
+          "nodeLineageTag": "23fee658-700a-4fab-812b-7264a6462b94",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1184.040316113864,
+            "y": 363.80585821426394
+          },
+          "nodeIndex": "fct_member_month",
+          "nodeLineageTag": "0057f497-c696-47a0-b2f2-5a1146eff473",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 524.17764986746283
+          },
+          "nodeIndex": "fct_partner_transaction",
+          "nodeLineageTag": "4d9301b8-03ac-4b30-aed6-11d4d0abba48",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1037.4530203228223,
+            "y": 938.42612262667126
+          },
+          "nodeIndex": "fct_product_opening",
+          "nodeLineageTag": "905e5700-daa0-4327-9098-8776b79e70ba",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 1530.9999999999998,
+            "y": 535.00000000000011
+          },
+          "nodeIndex": "kpi_liability_rollforward",
+          "nodeLineageTag": "50a0494a-9536-4f3e-a66f-97f016272bdd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 2563.7148962845617,
+            "y": 5
+          },
+          "nodeIndex": "profit_assumptions",
+          "nodeLineageTag": "d444c018-56b2-4c89-af6b-d7b0dcd797c9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 2577.333333333333,
+            "y": 243.33333333333337
+          },
+          "nodeIndex": "profit_by_earn_type",
+          "nodeLineageTag": "f2ed2df8-a00b-4571-a00e-e02d0b8bcb5b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 2864.6666666666665,
+            "y": 0
+          },
+          "nodeIndex": "profit_by_segment",
+          "nodeLineageTag": "d49a8a2a-f3fc-4cf7-850b-f108bb25a983",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 2617,
+            "y": 915.00000000000011
+          },
+          "nodeIndex": "profit_campaign",
+          "nodeLineageTag": "c66b496d-d759-4c10-9ee7-36b7b3136c2d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 2859.4273535484122,
+            "y": 693.97374439128691
+          },
+          "nodeIndex": "profit_campaign_value_sensitivity",
+          "nodeLineageTag": "a4858294-0cbf-4c3b-a8ce-a5e8ef7f5d16",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 2863.0372502208957,
+            "y": 330.96153407254388
+          },
+          "nodeIndex": "profit_partner_cashback",
+          "nodeLineageTag": "6cc0df88-206c-40bf-a8ff-fb9eeaa53efc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 2593.0164995258633,
+            "y": 553.50365853106848
+          },
+          "nodeIndex": "profit_product_rewards",
+          "nodeLineageTag": "bdee4460-55cf-4e9c-b966-fc294a8cd6c0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 3148.6666666666665,
+            "y": 507.21306131333563
+          },
+          "nodeIndex": "Value per savings account",
+          "nodeLineageTag": "dff66c0b-0529-44f6-ae14-67fa06604ab1",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3432.6666666666665,
+            "y": 507.21306131333563
+          },
+          "nodeIndex": "Partner-funded share",
+          "nodeLineageTag": "47530629-ab88-4bfd-a3d4-48245bfce780",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3716.6666666666665,
+            "y": 0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "6ead2d08-a144-4f97-a70c-898b14ef19f9",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

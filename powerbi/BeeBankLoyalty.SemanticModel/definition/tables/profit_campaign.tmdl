@@ -1,0 +1,166 @@
+table profit_campaign
+	lineageTag: c66b496d-d759-4c10-9ee7-36b7b3136c2d
+
+	column scenario
+		dataType: string
+		lineageTag: 225abc9a-bc85-4e72-897d-4692fbdacff2
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_treatment
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a5fd499-bc48-4597-9cdf-14b13c265fd6
+		summarizeBy: sum
+		sourceColumn: n_treatment
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_holdout
+		dataType: int64
+		formatString: 0
+		lineageTag: 4fedfdfa-d8eb-4e75-b7e5-398d0274a1a1
+		summarizeBy: sum
+		sourceColumn: n_holdout
+
+		annotation SummarizationSetBy = Automatic
+
+	column uplift_pp
+		dataType: double
+		lineageTag: 9a2b2c33-23d6-419d-abe0-98f9257a8263
+		summarizeBy: sum
+		sourceColumn: uplift_pp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column incremental_accounts
+		dataType: double
+		lineageTag: 6968d2d9-0920-4a0d-9281-279ffbffc866
+		summarizeBy: sum
+		sourceColumn: incremental_accounts
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_paid_be
+		dataType: int64
+		formatString: 0
+		lineageTag: e48d4734-2ca5-4375-b5e3-d6a016639c89
+		summarizeBy: sum
+		sourceColumn: gross_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_paid_be
+		dataType: int64
+		formatString: 0
+		lineageTag: 83f607d3-01b0-4d4f-bd13-39b79caf3c80
+		summarizeBy: sum
+		sourceColumn: net_paid_be
+
+		annotation SummarizationSetBy = Automatic
+
+	column margin_per_account_eur
+		dataType: int64
+		formatString: 0
+		lineageTag: c2c77269-6b04-465a-9fb5-2cffc32c9cc1
+		summarizeBy: sum
+		sourceColumn: margin_per_account_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column margin_caused_eur
+		dataType: double
+		lineageTag: 0694827a-4571-44f2-a941-4ca4282fcee0
+		summarizeBy: sum
+		sourceColumn: margin_caused_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column incremental_profit_eur
+		dataType: double
+		lineageTag: a9664b98-75df-42a9-a114-3fa53f888401
+		summarizeBy: sum
+		sourceColumn: incremental_profit_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_per_be
+		dataType: double
+		lineageTag: 82bd5499-23c9-4a81-9dad-887d22b91023
+		summarizeBy: sum
+		sourceColumn: return_per_be
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column break_even_value_per_account_eur
+		dataType: double
+		lineageTag: 32acaade-f8a2-4727-af2f-acfc51c1ff3e
+		summarizeBy: sum
+		sourceColumn: break_even_value_per_account_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_cost_per_incremental_account_eur
+		dataType: double
+		lineageTag: 9071051f-7398-424a-935b-fbff74ab34a8
+		summarizeBy: sum
+		sourceColumn: gross_cost_per_incremental_account_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column evidence
+		dataType: string
+		lineageTag: 6c6e10fd-92c9-4e4d-8a82-411dff328622
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci95_low_return
+		dataType: double
+		lineageTag: 2f99ddda-d888-428e-b3ac-672d3bc422c3
+		summarizeBy: sum
+		sourceColumn: ci95_low_return
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ci95_high_return
+		dataType: double
+		lineageTag: a7c6f6c2-3a92-4540-912a-c6f470530d5b
+		summarizeBy: sum
+		sourceColumn: ci95_high_return
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition profit_campaign = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "profit_campaign.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"n_treatment", Int64.Type}, {"scenario", type text}, {"n_holdout", Int64.Type}, {"uplift_pp", type number}, {"incremental_accounts", type number}, {"gross_paid_be", Int64.Type}, {"net_paid_be", Int64.Type}, {"margin_per_account_eur", Int64.Type}, {"margin_caused_eur", type number}, {"incremental_profit_eur", type number}, {"return_per_be", type number}, {"break_even_value_per_account_eur", type number}, {"gross_cost_per_incremental_account_eur", type number}, {"evidence", type text}, {"ci95_low_return", type number}, {"ci95_high_return", type number}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

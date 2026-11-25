@@ -1,0 +1,43 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode","TMDLView_Desktop"]
+
+annotation PBI_QueryOrder = ["DataFolder","about_this_dataset","column_labels","dim_campaign","dim_customer","dim_date","dim_month","dim_offer","dim_partner","dim_product","fct_beeeuro_ledger","fct_campaign_assignment","fct_member_month","fct_partner_transaction","fct_product_opening","kpi_liability_rollforward","profit_assumptions","profit_by_earn_type","profit_by_segment","profit_campaign","profit_campaign_value_sensitivity","profit_partner_cashback","profit_product_rewards","_Measures"]
+
+ref table about_this_dataset
+ref table column_labels
+ref table dim_campaign
+ref table dim_customer
+ref table dim_date
+ref table dim_month
+ref table dim_offer
+ref table dim_partner
+ref table dim_product
+ref table fct_beeeuro_ledger
+ref table fct_campaign_assignment
+ref table fct_member_month
+ref table fct_partner_transaction
+ref table fct_product_opening
+ref table kpi_liability_rollforward
+ref table profit_assumptions
+ref table profit_by_earn_type
+ref table profit_by_segment
+ref table profit_campaign
+ref table profit_campaign_value_sensitivity
+ref table profit_partner_cashback
+ref table profit_product_rewards
+ref table 'Value per savings account'
+ref table 'Partner-funded share'
+ref table _Measures
+
+ref cultureInfo en-US
+

@@ -1,0 +1,49 @@
+table dim_partner
+	lineageTag: 416a79c6-8ebb-4971-afae-41ee7457618a
+
+	column partner_id
+		dataType: string
+		lineageTag: e2c0f243-e3db-4be6-b052-280b56e243a7
+		summarizeBy: none
+		sourceColumn: partner_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_name
+		dataType: string
+		lineageTag: 05d24905-6b86-447a-83ab-9156a669dfd5
+		summarizeBy: none
+		sourceColumn: partner_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 9c7f85a6-b982-4607-a049-494fe2b350f3
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column cashback_rate
+		dataType: double
+		lineageTag: 71ee383e-2084-44ee-b35d-86bda6fad979
+		summarizeBy: none
+		sourceColumn: cashback_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_partner = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_partner.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				  #"Changed column type" = Table.TransformColumnTypes(Promoted, {{"cashback_rate", type number}})
+				in
+				    #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

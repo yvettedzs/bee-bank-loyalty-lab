@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "2c83fd52e182adb6214d",
+  "position": {
+    "x": 10,
+    "y": 0,
+    "z": 0,
+    "height": 812.85714285714289,
+    "width": 1074.2857142857144,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_customer"
+                    }
+                  },
+                  "Property": "first_earn_month"
+                }
+              },
+              "queryRef": "dim_customer.first_earn_month",
+              "nativeQueryRef": "first_earn_month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Earners"
+                }
+              },
+              "queryRef": "_Measures.Earners",
+              "nativeQueryRef": "Earners"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Earn to redeem (90 days)"
+                }
+              },
+              "queryRef": "_Measures.Earn to redeem (90 days)",
+              "nativeQueryRef": "Earn to redeem (90 days)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Earn to redeem window complete"
+                }
+              },
+              "queryRef": "_Measures.Earn to redeem window complete",
+              "nativeQueryRef": "Earn to redeem window complete"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Earn to redeem (90 days) to date"
+                }
+              },
+              "queryRef": "_Measures.Earn to redeem (90 days) to date",
+              "nativeQueryRef": "Earn to redeem (90 days) to date"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
