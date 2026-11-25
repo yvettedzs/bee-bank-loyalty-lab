@@ -140,6 +140,16 @@ def test_every_chart_has_a_takeaway_title_alt_text_and_table(page):
         assert f'id="{fid}"' in page
 
 
+def test_every_chart_div_has_a_fixed_height_equal_to_its_figure(page):
+    """Plotly's responsive resize sets its container to height:100%: the chart <div>
+    needs a fixed height, or the box collapses under the SVG (see test_render.py)."""
+    specs = dict(re.findall(r'<script type="application/json" data-fig="(chart\d+)">(.*?)</script>', page, flags=re.S))
+    divs = dict(re.findall(r'<div id="(chart\d+)" class="chart" style="height:(\d+)px"', page))
+    assert set(divs) == set(specs) and len(divs) == 12
+    for fid, spec in specs.items():
+        assert int(divs[fid]) == json.loads(spec)["layout"]["height"], fid
+
+
 def test_every_chart_colour_has_a_dark_mode_step(page):
     dark = {k.lower() for k in build.DARK}
     for spec in re.findall(r'<script type="application/json" data-fig="chart\d+">(.*?)</script>', page, flags=re.S):

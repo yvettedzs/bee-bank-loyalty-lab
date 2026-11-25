@@ -101,12 +101,16 @@ class Charts:
         self.n += 1
         fid = f"chart{self.n}"
         spec = fig.to_json().replace("</", "<\\/")
+        # Explicit height = the figure's height. On a window resize, Plotly's responsive
+        # mode sets its container to height:100%; without a fixed height on this div that
+        # resolves to nothing and the chart box collapses under the (taller) SVG.
+        height = int(fig.layout.height)
         rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in table)
         return f"""
 <figure class="chart-card">
   <h3 class="chart-title">{esc(title)}</h3>
   {f'<p class="chart-note">{note}</p>' if note else ''}
-  <div id="{fid}" class="chart" role="img" aria-label="{esc(alt)}"></div>
+  <div id="{fid}" class="chart" style="height:{height}px" role="img" aria-label="{esc(alt)}"></div>
   <script type="application/json" data-fig="{fid}">{spec}</script>
   <details class="table-view"><summary>Show the data as a table</summary>
     <table><thead><tr>{''.join(f'<th>{esc(h)}</th>' for h in header)}</tr></thead><tbody>{rows}</tbody></table>
