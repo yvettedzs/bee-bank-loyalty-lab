@@ -1,0 +1,64 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1b62d5dae61ae9c2ab89",
+  "position": {
+    "x": 330,
+    "y": 145,
+    "z": 4000,
+    "height": 115,
+    "width": 300,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Campaign opening rate holdout"
+                }
+              },
+              "queryRef": "_Measures.Campaign opening rate holdout",
+              "nativeQueryRef": "Opening rate, holdout",
+              "displayName": "Opening rate, holdout"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Campaign opening rate holdout"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

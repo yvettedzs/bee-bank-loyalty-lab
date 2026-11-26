@@ -4,10 +4,10 @@
   "position": {
     "x": 10,
     "y": 685,
-    "z": 2007,
+    "z": 9000,
     "height": 300,
     "width": 1260,
-    "tabOrder": 2007
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -190,51 +190,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "293ab6e2f5f2485ebdea",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_customer"
-              }
-            },
-            "Property": "registration_month"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "b032c01206d66d74ec3a",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_month"
-              }
-            },
-            "Property": "year_month"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "8d9170722c767db465be",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "MAE"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

@@ -26526,6 +26526,26 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.492
 			          }
+			        },
+			        {
+			          "Offer": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Opening rate, offer": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -26560,6 +26580,16 @@ cultureInfo en-US
 			            "State": "Generated",
 			            "Weight": 0.97
 			          }
+			        },
+			        {
+			          "Opening rate, holdout": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -26575,6 +26605,16 @@ cultureInfo en-US
 			        {
 			          "campaign uplift pp": {
 			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "Uplift (points)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -26682,6 +26722,16 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.458
 			          }
+			        },
+			        {
+			          "Incremental accounts": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -26767,6 +26817,16 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.492
+			          }
+			        },
+			        {
+			          "Incremental share": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -28569,6 +28629,72 @@ cultureInfo en-US
 			    }
 			  },
 			  "Relationships": {
+			    "dim_customer_has_entity__measure_earn_to_redeem_incomplete_to_date": {
+			      "Binding": {
+			        "ConceptualEntity": "dim_customer"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "dim_customer": {
+			          "Target": {
+			            "Entity": "dim_customer"
+			          }
+			        },
+			        "entity__measure.earn_to_redeem_incomplete_to_date": {
+			          "Target": {
+			            "Entity": "entity__measure.earn_to_redeem_incomplete_to_date"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "dim_customer"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.earn_to_redeem_incomplete_to_date"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "dim_customers_have_earn_to_redeem_incomplete_to_date"
+			        }
+			      ]
+			    },
+			    "dim_month_has_entity__measure_activation_incomplete_to_date": {
+			      "Binding": {
+			        "ConceptualEntity": "dim_month"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "dim_month": {
+			          "Target": {
+			            "Entity": "dim_month"
+			          }
+			        },
+			        "entity__measure.activation_incomplete_to_date": {
+			          "Target": {
+			            "Entity": "entity__measure.activation_incomplete_to_date"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "dim_month"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.activation_incomplete_to_date"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "dim_months_have_activation_incomplete_to_date"
+			        }
+			      ]
+			    },
 			    "dim_customer_has_entity__measure_activation_incomplete_to_date": {
 			      "Binding": {
 			        "ConceptualEntity": "dim_customer"
@@ -41251,72 +41377,6 @@ cultureInfo en-US
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "some_dim_months_are_unrecovered_window_complete_dim_months"
-			        }
-			      ]
-			    },
-			    "dim_month_has_entity__measure_activation_incomplete_to_date": {
-			      "Binding": {
-			        "ConceptualEntity": "dim_month"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "dim_month": {
-			          "Target": {
-			            "Entity": "dim_month"
-			          }
-			        },
-			        "entity__measure.activation_incomplete_to_date": {
-			          "Target": {
-			            "Entity": "entity__measure.activation_incomplete_to_date"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "dim_month"
-			            },
-			            "Object": {
-			              "Role": "entity__measure.activation_incomplete_to_date"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "dim_months_have_activation_incomplete_to_date"
-			        }
-			      ]
-			    },
-			    "dim_customer_has_entity__measure_earn_to_redeem_incomplete_to_date": {
-			      "Binding": {
-			        "ConceptualEntity": "dim_customer"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "dim_customer": {
-			          "Target": {
-			            "Entity": "dim_customer"
-			          }
-			        },
-			        "entity__measure.earn_to_redeem_incomplete_to_date": {
-			          "Target": {
-			            "Entity": "entity__measure.earn_to_redeem_incomplete_to_date"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "dim_customer"
-			            },
-			            "Object": {
-			              "Role": "entity__measure.earn_to_redeem_incomplete_to_date"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "dim_customers_have_earn_to_redeem_incomplete_to_date"
 			        }
 			      ]
 			    },

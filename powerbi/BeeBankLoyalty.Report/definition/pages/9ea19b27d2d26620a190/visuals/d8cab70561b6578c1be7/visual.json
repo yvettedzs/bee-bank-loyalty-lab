@@ -4,10 +4,10 @@
   "position": {
     "x": 10,
     "y": 145,
-    "z": 2001,
+    "z": 3000,
     "height": 115,
     "width": 460,
-    "tabOrder": 2001
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -100,20 +100,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "db2c89b4a38100de5660",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Activation rate (120 days) to date"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "8f02137e640544d7fa05",
         "field": {

@@ -4,10 +4,10 @@
   "position": {
     "x": 970,
     "y": 145,
-    "z": 2003,
+    "z": 5000,
     "height": 115,
     "width": 460,
-    "tabOrder": 2003
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -59,23 +59,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "d5f1ee4c64ae3d5b5933",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Median days to first earn"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

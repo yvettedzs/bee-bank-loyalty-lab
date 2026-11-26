@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "40629593a79fcd9e01f0",
+  "position": {
+    "x": 970,
+    "y": 145,
+    "z": 6000,
+    "height": 115,
+    "width": 300,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Campaign incremental accounts"
+                }
+              },
+              "queryRef": "_Measures.Campaign incremental accounts",
+              "nativeQueryRef": "Incremental accounts",
+              "displayName": "Incremental accounts"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

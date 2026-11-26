@@ -4,10 +4,10 @@
   "position": {
     "x": 1450,
     "y": 145,
-    "z": 2004,
+    "z": 6000,
     "height": 115,
     "width": 460,
-    "tabOrder": 2004
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -78,20 +78,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "db6028f11c41894f0ce2",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Repeat-earn rate"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "f3b6e7a35e33fbda4bc5",
         "field": {

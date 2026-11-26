@@ -101,8 +101,8 @@ Static text is used only for figures no measure produces (CI ranges, the two-mod
 | 2.7 | Line chart: MAE | C1–6 · R3–5 (0, 270, 960, 405) | X `dim_month[year_month]`, Y `[MAE]`. Tooltips `[MAE restated]`, `[Restatement gap]`, `[MAE status]`. Markers on; marker colour by rule on `[MAE published window complete]` (FALSE → `#a8a69e`), data label "incomplete" on 2025-12 | 2025-07 = 8,358 · 2025-11 = 7,863 ev:66 · 2025-12 = 7,859 (incomplete) ev:70 |
 | 2.8 | Line chart: cost per MAE | C7–12 · R3–5 (960, 270, 960, 405) | X `dim_month[year_month]`, Y `[Cost per MAE]`. Tooltips `[Gross issued BE€]`, `[Reversals BE€]`, `[Net issued BE€]`, `[Unrecovered refunds BE€]`, `[Unrecovered refunds window complete]`. Incomplete rule on `[MAE published window complete]` | 2025-11 = 18.07 ev:158 · 2025-12 = 17.79 (incomplete) ev:163 |
 | 2.9 | Matrix: liability roll-forward | C1–12 · R6–7 (0, 675, 1920, 270) | Rows `dim_month[year_month]`. Values `[Liability opening BE€]`, `[RF earns BE€]`, `[RF goodwill BE€]`, `[RF redemptions BE€]`, `[RF reversals BE€]`, `[RF conversions BE€]`, `[Liability closing BE€]`, `[RF check (must be 0)]`. Conditional format: `[RF check (must be 0)]` ≠ 0 → red text | closing 2025-12 = 273,187.39 ev:296 · `RF check` = 0.00 in every row |
-| 2.10 | Slicer: months | C1–3 · R8 (0, 945, 480, 135) | `dim_month[year_month]`, between/list; scopes 2.7–2.9 only (edit interactions: no effect on 2.1–2.6) | — |
-| — | Footer | C4–12 · R8 | "MAE measures engagement; incremental profit measures whether it pays." + conventions footer | — |
+| 2.10 | Slicer: months | C10–12 · R6 (1440, 675, 480, 135) | `dim_month[year_month]`, between/list; scopes 2.7–2.9 only (edit interactions: no effect on 2.1–2.6) | — |
+| — | Footer | C1–12 · R8 | "MAE measures engagement; incremental profit measures whether it pays." + conventions footer | — |
 
 ---
 
@@ -147,8 +147,8 @@ Static text is used only for figures no measure produces (CI ranges, the two-mod
 | 4.10 | Multi-row card: "Top 20%, gradient boosting" | C10–12 · R3–5 (1440, 270, 480, 405) | same five measures; visual-level filter `fct_campaign_assignment[is_top_20pct_gradient_boosting]` = True | see check table below |
 | 4.11 | Line chart: account-value sensitivity | C1–6 · R6–7 (0, 675, 960, 270) | Table `profit_campaign_value_sensitivity`: X `value_per_account_eur`, Y `return_per_be` (Sum), legend `scenario`. Colours: `all_targeted` **aqua** (so **data labels on**), `top_20pct_logistic` blue, `top_20pct_gradient_boosting` orange. Constant line Y = 1 "break-even" in `#898781`. Title tooltip: "the value per account is an assumption" | 50 € → 0.439 / 0.6083 / 0.4352 ev:356, ev:359, ev:362 · 200 € → 1.756 / 2.4332 / 1.741 ev:358, ev:361, ev:364 |
 | 4.12 | Column chart: uplift by decile | C7–12 · R6–7 (960, 675, 960, 270) | X `fct_campaign_assignment[uplift_decile_primary]` (1 = highest predicted uplift), Y `[Campaign uplift pp]`; tooltip `[Campaign treated]`, `[Campaign holdout]`. Note on the visual: "logistic (primary) model; noisy: ~250 holdout members per decile" | no reference value; expect higher uplift in the low deciles |
-| 4.13 | Slicer: value per account | C1–3 · R8 (0, 945, 480, 135) | `'Value per savings account'[Value per savings account]`, single select, default 100 | affects `[Campaign return per BE€]`, `[Campaign incremental profit EUR]` in 4.8–4.10 |
-| — | Footer | C4–12 · R8 | Causal label + "The two models disagree, so the gain from targeting is a claim to test, not a fact." | — |
+| 4.13 | Slicer: value per account | C10–12 · R8 (1440, 945, 480, 135) | `'Value per savings account'[Value per savings account]`, single select, default 100 | affects `[Campaign return per BE€]`, `[Campaign incremental profit EUR]` in 4.8–4.10 |
+| — | Footer | C1–9 · R8 (0, 945, 1440, 135) | Causal label + "The two models disagree, so the gain from targeting is a claim to test, not a fact." | — |
 
 **Check table for the top-20% filtered views (value per account = 100, the default).** These confirm the measures work under the filter.
 

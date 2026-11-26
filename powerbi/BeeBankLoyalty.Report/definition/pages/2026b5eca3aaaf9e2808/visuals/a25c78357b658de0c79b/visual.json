@@ -22,7 +22,7 @@
                     "value": "causal: randomised holdout",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "color": "#0b5a2a"
                     }
                   }

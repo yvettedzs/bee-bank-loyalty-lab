@@ -4,10 +4,10 @@
   "position": {
     "x": 970,
     "y": 280,
-    "z": 2006,
+    "z": 8000,
     "height": 385,
     "width": 940,
-    "tabOrder": 2006
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "columnChart",
@@ -188,62 +188,6 @@
   },
   "filterConfig": {
     "filters": [
-      {
-        "name": "f1e9a50e0bb34e6f33ce",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_customer"
-              }
-            },
-            "Property": "first_earn_month"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "c618a7a276a5af9594e8",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Earn to redeem (90 days)"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "632fbefb67d06d221280",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Earn to redeem incomplete (to date)"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "3ae5cd27695e099d771a",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Earners"
-          }
-        },
-        "type": "Advanced"
-      },
       {
         "name": "da393473e8600a39375d",
         "field": {
