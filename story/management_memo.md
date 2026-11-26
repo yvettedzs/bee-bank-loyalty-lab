@@ -6,7 +6,15 @@
 
 **The question.** Bee Bank gives out ~€1.8M a year in BeeEuros. Which customers, actions and offers should that money go to, so that each BeeEuro produces behaviour the bank wouldn't have got without it?
 
-**The answer.** Into product offers and targeted campaigns, not into partner cashback paid for by the bank. Partner cashback takes 91% of BeeEuros but earns back only €0.04–0.07 per BeeEuro in card fees, so it pays only if partners fund about 96% of it. Product offers look like better value *(correlational: €1.47 per BeeEuro at the campaign's 42.5% incremental share, 0.64–1.70 by product)*, and the savings campaign may pay if it’s targeted: a claim to test with a holdout, not yet a fact.
+**The answer.** Into product offers and targeted campaigns, not into partner cashback.
+
+- **Partner cashback is where most of the money goes and the least comes back.** It takes 91% of all BeeEuros, but the bank gets back only 4–7 cents per €1 in card fees. It pays only if partners cover about 96% of the cost. *(Estimate.)*
+- **Product offers give the best value we can see:** about €1.47 back per €1, though some products do better than others (0.64–1.70 by product, at the campaign's 42.5% incremental share). *(Estimate.)*
+- **The savings campaign worked, but didn't pay.** It created about 313 extra accounts, yet returned €0.88 per €1, roughly a €4,350 loss *(measured)*. Sending it only to the most persuadable 20% might make it pay (0.87–1.22), but the two models disagree, so that needs a test *(to be tested)*.
+
+**Next step: renegotiate partner funding, and test targeted offers with a holdout group.**
+
+*Measured = proven by a randomized holdout. Estimate = based on patterns in the data; a holdout would make it proof.*
 
 ## Recommendations
 

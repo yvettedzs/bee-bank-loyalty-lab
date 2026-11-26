@@ -104,7 +104,7 @@ def html():
 def test_chart_boxes_match_their_svg_after_resize(html, width, tmp_path):
     r = probe(html, width, tmp_path)
     expected = len(re.findall(r'data-fig="chart\d+"', html))
-    assert len(r["charts"]) == expected == 12
+    assert len(r["charts"]) == expected == 13          # hero + 12 in the chapters
     assert r["scrollbar"] > 0, "scrollbars must be visible: that's the condition that triggered the bug"
     assert r["viewport"] == width, f"the page must see a {width}px viewport, got {r['viewport']}"
     assert mismatched(r) == [], f"width {width}: {mismatched(r)}"
@@ -115,4 +115,4 @@ def test_probe_catches_the_bug_when_the_fix_is_removed(html, tmp_path):
     broken = re.sub(r'(class="chart") style="height:\d+px"', r"\1", html)
     assert broken != html
     r = probe(broken, 1280, tmp_path)
-    assert len(mismatched(r)) == 12
+    assert len(mismatched(r)) == 13

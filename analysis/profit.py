@@ -222,6 +222,32 @@ def returns_by_earn_type(frames: dict[str, pd.DataFrame], campaign_all: dict, pa
     return out.round(4)
 
 
+def opening_figures(frames: dict[str, pd.DataFrame], by_earn: pd.DataFrame, products: pd.DataFrame) -> dict:
+    """The figures the story's opening quotes that aren't elsewhere in results.json.
+
+    - partner cashback's share of all net BeeEuros issued (earn credits + goodwill - reversals;
+      a reversal counts against the type of the earn it reverses)
+    - product offers' return per BE€ on the incremental-share-ADJUSTED basis (the savings
+      campaign's measured incremental share applied), pooled and by product
+    """
+    led = frames["ledger"]
+    earn_type = led.loc[led["entry_type"].str.startswith("earn_")].set_index("ledger_id")["entry_type"]
+    issued = led[led["entry_type"].str.startswith("earn_") | led["entry_type"].isin(["goodwill", "reversal"])]
+    category = issued["entry_type"].where(issued["entry_type"] != "reversal", issued["reverses_ledger_id"].map(earn_type))
+    net = issued.groupby(category)["amount_be"].sum()
+    adjusted = products[products["is_base_margin"] & (products["incrementality_case"] == "borrowed_campaign_share")]
+    pooled = by_earn.loc[by_earn["earn_type"] == "Product offers (borrowed campaign share)", "return_per_be"].iloc[0]
+    return {
+        "partner_share_of_net_issued": round(float(net["earn_partner"] / net.sum()), 4),
+        "net_issued_be": round(float(net.sum()), 2),
+        "partner_cashback_net_be": round(float(net["earn_partner"]), 2),
+        "product_return_adjusted": round(float(pooled), 4),
+        "product_return_adjusted_by_product_range": [round(float(adjusted["return_per_be"].min()), 4),
+                                                     round(float(adjusted["return_per_be"].max()), 4)],
+        "product_basis": "campaign's measured incremental share applied to product openings (correlational)",
+    }
+
+
 def assumptions_table() -> pd.DataFrame:
     """All value assumptions, in one table (reasons: docs/calibration_sources.md)."""
     rows = [(f"first_year_margin_{k.lower()}", v, "EUR per new product, first year only")

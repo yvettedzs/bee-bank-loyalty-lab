@@ -27,8 +27,9 @@ MUTED, GRID, AXIS = "#898781", "#e1e0d9", "#c3c2b7"
 INK, INK2 = "#0b0b0b", "#52514e"
 INCOMPLETE = "#a8a69e"
 BAND = "rgba(27,175,122,0.16)"
+SURFACE = "#fcfcfb"                                   # card background (text boxes, hollow dots)
 DARK = {S1: "#3987e5", S2: "#d95926", S3: "#199e70", MUTED: "#898781", GRID: "#2c2c2a", AXIS: "#383835",
-        INK: "#f0efec", INK2: "#c3c2b7", INCOMPLETE: "#6b6a64", BAND: "rgba(25,158,112,0.22)"}
+        INK: "#f0efec", INK2: "#c3c2b7", INCOMPLETE: "#6b6a64", BAND: "rgba(25,158,112,0.22)", SURFACE: "#1a1a19"}
 SEQ = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6",
        "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b"]
 FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
@@ -538,39 +539,133 @@ def section(n: int, title: str, lead: str, body: str, so_what: str) -> str:
 
 
 ANSWER_QUESTION = "Where should the next BeeEuro go?"
-ANSWER = ("Into product offers and targeted campaigns, not into partner cashback paid for by the bank. "
-          "Partner cashback takes 91% of BeeEuros but earns back only €0.04–0.07 per BeeEuro in card fees, "
-          "so it pays only if partners fund about 96% of it. Product offers look like better value, and the savings "
-          "campaign may pay if it’s targeted: a claim to test with a holdout, not yet a fact.")
+ANSWER = "Into product offers and targeted campaigns, not into partner cashback."
+NEXT_STEP = "Next step: renegotiate partner funding, and test targeted offers with a holdout group."
+EVIDENCE_LEGEND = ("Measured = proven by a randomized holdout. "
+                   "Estimate = based on patterns in the data; a holdout would make it proof.")
 
 
-def hero(f) -> str:
+def tag_badge(tag: str, title: str, extra: str = "") -> str:
+    """An opening badge: the chart's tag word on the page, the full wording as a tooltip.
+    Colours follow the chapters: estimate = correlational, measured / to be tested = causal."""
+    kind = "corr" if tag == "estimate" else "causal"
+    return f'<span class="badge {kind}"{extra} title="{esc(title)}">{esc(tag)}</span>'
+
+
+def hero_rows(f) -> list[dict]:
+    """The opening chart's rows, top to bottom, every number from results.json / results CSVs."""
+    allr = f["campaign_profit"]["all_targeted"]
+    tops = {m: f["campaign_profit"][f"top_20pct_{m}"]["return_per_be"] for m in acfg.UPLIFT_MODELS}
+    # Product offers on the ADJUSTED basis (the campaign's measured incremental share), never the upper bound
+    return [
+        dict(label="Product offers", point=f["product_return_adjusted"],
+             low=f["product_adjusted_by_product"][0], high=f["product_adjusted_by_product"][1],
+             tag="estimate", note="range across products"),
+        dict(label="Savings campaign, top 20% targeted", point=None,
+             low=min(tops.values()), high=max(tops.values()), dots=tops,
+             tag="to be tested", note="two models disagree"),
+        dict(label="Savings campaign, everyone", point=allr["return_per_be"],
+             low=allr["return_per_be_ci95"][0], high=allr["return_per_be_ci95"][1],
+             tag="measured", note="95% confidence interval"),
+        dict(label="Partner cashback", point=None,
+             low=f["partner_return_range"][0], high=f["partner_return_range"][1],
+             tag="estimate", note="partners fund 0–50%"),
+    ]
+
+
+def hero_value(r: dict) -> str:
+    """Value label for one row: point (range), or the range alone."""
+    if r["point"] is None:
+        return f"€{r['low']:.2f}–{r['high']:.2f} back"
+    return f"€{r['point']:.2f} back ({r['low']:.2f}–{r['high']:.2f})"
+
+
+def hero_chart(f, ch: Charts) -> str:
+    rows = hero_rows(f)
+    fig = go.Figure()
+    annotations = []
+    for y, r in enumerate(rows):
+        # The range: a thick line from low to high, with end caps so a narrow range stays visible
+        fig.add_scatter(x=[r["low"], r["high"]], y=[y, y], mode="lines+markers",
+                        line=dict(color=S1, width=4), marker=dict(size=6, color=S1, symbol="line-ns-open",
+                                                                   line=dict(color=S1, width=2)),
+                        hovertemplate=f"{r['label']}: %{{x:.2f}} € back per €1<extra></extra>")
+        if r["point"] is not None:
+            fig.add_scatter(x=[r["point"]], y=[y], mode="markers", marker=dict(size=13, color=S1),
+                            hovertemplate=f"{r['label']}: %{{x:.2f}} € back per €1<extra></extra>")
+        for i, (model, value) in enumerate(r.get("dots", {}).items()):
+            # One dot per uplift model, named next to it (left one leans left, right one leans right)
+            leans_left = value == r["low"]
+            fig.add_scatter(x=[value], y=[y], mode="markers+text", text=[MODEL_NAMES[model].split(" (")[0].lower()],
+                            textposition="bottom left" if leans_left else "bottom right",
+                            textfont=dict(color=INK2, size=11), cliponaxis=False,
+                            marker=dict(size=11, color=SURFACE, line=dict(color=S1, width=2.5)),
+                            hovertemplate=f"{MODEL_NAMES[model]}: %{{x:.2f}} € back per €1<extra></extra>")
+        # Text block above each row: label, value + evidence tag, then what the range means (grey)
+        for text, color, size, shift, bold in [(r["note"], MUTED, 12, 10, False),
+                                               (f"{hero_value(r)} · {r['tag']}", INK, 13, 27, False),
+                                               (r["label"], INK, 14, 45, True)]:
+            annotations.append(dict(xref="paper", x=0, y=y, yshift=shift, xanchor="left", yanchor="bottom",
+                                    text=f"<b>{esc(text)}</b>" if bold else esc(text), showarrow=False,
+                                    font=dict(color=color, size=size), bgcolor=SURFACE, borderpad=1))
+    shape, ann = ref_line("x", 1.0, "break-even")
+    shape["layer"] = "below"
+    xmax = max(2.0, max(r["high"] for r in rows) + 0.2)
+    fig.update_layout(**layout(
+        height=480, margin=dict(l=12, r=16, t=28, b=52), shapes=[shape], annotations=annotations + [ann],
+        xaxis=dict(title="€ back per €1 paid out", range=[-0.06, xmax], tickprefix="€",
+                   tickformat=".2f", dtick=0.5, showgrid=True, gridcolor=GRID),
+        yaxis=dict(range=[len(rows) - 0.65, -0.95], visible=False)))
+    alt = ("Dot and range chart, on one euro scale, of how much comes back for every euro of BeeEuros paid out, "
+           "with a break-even line at 1.00. " + " ".join(
+               f"{r['label']}: {hero_value(r).replace('–', ' to ')}, {r['tag']} ({r['note']})."
+               for r in rows)
+           + f" Top 20% by model: " + ", ".join(f"{MODEL_NAMES[m]} {v:.2f}" for m, v in rows[1]["dots"].items()) + ".")
+    table = [[r["label"], f"{r['low']:.2f}", "" if r["point"] is None else f"{r['point']:.2f}", f"{r['high']:.2f}",
+              r["tag"], r["note"] + ("" if "dots" not in r else ": " + ", ".join(
+                  f"{MODEL_NAMES[m]} {v:.2f}" for m, v in r["dots"].items()))] for r in rows]
+    return ch.block("For every €1 of BeeEuros the bank pays out, how much comes back?", fig, alt, table,
+                    ["Where the BeeEuros go", "Low", "Point", "High", "Evidence", "What the range means"])
+
+
+def hero(f, ch: Charts) -> str:
     h = F.headline_numbers(f)
     allr = f["campaign_profit"]["all_targeted"]
-    # The product-offer claim carries its figure on the ADJUSTED basis (the campaign's measured
-    # incremental share), not the all-caused upper bound.
-    product_badge = (f'<span class="badge corr" data-product-figure="adjusted">correlational: '
-                     f'{h["product_return_adjusted"]:.2f} € per BE€ at the campaign\'s {h["campaign_incremental_share_pct"]:.1f}% '
-                     f'incremental share ({h["product_adjusted_low"]:.2f}–{h["product_adjusted_high"]:.2f} by product)</span>')
-    answer = esc(ANSWER).replace("Product offers look like better value",
-                                 f"Product offers look like better value {product_badge}")
-    tiles = [
-        (f"{h['partner_share_of_net_issued_pct']}%", "of net BeeEuros go to partner cashback", "18 months"),
-        (f"{h['partner_return_low']:.2f}–{h['partner_return_high']:.2f} €", "back per BeeEuro from partner cashback",
-         "correlational upper bound; partners fund 0–50%"),
-        (f"{allr['return_per_be']:.2f}", "€ back per BeeEuro, savings campaign as run",
-         f"causal; 95% CI {allr['return_per_be_ci95'][0]:.2f}–{allr['return_per_be_ci95'][1]:.2f}; at 100 € per account"),
-        (f"{h['top20_return_low']:.2f}–{h['top20_return_high']:.2f}", "€ back per BeeEuro if the top 20% were targeted",
-         "causal; range across two uplift models"),
+    cents = f"{h['partner_cents_low']}–{h['partner_cents_high']}"
+    accounts, loss = h["campaign_incremental_accounts"], h["campaign_loss_eur_rounded"]
+    partner_badge = tag_badge("estimate", "correlational upper bound: a 5% programme holdout would make it causal")
+    product_badge = tag_badge(
+        "estimate", f"correlational: {h['product_adjusted_low']:.2f}–{h['product_adjusted_high']:.2f} by product, "
+                    f"at the campaign's {h['campaign_incremental_share_pct']:.1f}% incremental share",
+        extra=' data-product-figure="adjusted"')
+    measured_badge = tag_badge("measured", "causal: randomized holdout")
+    tested_badge = tag_badge(
+        "to be tested", f"model-dependent: the two uplift models give {h['top20_return_low']:.2f}–{h['top20_return_high']:.2f} "
+                        f"for the top 20%; a test with a holdout would settle it")
+    points = [
+        ("Partner cashback is where most of the money goes and the least comes back.",
+         f"It takes {h['partner_share_of_net_issued_pct']}% of all BeeEuros, but the bank gets back only {cents} cents "
+         f"per €1 in card fees. It pays only if partners cover about {h['partner_break_even_share_pct']}% of the cost.",
+         partner_badge),
+        ("Product offers give the best value we can see:",
+         f"about €{h['product_return_adjusted']:.2f} back per €1, though some products do better than others.",
+         product_badge),
+        ("The savings campaign worked, but didn't pay.",
+         f"It created about {accounts} extra accounts, yet returned €{allr['return_per_be']:.2f} "
+         f"per €1, roughly a €{loss:,.0f} loss. Sending it only to the most persuadable 20% might make it pay, "
+         f"but the two models disagree, so that needs a test.",
+         measured_badge + " " + tested_badge),
     ]
-    tiles_html = "".join(f'<div class="tile"><span class="tile-val">{esc(v)}</span><span class="tile-lab">{esc(l)}</span>'
-                         f'<span class="tile-sub">{esc(s)}</span></div>' for v, l, s in tiles)
+    points_html = "".join(f'<p><strong>{esc(b)}</strong> {esc(t)} {badge}</p>' for b, t, badge in points)
     return f"""
 <header class="hero" id="answer">
   <p class="eyebrow">Bee Bank Loyalty Lab · BeeEuro programme review, Jul 2024 – Dec 2025</p>
   <h1>{esc(ANSWER_QUESTION)}</h1>
-  <p class="answer">{answer}</p>
-  <div class="tiles">{tiles_html}</div>
+  <p class="answer">{esc(ANSWER)}</p>
+  {hero_chart(f, ch)}
+  <div class="hero-points">{points_html}</div>
+  <p class="next-step"><strong>{esc(NEXT_STEP)}</strong></p>
+  <p class="evidence-legend">{esc(EVIDENCE_LEGEND)}</p>
   <nav class="toc" aria-label="Chapters"><a href="#ch1">1 · Success</a><a href="#ch2">2 · Drop-out</a>
   <a href="#ch3">3 · Campaign</a><a href="#ch4">4 · Customers</a><a href="#ch5">5 · What to do</a><a href="#method">Method</a></nav>
 </header>"""
@@ -629,11 +724,11 @@ padding:6px 16px;display:flex;justify-content:space-between;gap:12px;align-items
 .banner button{font:inherit;font-weight:500;background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:2px 10px;cursor:pointer}
 main{max-width:1040px;margin:0 auto;padding:0 20px 64px}
 .hero{padding:40px 0 16px}.hero h1{font-size:40px;line-height:1.15;margin:4px 0 12px}
-.answer{font-size:20px;line-height:1.5;max-width:860px;margin:0 0 24px}
+.answer{font-size:26px;line-height:1.3;font-weight:600;max-width:860px;margin:0 0 8px}
 .eyebrow{color:var(--ink2);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0 20px}
-.tile{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.tile-val{font-size:30px;font-weight:650}.tile-lab{font-size:14px}.tile-sub{font-size:12.5px;color:var(--ink2)}
+.hero-points{max-width:860px}.hero-points p{font-size:17px;margin:0 0 12px}
+.next-step{font-size:18px;max-width:860px;margin:16px 0 6px}
+.evidence-legend{font-size:13px;color:var(--ink2);max-width:860px;margin:0 0 20px}
 .toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{font-size:14px;text-decoration:none;padding:4px 10px;border-radius:99px;box-shadow:0 0 0 1px var(--ring);color:var(--ink)}
 .chapter{padding:32px 0 8px;border-top:1px solid var(--grid);margin-top:24px}.chapter h2{font-size:28px;margin:2px 0 8px}
 .lead{font-size:18px;max-width:820px;color:var(--ink)}
@@ -664,7 +759,7 @@ main{max-width:1040px;margin:0 auto;padding:0 20px 64px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .checkbox{background:var(--surface);box-shadow:0 0 0 1px var(--ring);border-radius:12px;padding:16px 20px;margin:18px 0}
 footer{color:var(--ink2);font-size:13px;border-top:1px solid var(--grid);padding:18px 0;margin-top:32px}
-@media (max-width:640px){.hero h1{font-size:30px}.answer{font-size:18px}}
+@media (max-width:640px){.hero h1{font-size:30px}.answer{font-size:21px}.hero-points p{font-size:16px}}
 @media print{.banner{position:static}.table-view{display:none}}
 """
 
@@ -684,7 +779,7 @@ renderAll();
 
 def page(f) -> str:
     ch = Charts()
-    body = hero(f) + chapter1(f, ch) + chapter2(f, ch) + chapter3(f, ch) + chapter4(f, ch) + chapter5(f, ch) + method(f)
+    body = hero(f, ch) + chapter1(f, ch) + chapter2(f, ch) + chapter3(f, ch) + chapter4(f, ch) + chapter5(f, ch) + method(f)
     js = JS.replace("__DARK__", json.dumps({k.lower(): v for k, v in DARK.items()}))
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -715,6 +810,8 @@ def memo(f) -> str:
     names = {"SAVINGS": "savings", "CREDIT_CARD": "credit card", "INVESTMENT": "investment",
              "HOME_INS": "home insurance", "TRAVEL_INS": "travel insurance"}
     margins = ", ".join(f"{names[k]} €{v}" for k, v in acfg.ASSUMED_FIRST_YEAR_MARGIN_EUR.items())
+    cents = f"{h['partner_cents_low']}–{h['partner_cents_high']}"
+    accounts, loss = h["campaign_incremental_accounts"], h["campaign_loss_eur_rounded"]
     return f"""# Memo: where should the next BeeEuro go?
 
 > **SYNTHETIC DATA.** Bee Bank, BeeEuro (BE€) and every partner are fictional. Period: Jul 2024 – Dec 2025.
@@ -723,7 +820,15 @@ def memo(f) -> str:
 
 **The question.** Bee Bank gives out ~€1.8M a year in BeeEuros. Which customers, actions and offers should that money go to, so that each BeeEuro produces behaviour the bank wouldn't have got without it?
 
-**The answer.** {ANSWER.replace("Product offers look like better value", f"Product offers look like better value *(correlational: €{h['product_return_adjusted']:.2f} per BeeEuro at the campaign's {h['campaign_incremental_share_pct']:.1f}% incremental share, {h['product_adjusted_low']:.2f}–{h['product_adjusted_high']:.2f} by product)*")}
+**The answer.** {ANSWER}
+
+- **Partner cashback is where most of the money goes and the least comes back.** It takes {h['partner_share_of_net_issued_pct']}% of all BeeEuros, but the bank gets back only {cents} cents per €1 in card fees. It pays only if partners cover about {h['partner_break_even_share_pct']}% of the cost. *(Estimate.)*
+- **Product offers give the best value we can see:** about €{h['product_return_adjusted']:.2f} back per €1, though some products do better than others ({h['product_adjusted_low']:.2f}–{h['product_adjusted_high']:.2f} by product, at the campaign's {h['campaign_incremental_share_pct']:.1f}% incremental share). *(Estimate.)*
+- **The savings campaign worked, but didn't pay.** It created about {accounts} extra accounts, yet returned €{allr['return_per_be']:.2f} per €1, roughly a €{loss:,.0f} loss *(measured)*. Sending it only to the most persuadable 20% might make it pay ({h['top20_return_low']:.2f}–{h['top20_return_high']:.2f}), but the two models disagree, so that needs a test *(to be tested)*.
+
+**{NEXT_STEP}**
+
+*{EVIDENCE_LEGEND}*
 
 ## Recommendations
 

@@ -2,6 +2,7 @@
 
 Run from the repo root:  python -m pytest story/tests -q   (after `python -m story.build`)
 """
+import html
 import json
 import re
 from pathlib import Path
@@ -66,53 +67,182 @@ def test_no_real_bank_names(page, memo):
             assert not re.search(rf"\b{re.escape(bank)}\b", text), bank
 
 
-# --- Answer first, five chapters, so-what lines --------------------------------------------
+# --- Five chapters, so-what lines --------------------------------------------
 
-def test_answer_comes_before_any_chapter(page):
-    q = page.index(build.ANSWER_QUESTION)
-    a = page.index("Into product offers and targeted campaigns")
-    assert q < a < page.index('id="ch1"')
-    # the approved answer text, verbatim; only the correlational badge is inserted after "better value"
-    text = visible_text(page.split('id="ch1"')[0])
-    before, after = build.ANSWER.split("Product offers look like better value")
-    assert before.strip() in text
-    assert "Product offers look like better value correlational:" in text
-    assert after.strip() in text.replace(" ,", ",")
+def results_json() -> dict:
+    return json.loads((ROOT / "analysis" / "results" / "results.json").read_text(encoding="utf-8"))
 
 
-def test_product_offer_claim_is_marked_correlational(page, memo):
-    hero = page.split('id="ch1"')[0]
-    assert re.search(r'better value <span class="badge corr" data-product-figure="adjusted">correlational:', hero)
-    assert "better value *(correlational:" in memo
+def hero_html(page) -> str:
+    return page.split('id="ch1"')[0]
 
 
-def test_answer_product_figure_uses_the_incremental_share_adjusted_basis(page, memo, facts):
-    """The product-offer figure next to the answer must be the ADJUSTED return (the campaign's
+def hero_spec(page) -> dict:
+    return json.loads(re.search(r'<script type="application/json" data-fig="chart1">(.*?)</script>',
+                                hero_html(page), flags=re.S).group(1))
+
+
+def expected_opening() -> dict:
+    """The opening's numbers, straight from the results files (not from facts.json)."""
+    import pandas as pd
+    res = results_json()
+    camp = res["profit"]["campaign"]["all_targeted"]
+    pc = pd.read_csv(ROOT / "analysis" / "results" / "profit_partner_cashback.csv").set_index("partner_funded_share")
+    opening = res["profit"]["opening"]
+    return {
+        "partner_share_pct": round(opening["partner_share_of_net_issued"] * 100),
+        "partner_range": [pc.loc[0.0, "return_per_be_upper_bound"], pc.loc[0.5, "return_per_be_upper_bound"]],
+        "partner_break_even_pct": round(res["profit"]["finding_interchange_vs_cashback"]["partner_funded_share_needed_to_break_even"] * 100),
+        "product": opening["product_return_adjusted"],
+        "product_range": opening["product_return_adjusted_by_product_range"],
+        "top20": res["profit"]["campaign_top_20pct_return_range"],
+        "top20_by_model": {m: res["profit"]["campaign"][f"top_20pct_{m}"]["return_per_be"] for m in ["logistic", "gradient_boosting"]},
+        "campaign": camp["return_per_be"], "campaign_ci": camp["return_per_be_ci95"],
+        "accounts": round(camp["incremental_accounts"]),
+        "loss": int(round(-camp["incremental_profit_eur"], -1)),
+    }
+
+
+# --- The opening: answer first, one chart, three points, next step -------------------------------
+
+def test_opening_order_answer_chart_points_next_step(page):
+    hero = hero_html(page)
+    assert re.search(rf"<h1>{re.escape(build.ANSWER_QUESTION)}</h1>", hero)
+    assert f'<p class="answer">{build.ANSWER}</p>' in hero
+    assert build.ANSWER == "Into product offers and targeted campaigns, not into partner cashback."
+    order = [f"<h1>{build.ANSWER_QUESTION}</h1>", build.ANSWER, 'data-fig="chart1"',
+             "Partner cashback is where most of the money goes and the least comes back.",
+             "Product offers give the best value we can see:",
+             "The savings campaign worked, but didn&#x27;t pay.",
+             html.escape(build.NEXT_STEP), html.escape(build.EVIDENCE_LEGEND)]
+    positions = [hero.index(s) for s in order]
+    assert positions == sorted(positions)
+    assert page.index('class="banner"') < positions[0]               # synthetic banner stays above
+    assert 'class="tiles"' not in page and 'class="tile"' not in page  # old stat tiles removed
+    assert "look like better value" not in page                      # old answer paragraph removed
+
+
+def test_opening_paragraphs_quote_results_json(page):
+    e = expected_opening()
+    text = visible_text(hero_html(page))
+    assert (f"It takes {e['partner_share_pct']}% of all BeeEuros, but the bank gets back only "
+            f"{round(e['partner_range'][0] * 100)}–{round(e['partner_range'][1] * 100)} cents per €1 in card fees. "
+            f"It pays only if partners cover about {e['partner_break_even_pct']}% of the cost.") in text
+    assert f"about €{e['product']:.2f} back per €1, though some products do better than others." in text
+    assert (f"It created about {e['accounts']} extra accounts, yet returned €{e['campaign']:.2f} per €1, "
+            f"roughly a €{e['loss']:,} loss.") in text
+    # the approved wording, as numbers (guards against a silent change in the data)
+    assert (e["partner_share_pct"], e["partner_break_even_pct"], e["accounts"], e["loss"]) == (91, 96, 313, 4350)
+    assert f"{e['product']:.2f}" == "1.47" and [f"{x:.2f}" for x in e["product_range"]] == ["0.64", "1.70"]
+
+
+def badges(fragment: str) -> list[tuple[str, str, str]]:
+    """(colour class, tooltip, visible word) of every badge in an HTML fragment."""
+    return [(k, html.unescape(t), w) for k, t, w in
+            re.findall(r'<span class="badge (\w+)"[^>]*?title="([^"]*)">([^<]*)</span>', fragment)]
+
+
+def test_opening_badges_use_the_chart_tag_words_with_the_long_wording_as_tooltip(page, facts):
+    """In the opening, badges say what the chart tags and the legend say (estimate / measured /
+    to be tested), in the chapters' colours, with the full wording as a hover tooltip."""
+    points = re.findall(r'<div class="hero-points">(.*?)</div>', hero_html(page), flags=re.S)[0]
+    partner, product, campaign = re.findall(r"<p>(.*?)</p>", points, flags=re.S)
+    assert badges(partner) == [("corr", "correlational upper bound: a 5% programme holdout would make it causal", "estimate")]
+    [(kind, tooltip, word)] = badges(product)
+    assert (kind, word) == ("corr", "estimate") and 'data-product-figure="adjusted"' in product
+    assert tooltip.startswith("correlational:")
+    [measured, tested] = badges(campaign)
+    assert measured == ("causal", "causal: randomized holdout", "measured")
+    assert tested[0] == "causal" and tested[2] == "to be tested" and tested[1].startswith("model-dependent:")
+    assert f"{facts['top20_return_low']:.2f}–{facts['top20_return_high']:.2f}" in tested[1]
+    # the three words are the chart's tags and the legend's terms
+    tags = {"estimate", "measured", "to be tested"}
+    assert {b[2] for b in badges(points)} == tags
+    assert all(t in json.dumps(hero_spec(page)) for t in tags)
+    assert "Measured =" in build.EVIDENCE_LEGEND and "Estimate =" in build.EVIDENCE_LEGEND
+    # every badge in the opening carries a tooltip; the chapters keep their full badge text
+    assert len(re.findall(r'<span class="badge ', points)) == len(badges(points)) == 4
+    chapters = page.split('id="ch1"')[1]
+    assert build.CAUSAL in chapters and build.CORR in chapters
+    assert not re.search(r'<span class="badge \w+"[^>]*>(estimate|measured|to be tested)</span>', chapters)
+
+
+def test_opening_chart_rows_values_tags_and_notes(page):
+    """Four rows, top to bottom, on one € scale, with a break-even line at 1.00. Every row has
+    a value label, its evidence tag as text and a grey note saying what the range means; the
+    alt text and the table carry the same notes. Every number comes from the results files."""
+    e = expected_opening()
+    card = re.search(r'<figure class="chart-card">(.*?)</figure>', hero_html(page), flags=re.S).group(1)
+    assert "For every €1 of BeeEuros the bank pays out, how much comes back?" in card
+    rows = [("Product offers", f"€{e['product']:.2f} back ({e['product_range'][0]:.2f}–{e['product_range'][1]:.2f})",
+             "estimate", "range across products"),
+            ("Savings campaign, top 20% targeted", f"€{e['top20'][0]:.2f}–{e['top20'][1]:.2f} back",
+             "to be tested", "two models disagree"),
+            ("Savings campaign, everyone", f"€{e['campaign']:.2f} back ({e['campaign_ci'][0]:.2f}–{e['campaign_ci'][1]:.2f})",
+             "measured", "95% confidence interval"),
+            ("Partner cashback", f"€{e['partner_range'][0]:.2f}–{e['partner_range'][1]:.2f} back",
+             "estimate", "partners fund 0–50%")]
+    spec = hero_spec(page)
+    texts = [a["text"] for a in spec["layout"]["annotations"]]
+    labels = [t for t in texts if t.startswith("<b>")]
+    assert labels == [f"<b>{html.escape(r[0])}</b>" for r in rows]                  # top to bottom
+    for label, value, tag, note in rows:
+        assert f"{value} · {tag}" in texts, (label, value)
+        assert note in texts
+        notes = [a for a in spec["layout"]["annotations"] if a["text"] == note]
+        assert notes[0]["font"]["color"] == build.MUTED                              # grey
+    assert "break-even" in texts
+    assert [s["x0"] for s in spec["layout"]["shapes"]] == [1.0]
+    # dots at the right values: product point, both models' top 20%, the campaign point
+    xs = sorted(round(x, 4) for t in spec["data"] if t["mode"] != "lines+markers" for x in t["x"])
+    assert xs == sorted(round(x, 4) for x in [e["product"], e["campaign"], *e["top20_by_model"].values()])
+    # alt text and table: every row with its value, tag and note
+    alt = html.unescape(re.search(r'aria-label="([^"]*)"', card).group(1))
+    table = visible_text(card.split("<table")[1])
+    for label, value, tag, note in rows:
+        assert f"{label}: {value.replace('–', ' to ')}, {tag} ({note})." in alt
+        assert label in table and tag in table and note in table
+
+
+def test_opening_product_figure_uses_the_incremental_share_adjusted_basis(page, memo, facts):
+    """The product-offer figure in the opening must be the ADJUSTED return (the campaign's
     measured incremental share), never the all-caused upper bound."""
-    res = json.loads((ROOT / "analysis" / "results" / "results.json").read_text(encoding="utf-8"))
+    res = results_json()
     import pandas as pd
     bt = pd.read_csv(ROOT / "analysis" / "results" / "profit_by_earn_type.csv").set_index("earn_type")
     adjusted = round(bt.loc["Product offers (borrowed campaign share)", "return_per_be"], 2)
     upper = round(bt.loc["Product offers (upper bound)", "return_per_be"], 2)
-    assert facts["product_return_adjusted"] == adjusted < upper == facts["product_return_upper"]
+    assert facts["product_return_adjusted"] == adjusted == round(res["profit"]["opening"]["product_return_adjusted"], 2) < upper
     assert facts["campaign_incremental_share_pct"] == round(res["campaign"]["campaign_incremental_share"] * 100, 1)
 
-    badge = re.search(r'<span class="badge corr" data-product-figure="adjusted">(.*?)</span>', page.split('id="ch1"')[0]).group(1)
-    assert f"{adjusted:.2f} € per BE€" in badge
-    assert f"{facts['campaign_incremental_share_pct']:.1f}% incremental share" in badge
+    badge = html.unescape(re.search(r'<span class="badge corr" data-product-figure="adjusted" title="([^"]*)">estimate</span>',
+                                    hero_html(page)).group(1))      # the tooltip carries the figures
     assert f"{facts['product_adjusted_low']:.2f}–{facts['product_adjusted_high']:.2f} by product" in badge
-    hero_text = visible_text(page.split('id="ch1"')[0])
-    for wrong in [f"{upper:.2f}", "4.00", "1.50"]:          # pooled and per-product all-caused figures
-        assert wrong not in hero_text, wrong
+    assert f"{facts['campaign_incremental_share_pct']:.1f}% incremental share" in badge
+    hero_all = visible_text(hero_html(page)) + json.dumps(hero_spec(page))
+    for wrong in [f"{upper:.2f}", "4.00"]:          # pooled and per-product all-caused figures
+        assert wrong not in hero_all, wrong
 
     memo_answer = memo.split("**The answer.**")[1].split("## Recommendations")[0]
-    assert f"€{adjusted:.2f} per BeeEuro at the campaign's" in memo_answer
+    assert f"about €{adjusted:.2f} back per €1" in memo_answer
     assert f"{upper:.2f}" not in memo_answer
 
-    # In the chart and the recommendation, the all-caused figure appears only as the upper bound
+    # In the chapter 5 chart and the recommendation, the all-caused figure appears only as the upper bound
     text = visible_text(page)
     assert f"upper bound {upper:.2f}" in text
     assert f"{adjusted:.2f}–{upper:.2f}" not in text and f"{adjusted:.2f} to {upper:.2f}" not in text
+
+
+def test_memo_opening_matches_the_page(memo):
+    e = expected_opening()
+    answer = memo.split("**The answer.**")[1].split("## Recommendations")[0]
+    assert answer.strip().startswith(build.ANSWER)
+    for s in ["**Partner cashback is where most of the money goes and the least comes back.**",
+              "**Product offers give the best value we can see:**", "**The savings campaign worked, but didn't pay.**",
+              f"**{build.NEXT_STEP}**", build.EVIDENCE_LEGEND,
+              f"{e['partner_share_pct']}% of all BeeEuros", f"about {e['accounts']} extra accounts",
+              f"roughly a €{e['loss']:,} loss", "*(measured)*", "*(to be tested)*", "*(Estimate.)*"]:
+        assert s in answer, s
 
 
 def test_five_chapters_each_end_with_the_next_beeeuro_line(page):
@@ -130,7 +260,7 @@ def test_five_chapters_each_end_with_the_next_beeeuro_line(page):
 
 def test_every_chart_has_a_takeaway_title_alt_text_and_table(page):
     cards = re.findall(r'<figure class="chart-card">(.*?)</figure>', page, flags=re.S)
-    assert len(cards) >= 12
+    assert len(cards) >= 13                                      # hero + 12 in the chapters
     for c in cards:
         title = re.search(r'<h3 class="chart-title">(.*?)</h3>', c).group(1)
         assert len(title.split()) >= 5, title                       # a sentence, not a label
@@ -145,7 +275,7 @@ def test_every_chart_div_has_a_fixed_height_equal_to_its_figure(page):
     needs a fixed height, or the box collapses under the SVG (see test_render.py)."""
     specs = dict(re.findall(r'<script type="application/json" data-fig="(chart\d+)">(.*?)</script>', page, flags=re.S))
     divs = dict(re.findall(r'<div id="(chart\d+)" class="chart" style="height:(\d+)px"', page))
-    assert set(divs) == set(specs) and len(divs) == 12
+    assert set(divs) == set(specs) and len(divs) == 13        # hero + 12 in the chapters
     for fid, spec in specs.items():
         assert int(divs[fid]) == json.loads(spec)["layout"]["height"], fid
 
@@ -194,7 +324,7 @@ def test_key_numbers_appear_in_page_and_memo(page, memo, facts):
               f"{facts['wasted_payout_pct']:.1f}%",
               f"95% CI {facts['uplift_ci'][0]:.1f} to {facts['uplift_ci'][1]:.1f}",
               f"{facts['product_return_adjusted']:.2f}", f"upper bound {facts['product_return_upper']:.2f}",
-              f"{facts['product_adjusted_low']:.2f}–{facts['product_adjusted_high']:.2f} by product",
+              f"{facts['product_adjusted_low']:.2f} (travel insurance) to {facts['product_adjusted_high']:.2f} (credit card) by product",
               f"{facts['travel_return_borrowed']:.2f}", f"≥{facts['partner_break_even_share_pct']}%"]:
         assert s in text, s
     for s in [f"{facts['partner_share_of_net_issued_pct']}%", f"€{facts['campaign_return']:.2f}",

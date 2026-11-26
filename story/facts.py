@@ -92,13 +92,11 @@ def compute() -> dict:
     f["shopper_share_of_bank_paid"] = float(sp.loc[sp["segment"] == "partner_shopper", "bank_paid_be"].sum() / sp["bank_paid_be"].sum())
 
     # --- Chapter 5: where the BeeEuros go and what they return ------------------------------------
-    led = frames["ledger"]
-    earn_ids = led.loc[led["entry_type"].str.startswith("earn_"), ["ledger_id", "entry_type"]].set_index("ledger_id")["entry_type"]
-    cat = led["entry_type"].where(led["entry_type"] != "reversal", led["reverses_ledger_id"].map(earn_ids))
-    issued = led[led["entry_type"].str.startswith("earn_") | led["entry_type"].isin(["goodwill", "reversal"])]
-    net_by_cat = issued.groupby(cat.loc[issued.index])["amount_be"].sum()
-    f["net_issued_total_be"] = float(net_by_cat.sum())
-    f["partner_share_of_net_issued"] = float(net_by_cat["earn_partner"] / net_by_cat.sum())
+    # The opening's figures come from results.json (profit.opening), the single source.
+    opening = res["profit"]["opening"]
+    f["opening"] = opening
+    f["net_issued_total_be"] = float(opening["net_issued_be"])
+    f["partner_share_of_net_issued"] = float(opening["partner_share_of_net_issued"])
     f["by_earn_type"] = _csv("profit_by_earn_type")
     f["partner"] = _csv("profit_partner_cashback")
     f["finding"] = res["profit"]["finding_interchange_vs_cashback"]
@@ -106,17 +104,16 @@ def compute() -> dict:
     f["partner_return_range"] = [float(pc.loc[pc["partner_funded_share"] == 0.0, "return_per_be_upper_bound"].iloc[0]),
                                  float(pc.loc[pc["partner_funded_share"] == 0.5, "return_per_be_upper_bound"].iloc[0])]
     f["interchange_eur"] = float(pc["interchange_eur"].iloc[0])
-    f["cashback_net_be"] = float(pc["cashback_net_be"].iloc[0])
+    f["cashback_net_be"] = float(opening["partner_cashback_net_be"])
     f["products"] = _csv("profit_product_rewards")
     # Product offers. Lead with the incremental-share-adjusted basis (the campaign's measured
     # 42.5% applied to product openings); "every opening caused" is only the upper bound.
     bt = f["by_earn_type"]
-    f["product_return_adjusted"] = float(bt.loc[bt["earn_type"].str.contains("borrowed"), "return_per_be"].iloc[0])   # all products pooled
+    f["product_return_adjusted"] = float(opening["product_return_adjusted"])                                          # all products pooled
     f["product_return_upper"] = float(bt.loc[bt["earn_type"].str.contains("upper bound"), "return_per_be"].iloc[0])    # pooled, all caused
     base = f["products"][f["products"]["is_base_margin"]]
-    adj = base[base["incrementality_case"] == "borrowed_campaign_share"]
     up = base[base["incrementality_case"] == "upper_bound"]
-    f["product_adjusted_by_product"] = [float(adj["return_per_be"].min()), float(adj["return_per_be"].max())]
+    f["product_adjusted_by_product"] = [float(x) for x in opening["product_return_adjusted_by_product_range"]]
     f["product_upper_by_product"] = [float(up["return_per_be"].min()), float(up["return_per_be"].max())]
     f["campaign_incremental_share"] = float(res["campaign"]["campaign_incremental_share"])
     travel = f["products"][(f["products"]["product_code"] == "TRAVEL_INS") & f["products"]["is_base_margin"]].set_index("incrementality_case")
@@ -141,7 +138,11 @@ def headline_numbers(f: dict) -> dict:
         "partner_return_high": round(f["partner_return_range"][1], 2),
         "partner_break_even_share_pct": round(f["finding"]["partner_funded_share_needed_to_break_even"] * 100),
         "interchange_covers_pct": round(f["finding"]["interchange_covers_share_of_cashback"] * 100),
+        "partner_cents_low": round(f["partner_return_range"][0] * 100),    # card fees per €1, in cents
+        "partner_cents_high": round(f["partner_return_range"][1] * 100),
         "campaign_return": round(c["return_per_be"], 2),
+        "campaign_incremental_accounts": round(c["incremental_accounts"]),
+        "campaign_loss_eur_rounded": int(round(-c["incremental_profit_eur"], -1)),   # "roughly a €… loss"
         "campaign_return_ci": [round(x, 2) for x in c["return_per_be_ci95"]],
         "top20_return_low": round(f["top20_return_range"][0], 2),
         "top20_return_high": round(f["top20_return_range"][1], 2),

@@ -4,7 +4,11 @@
   "partner_return_high": 0.07,
   "partner_break_even_share_pct": 96,
   "interchange_covers_pct": 4,
+  "partner_cents_low": 4,
+  "partner_cents_high": 7,
   "campaign_return": 0.88,
+  "campaign_incremental_accounts": 313,
+  "campaign_loss_eur_rounded": 4350,
   "campaign_return_ci": [
     0.6,
     1.13

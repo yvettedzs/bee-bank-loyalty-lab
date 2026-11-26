@@ -165,6 +165,8 @@ def main() -> None:
             name: p["break_even_value_per_account_eur"] for name, p in campaign_profit.items()},
         "partner_cashback": partner.to_dict(orient="records"),
         "finding_interchange_vs_cashback": finding,
+        # Figures the story's opening quotes (the product figure on the ADJUSTED basis)
+        "opening": profit.opening_figures(frames, by_earn, products),
     }
 
     (config.RESULTS_DIR / "results.json").write_text(json.dumps(_jsonable(results), indent=2), encoding="utf-8")
