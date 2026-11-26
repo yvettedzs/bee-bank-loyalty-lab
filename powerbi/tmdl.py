@@ -53,8 +53,9 @@ FOLDERS = {
     "Liability": ["Liability closing BE€", "Liability opening BE€", "RF earns BE€", "RF goodwill BE€",
                   "RF redemptions BE€", "RF reversals BE€", "RF conversions BE€", "RF check (must be 0)"],
     "Input KPIs": [
-        "Cohort size", "Activation rate (120 days) to date", "Activation rate (120 days)", "Ever earned share to date",
-        "Median days to first earn", "Earners", "Earn to redeem (90 days) to date", "Earn to redeem (90 days)",
+        "Cohort size", "Activation rate (120 days) to date", "Activation rate (120 days)",
+        "Activation incomplete (to date)", "Ever earned share to date", "Median days to first earn", "Earners",
+        "Earn to redeem (90 days) to date", "Earn to redeem (90 days)", "Earn to redeem incomplete (to date)",
         "Repeat-earn rate"],
     "Profit": [
         "Selected value per savings account", "Campaign margin caused EUR", "Campaign incremental profit EUR",
@@ -89,6 +90,7 @@ FORMATS = {
     "Cohort size": COUNT, "Activation rate (120 days) to date": RATE, "Activation rate (120 days)": RATE,
     "Ever earned share to date": RATE, "Median days to first earn": DAYS, "Earners": COUNT,
     "Earn to redeem (90 days) to date": RATE, "Earn to redeem (90 days)": RATE, "Repeat-earn rate": RATE,
+    "Activation incomplete (to date)": RATE, "Earn to redeem incomplete (to date)": RATE,
     "Selected value per savings account": COUNT, "Campaign margin caused EUR": AMOUNT,
     "Campaign incremental profit EUR": AMOUNT, "Campaign return per BE€": DECIMAL,
     "Campaign break-even value EUR": DECIMAL, "Selected partner-funded share": WHOLE_PCT, "Interchange EUR": AMOUNT,

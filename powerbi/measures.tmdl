@@ -418,6 +418,12 @@
 			formatString: 0.0%
 			displayFolder: Input KPIs
 
+		measure 'Activation incomplete (to date)' = ```
+				IF ( ISBLANK ( [Activation rate (120 days)] ), [Activation rate (120 days) to date] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
 		measure 'Ever earned share to date' = ```
 				DIVIDE (
 				    COUNTROWS ( FILTER ( dim_customer, dim_customer[is_member] = TRUE () && NOT ISBLANK ( dim_customer[first_earn_date] ) ) ),
@@ -462,6 +468,12 @@
 
 		measure 'Earn to redeem (90 days)' = ```
 				IF ( [Earn to redeem window complete], [Earn to redeem (90 days) to date] )
+				```
+			formatString: 0.0%
+			displayFolder: Input KPIs
+
+		measure 'Earn to redeem incomplete (to date)' = ```
+				IF ( ISBLANK ( [Earn to redeem (90 days)] ), [Earn to redeem (90 days) to date] )
 				```
 			formatString: 0.0%
 			displayFolder: Input KPIs

@@ -55,7 +55,7 @@ def test_only_measure_blocks_no_header():
 def test_every_dax_measure_is_in_the_tmdl_with_the_same_expression():
     parsed = blocks(TMDL_TEXT)
     assert [b["name"] for b in parsed] == [n for n, _ in MEASURES]
-    assert len(parsed) == 65
+    assert len(parsed) == 67
     for b, (name, expr) in zip(parsed, MEASURES):
         code = "\n".join(l[len(B) + 2:] if l else "" for l in b["code"])
         assert norm(code) == norm(expr), name

@@ -115,7 +115,7 @@ table dim_customer
 
 	column registration_month
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm
 		lineageTag: 57b8d4cb-ad47-42b2-8dac-b583139c6875
 		summarizeBy: none
 		sourceColumn: registration_month
@@ -123,6 +123,8 @@ table dim_customer
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column first_earn_date
 		dataType: dateTime
@@ -144,7 +146,7 @@ table dim_customer
 
 	column first_earn_month
 		dataType: dateTime
-		formatString: Long Date
+		formatString: yyyy-mm
 		lineageTag: b178e761-9930-471d-9d8c-b77e3e164ffb
 		summarizeBy: none
 		sourceColumn: first_earn_month
@@ -152,6 +154,8 @@ table dim_customer
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
 
 	column first_redeem_date
 		dataType: dateTime

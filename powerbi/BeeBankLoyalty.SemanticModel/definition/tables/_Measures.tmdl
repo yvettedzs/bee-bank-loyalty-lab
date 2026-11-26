@@ -438,6 +438,18 @@ table _Measures
 		displayFolder: Input KPIs
 		lineageTag: d246cd31-8520-4ed4-8b89-1e74310068e2
 
+	measure 'Activation incomplete (to date)' =
+			
+			IF ( ISBLANK ( [Activation rate (120 days)] ), [Activation rate (120 days) to date] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: eda8d470-5d91-408a-94eb-db9682fde07d
+
+	measure 'Earn to redeem incomplete (to date)' =
+			
+			IF ( ISBLANK ( [Earn to redeem (90 days)] ), [Earn to redeem (90 days) to date] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1c762555-65a1-4dcf-b504-5b8ffda967d5
+
 	column Column1
 		dataType: string
 		lineageTag: 4b9ddacd-109f-4921-8d03-6d31eb3e0213

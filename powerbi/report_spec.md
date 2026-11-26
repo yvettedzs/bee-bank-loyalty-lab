@@ -3,7 +3,7 @@
 > **Synthetic data.** Bee Bank, BeeEuro (BE€) and every partner are fictional. 1 BE€ = €1.
 
 This spec mirrors the story page (`story/index.html`) in Power BI. It uses **only what is already in the model**:
-the 65 measures in `_Measures` (exact names from `measures.tmdl`), the exported tables and columns (`tmdl_names.md` and the CSV headers in `powerbi/data/`),
+the 67 measures in `_Measures` (exact names from `measures.tmdl`), the exported tables and columns (`tmdl_names.md` and the CSV headers in `powerbi/data/`),
 and the two what-if parameters. Where the story shows something the model doesn't have, it's listed under **Not in the model yet** at the end, not invented.
 
 Pages: 1 Overview · 2 MAE and cost · 3 Funnel · 4 Campaign · 5 Segments · 6 Profit and recommendations.
@@ -42,7 +42,7 @@ Put the label directly under the title of the visual it applies to, never only i
 | Context grey | `#898781` | holdout bars, upper-bound bars, reference lines |
 | Gridlines | `#e1e0d9` | solid, never dashed |
 
-Set these in *View → Themes → Customize current theme*: data colours 1–3 = blue, orange, aqua.
+Set these in *Design → Customise theme → Colours → Data colours (Colour 1–3)*: blue, orange, aqua.
 
 ### Incomplete windows
 Never show an incomplete value as a normal value. Use conditional formatting with **Field value** or **Rules** on the flag measures:
@@ -117,8 +117,8 @@ Static text is used only for figures no measure produces (CI ranges, the two-mod
 | 3.2 | Card | C4–6 · R2 (480, 135, 480, 135) | `[Ever earned share to date]` (all members) | 60.2% (`results.json`, `funnel.ever_earned_share`; no ev row) |
 | 3.3 | Card | C7–9 · R2 (960, 135, 480, 135) | `[Median days to first earn]` | 168 days (`results.json`, `funnel.median_days_to_first_earn`; no ev row) |
 | 3.4 | Card | C10–12 · R2 (1440, 135, 480, 135) | `[Repeat-earn rate]`, visual-level filter `dim_month[year_month]` = 2025-11 | 84.8% ev:344 |
-| 3.5 | Column chart: activation by cohort | C1–6 · R3–5 (0, 270, 960, 405) | X `dim_customer[registration_month]`, Y `[Activation rate (120 days)]`; tooltip `[Activation rate (120 days) to date]`, `[Cohort size]`. Visual-level filter `dim_customer[is_member]` = True. Cohorts from 2025-09 are BLANK: add `[Activation rate (120 days) to date]` as a second series in `#a8a69e`, named "incomplete (to date)" | 2024-07 = 17.1% ev:299 · 2025-08 = 14.4% ev:312 |
-| 3.6 | Column chart: earn → redeem by first-earn month | C7–12 · R3–5 (960, 270, 960, 405) | X `dim_customer[first_earn_month]`, Y `[Earn to redeem (90 days)]`; second series `[Earn to redeem (90 days) to date]` in `#a8a69e` ("incomplete (to date)"); tooltip `[Earners]` | 2024-07 = 57.5% ev:313 · 2025-09 = 49.9% ev:327 |
+| 3.5 | Stacked column chart: activation by cohort | C1–6 · R3–5 (0, 270, 960, 405) | X `dim_customer[registration_month]`, Y `[Activation rate (120 days)]`; tooltip `[Activation rate (120 days) to date]`, `[Cohort size]`. Visual-level filter `dim_customer[is_member]` = True. Cohorts from 2025-09 are BLANK: add `[Activation incomplete (to date)]` as a second series in `#a8a69e`, named "incomplete (to date)" (it is BLANK wherever the window is complete, so each cohort has one column) | 2024-07 = 17.1% ev:299 · 2025-08 = 14.4% ev:312 |
+| 3.6 | Stacked column chart: earn → redeem by first-earn month | C7–12 · R3–5 (960, 270, 960, 405) | X `dim_customer[first_earn_month]`, Y `[Earn to redeem (90 days)]`; second series `[Earn to redeem incomplete (to date)]` in `#a8a69e` ("incomplete (to date)"; BLANK wherever the window is complete); tooltip `[Earners]` | 2024-07 = 57.5% ev:313 · 2025-09 = 49.9% ev:327 |
 | 3.7 | Matrix: cohort activity | C1–8 · R6–7 (0, 675, 1280, 270) | Rows `dim_customer[registration_month]`, columns `dim_month[year_month]`, values `[MAE]` (active earners of that cohort in that month). Background colour: gradient, single hue (white → `#2a78d6`). Row subtotals off | read-only pattern: cohorts fill in diagonally; see *Not in the model yet* for the rate version |
 | 3.8 | Line chart: repeat-earn | C9–12 · R6–7 (1280, 675, 640, 270) | X `dim_month[year_month]`, Y `[Repeat-earn rate]` (2025-12 is BLANK: next month not in the data) | 2024-07 = 36.2% ev:328 · 2025-11 = 84.8% ev:344 |
 | — | Footer | C1–12 · R8 | "Rates whose window runs past 31 Dec 2025 are shown as incomplete, not as poor performance." + conventions footer | — |

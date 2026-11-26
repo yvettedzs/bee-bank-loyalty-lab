@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "MAE and cost",
+                    "value": "Funnel",
                     "textStyle": {
                       "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
                       "fontSize": "16pt",
@@ -31,19 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "MAE grew to about 8,000 active earners a month by mid-2025 (peak 8,358 in 2025-07); ",
-                    "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
-                      "fontSize": "24pt",
-                      "color": "#1a1a1a"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "since late 2024 each active earner has cost 18–20 BE€ a month",
+                    "value": "Only 1 in 6 members (16.9%) earns within 4 months of joining, the biggest drop in the funnel",
                     "textStyle": {
                       "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
                       "fontSize": "24pt",

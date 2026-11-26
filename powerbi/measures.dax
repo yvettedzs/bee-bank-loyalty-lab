@@ -287,6 +287,10 @@ Activation rate (120 days) to date =
 Activation rate (120 days) =
     IF ( [Activation window complete], [Activation rate (120 days) to date] )
 
+// The to-date rate only where the windowed rate is BLANK: the grey "incomplete" columns
+Activation incomplete (to date) =
+    IF ( ISBLANK ( [Activation rate (120 days)] ), [Activation rate (120 days) to date] )
+
 Ever earned share to date =
     DIVIDE (
         COUNTROWS ( FILTER ( dim_customer, dim_customer[is_member] = TRUE () && NOT ISBLANK ( dim_customer[first_earn_date] ) ) ),
@@ -315,6 +319,10 @@ Earn to redeem (90 days) to date =
 
 Earn to redeem (90 days) =
     IF ( [Earn to redeem window complete], [Earn to redeem (90 days) to date] )
+
+// The to-date rate only where the windowed rate is BLANK: the grey "incomplete" columns
+Earn to redeem incomplete (to date) =
+    IF ( ISBLANK ( [Earn to redeem (90 days)] ), [Earn to redeem (90 days) to date] )
 
 // Repeat-earn: share of month M's MAE also in MAE in M+1 (axis: dim_month[year_month])
 Repeat-earn rate =

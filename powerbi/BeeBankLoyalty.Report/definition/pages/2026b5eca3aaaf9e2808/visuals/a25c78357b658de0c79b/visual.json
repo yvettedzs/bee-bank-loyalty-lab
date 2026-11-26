@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "causal: randomized holdout",
+                    "value": "causal: randomised holdout",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "10pt",

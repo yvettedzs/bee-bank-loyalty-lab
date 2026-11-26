@@ -11,8 +11,8 @@ python -m pytest powerbi/tests -q
 | File | What it is | In git? |
 |---|---|---|
 | `data/*.csv` | Star schema, KPI helpers and profit tables (UTF-8, ISO dates, decimal point) | no (rebuild with the command above) |
-| `measures.dax` | All 65 DAX measures: the **readable reference** | yes |
-| `measures.tmdl` | The same 65 measures as TMDL measure blocks, to paste in TMDL view. **Generated** from `measures.dax`; don't edit by hand | yes |
+| `measures.dax` | All 67 DAX measures: the **readable reference** | yes |
+| `measures.tmdl` | The same 67 measures as TMDL measure blocks, to paste in TMDL view. **Generated** from `measures.dax`; don't edit by hand | yes |
 | `tmdl_names.md` | Every table, column and what-if parameter the measures use: check them before clicking Apply | yes |
 | `expected_values.csv` | The numbers your report must reproduce (from SQL and `analysis/`) | yes |
 | `README.md` | This model guide | yes |
@@ -112,7 +112,7 @@ TMDL view can't read plain DAX, so use `measures.tmdl`: it holds only measure bl
 2. Put the cursor on the empty line **right after `table _Measures` and its properties** (`lineageTag` and any other `name: value` lines directly under it), **before `column Column1`**.
 3. Paste the whole of `measures.tmdl`. Each block starts with `measure '…' = ` at **the same indent as `column Column1`** (two tabs in TMDL view's script). Leave `Column1`, the partition and the annotation as they are.
 4. Check the indent: the `measure` lines must line up exactly with `column Column1`. If your `column` line has a different number of tabs, regenerate the file with `python -m powerbi.tmdl --base-indent N` (N = that number) and paste again.
-5. Click **Apply**. You should see 65 measures in `_Measures`, grouped in display folders (Labels and windows, North Star, Cost, Guardrails, Liability, Input KPIs, Profit). You can then hide `Column1`.
+5. Click **Apply**. You should see 67 measures in `_Measures`, grouped in display folders (Labels and windows, North Star, Cost, Guardrails, Liability, Input KPIs, Profit). You can then hide `Column1`.
 6. Check a few values against `expected_values.csv` (section 7).
 
 `measures.dax` holds the same measures as plain DAX with comments: read it to understand a measure, but paste `measures.tmdl`. The measures follow `docs/kpi_dictionary.md`:
