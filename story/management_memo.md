@@ -14,7 +14,7 @@
 
 **Next step: renegotiate partner funding, and test targeted offers with a holdout group.**
 
-*Measured = proven by a randomized holdout. Estimate = based on patterns in the data; a holdout would make it proof.*
+*Measured = proven by a randomised holdout. Estimate = based on patterns in the data; a holdout would make it proof.*
 
 ## Recommendations
 
@@ -26,7 +26,7 @@
 ## Main assumptions and caveats
 
 - **Assumed values:** first-year margin per new product (savings €100, credit card €120, investment €150, home insurance €60, travel insurance €15); card fees 0.2% debit / 0.3% credit (EU caps); partners fund 50% of cashback (0% and 100% also shown).
-- **Evidence:** only the savings campaign is causal (randomized 80/20 holdout: +3.13pp, CI 2.13–4.02). Programme-level returns are upper bounds until a programme holdout exists.
+- **Evidence:** only the savings campaign is causal (randomised 80/20 holdout: +3.13pp, CI 2.13–4.02). Programme-level returns are upper bounds until a programme holdout exists.
 - **Not modelled:** main-account, deposit and retention benefits of the programme.
 - **Engagement:** only 16.9% of members earn within 4 months of joining; 60.2% have ever earned. Customer segments are descriptive only (66.3% accuracy on earners).
 

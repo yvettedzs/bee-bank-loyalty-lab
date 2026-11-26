@@ -1,6 +1,6 @@
 """Funnel and monthly cohort retention (synthetic data).
 
-Censoring: only members whose window is fully inside the data count toward a
+Censoring: only members whose window is fully inside the data count towards a
 rate; cohort-retention cells after Dec 2025 are left empty (unknown), not 0.
 """
 import pandas as pd

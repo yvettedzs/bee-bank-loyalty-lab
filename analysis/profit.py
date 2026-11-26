@@ -8,7 +8,7 @@ All margins and the partner-funded share are labelled ASSUMPTIONS in
 analysis/config.py, not data.
 
 Two kinds of evidence, labelled on every row:
-  * causal: the savings campaign, measured against its randomized holdout
+  * causal: the savings campaign, measured against its randomised holdout
   * correlational: everything at programme level. There is no programme holdout,
     so these rows are upper bounds: they assume ALL the behaviour was caused by
     the programme. Every such row points to the fix: a permanent 5% programme
@@ -19,7 +19,7 @@ import pandas as pd
 
 from analysis import campaign, config
 
-CAUSAL = "causal (randomized holdout)"
+CAUSAL = "causal (randomised holdout)"
 TO_MAKE_CAUSAL = ("to make it causal: a permanent 5% programme-level holdout "
                   "(docs/future_data_needs.md, section 1)")
 CORRELATIONAL = f"correlational: upper bound, assumes all behaviour was caused by the programme; {TO_MAKE_CAUSAL}"

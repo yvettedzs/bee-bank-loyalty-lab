@@ -152,7 +152,7 @@ def test_opening_badges_use_the_chart_tag_words_with_the_long_wording_as_tooltip
     assert (kind, word) == ("corr", "estimate") and 'data-product-figure="adjusted"' in product
     assert tooltip.startswith("correlational:")
     [measured, tested] = badges(campaign)
-    assert measured == ("causal", "causal: randomized holdout", "measured")
+    assert measured == ("causal", "causal: randomised holdout", "measured")
     assert tested[0] == "causal" and tested[2] == "to be tested" and tested[1].startswith("model-dependent:")
     assert f"{facts['top20_return_low']:.2f}–{facts['top20_return_high']:.2f}" in tested[1]
     # the three words are the chart's tags and the legend's terms

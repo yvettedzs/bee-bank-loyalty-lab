@@ -27,7 +27,7 @@
   },
   "campaign": {
     "campaign_id": "CMP_SAVINGS_50",
-    "design": "randomized, 80/20 treatment/holdout, eligible = members registered before start without a savings account",
+    "design": "randomised, 80/20 treatment/holdout, eligible = members registered before start without a savings account",
     "target_avg_uplift_pp": 3.0,
     "holdout_share_realized": 0.2,
     "overall": {
@@ -108,7 +108,7 @@
       "55+": 1.792
     },
     "uplift_scale_factor": 0.033556,
-    "ci_note": "expected 95% CI for (treatment rate - holdout rate) using true rates and realized group sizes; segment differences smaller than these widths are not distinguishable from noise",
+    "ci_note": "expected 95% CI for (treatment rate - holdout rate) using true rates and realised group sizes; segment differences smaller than these widths are not distinguishable from noise",
     "payouts_count": 737,
     "payouts_be": 36850,
     "payouts_reversed_count": 24,
@@ -117,7 +117,7 @@
     "true_cost_per_incremental_account_eur": 132.08,
     "expected_cost_per_incremental_account_eur_population": 126.92,
     "cost_definition": "all 50 BE€ payouts (gross, before cancellations) / extra accounts the campaign caused in the treatment group",
-    "cost_note": "true_cost uses the TRUE extra accounts in this sample (sum of Y1 - Y0 over the treatment group, known only to the generator). An analysis must ESTIMATE the extra accounts from the holdout: n_treatment x (treatment rate - holdout rate). Same definition; the estimate differs from the true value by holdout sampling noise, so the true value should fall inside the estimate's 95% CI. expected_cost_..._population uses the true opening probabilities instead of realized outcomes."
+    "cost_note": "true_cost uses the TRUE extra accounts in this sample (sum of Y1 - Y0 over the treatment group, known only to the generator). An analysis must ESTIMATE the extra accounts from the holdout: n_treatment x (treatment rate - holdout rate). Same definition; the estimate differs from the true value by holdout sampling noise, so the true value should fall inside the estimate's 95% CI. expected_cost_..._population uses the true opening probabilities instead of realised outcomes."
   },
   "segments": {
     "target_shares": {

@@ -122,7 +122,7 @@ PRODUCTS = {
     "TRAVEL_INS": ("Travel insurance", "low", 0.10, 0.03),
 }
 # offer_id: (product, start, end, reward BE€). Only NEW products opened in the
-# period earn. The savings offer is the randomized campaign (treatment only).
+# period earn. The savings offer is the randomised campaign (treatment only).
 OFFERS = {
     "OFF_TRAVEL_24": ("TRAVEL_INS", date(2024, 7, 1), date(2024, 8, 31), 10),
     "OFF_CARD_24":   ("CREDIT_CARD", date(2024, 9, 1), date(2024, 10, 31), 30),
@@ -161,7 +161,7 @@ CAMPAIGN_UPLIFT_WEIGHT = {          # relative uplift; rescaled so the average =
     "product_collector": 3.0,
     "sleeper": 0.1,
 }
-# Observable driver of uplift inside a segment (normalized to mean 1 per segment)
+# Observable driver of uplift inside a segment (normalised to mean 1 per segment)
 UPLIFT_AGE_MULTIPLIER = {"18-34": 1.4, "35-54": 1.0, "55+": 0.6}
 
 # --- App sessions (per month, Poisson, times the engagement multiplier) --------

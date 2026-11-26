@@ -335,7 +335,7 @@
         ],
         "break_even_value_per_account_eur": 113.9,
         "gross_cost_per_incremental_account_eur": 117.73,
-        "evidence": "causal (randomized holdout)"
+        "evidence": "causal (randomised holdout)"
       },
       "top_20pct_logistic": {
         "n_treatment": 2017,
@@ -362,7 +362,7 @@
         ],
         "break_even_value_per_account_eur": 82.2,
         "gross_cost_per_incremental_account_eur": 85.44,
-        "evidence": "causal (randomized holdout)"
+        "evidence": "causal (randomised holdout)"
       },
       "top_20pct_gradient_boosting": {
         "n_treatment": 1988,
@@ -389,7 +389,7 @@
         ],
         "break_even_value_per_account_eur": 114.88,
         "gross_cost_per_incremental_account_eur": 117.79,
-        "evidence": "causal (randomized holdout)"
+        "evidence": "causal (randomised holdout)"
       }
     },
     "campaign_top_20pct_return_range": [

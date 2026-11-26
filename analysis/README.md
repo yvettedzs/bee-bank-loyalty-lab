@@ -126,7 +126,7 @@ Full report: `results/truth_gaps.md` (generated). **9 of 10 checks pass; 1 accep
 Return per BeeEuro = margin caused ÷ net BE€ paid (above 1.0 = profitable).
 All margins, interchange rates and the partner-funded share are **labelled assumptions**: see `docs/calibration_sources.md`.
 
-> **Causal vs correlational.** Only the savings campaign has a randomized holdout, so only section 6a is **causal**.
+> **Causal vs correlational.** Only the savings campaign has a randomised holdout, so only section 6a is **causal**.
 > Sections 6b–6d are **correlational upper bounds**: they assume all the behaviour was caused by the programme.
 > **To make them causal:** a permanent 5% programme holdout (`docs/future_data_needs.md`, section 1). Every such row in the CSVs carries this note.
 

@@ -6,7 +6,7 @@
 Which customers, actions and offers should that money go to, so that each BeeEuro produces behaviour the bank wouldn't have got without it?
 
 A portfolio project showing the work of a loyalty-programme data analyst:
-KPI design (North Star: Monthly Active Earners), funnel and cohort analysis, campaign measurement against a randomized holdout,
+KPI design (North Star: Monthly Active Earners), funnel and cohort analysis, campaign measurement against a randomised holdout,
 uplift modelling, segmentation, a profit framework (return per BeeEuro), and data prepared for Power BI.
 
 ## Rebuild everything

@@ -15,7 +15,7 @@ Without that, a rising MAE could just be customers who would have used Bee Bank 
 - Compare treatment and holdout on outcomes that exist for both groups: partner spend, product take-up, app use, balances and attrition. BE€ earned can't be compared, because the holdout doesn't earn.
 - Programme incremental share = (outcome in the programme group − outcome in the holdout) ÷ outcome in the programme group.
 - With about 40,000 customers, 5% is about 2,000 people. That's enough to detect differences of a few percentage points in yearly product take-up, and it keeps the revenue held back small.
-- Review the holdout once a year (fairness, complaints), but don't rotate members out without re-randomizing.
+- Review the holdout once a year (fairness, complaints), but don't rotate members out without re-randomising.
 
 **Why it matters for profit.** Every programme-level profit result in `analysis/` is labelled *correlational*: an upper bound
 that assumes all behaviour was caused by the programme. This holdout is what turns those results into causal ones.

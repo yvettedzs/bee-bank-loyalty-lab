@@ -1,6 +1,6 @@
 """Behavioural segmentation of members (synthetic data).
 
-KMeans on standardized behavioural features, k = 4, with a silhouette check
+KMeans on standardised behavioural features, k = 4, with a silhouette check
 for k = 2..8. Clusters are named by simple rules on their centres, strongest
 signal first:
   1. highest never-earned share               -> sleeper

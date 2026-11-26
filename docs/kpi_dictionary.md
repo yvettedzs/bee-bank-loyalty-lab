@@ -54,7 +54,7 @@ The business question is *where should the next BeeEuro go?* MAE measures engage
 - **Formula:** margin from behaviour the programme **caused** − **net** BE€ paid by the bank.
 - **Margin:** first-year margin per new product, and interchange on partner spend. All values are labelled assumptions: see `docs/calibration_sources.md`.
 - **Net BE€ paid:** BE€ paid minus reversals. For partner cashback it's only the bank-funded part: cashback × (1 − partner-funded share).
-- **Evidence:** *causal* only where a randomized holdout exists (the savings campaign). Everything at programme level is *correlational*: an upper bound that assumes all behaviour was caused by the programme. The fix is a permanent 5% programme holdout (`docs/future_data_needs.md`, section 1).
+- **Evidence:** *causal* only where a randomised holdout exists (the savings campaign). Everything at programme level is *correlational*: an upper bound that assumes all behaviour was caused by the programme. The fix is a permanent 5% programme holdout (`docs/future_data_needs.md`, section 1).
 - **SQL / code:** `analysis/profit.py`.
 
 ### S2. Return per BeeEuro
@@ -154,7 +154,7 @@ The business question is *where should the next BeeEuro go?* MAE measures engage
 - **Definition:** The share of a registration-month cohort with a first qualifying earn (restated) within 120 days of registering.
 - **Formula:** members with (first earn date − registration date) ≤ 120 ÷ cohort size.
 - **Grain:** registration month.
-- **Incomplete windows:** `window_complete` = registration month end + 120 days ≤ 31 Dec 2025. Only complete cohorts count toward the headline; cohorts from Sep 2025 are shown as incomplete.
+- **Incomplete windows:** `window_complete` = registration month end + 120 days ≤ 31 Dec 2025. Only complete cohorts count towards the headline; cohorts from Sep 2025 are shown as incomplete.
 - **Companion columns:** ever-earned share to date.
 - **SQL:** `kpi_activation`.
 
@@ -169,7 +169,7 @@ The business question is *where should the next BeeEuro go?* MAE measures engage
 - **Question it answers:** Do earners discover that they can spend BE€?
 - **Definition:** The share of members who make an in-app redemption within 90 days of their first qualifying earn (restated).
 - **Grain:** first-earn month.
-- **Incomplete windows:** `window_complete` = first-earn month end + 90 days ≤ 31 Dec 2025. Only complete cohorts count toward the headline; first-earn months from Oct 2025 are shown as incomplete.
+- **Incomplete windows:** `window_complete` = first-earn month end + 90 days ≤ 31 Dec 2025. Only complete cohorts count towards the headline; first-earn months from Oct 2025 are shown as incomplete.
 - **SQL:** `kpi_earn_to_redeem`.
 
 ### 10. Repeat-earn rate

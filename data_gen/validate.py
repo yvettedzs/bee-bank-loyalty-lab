@@ -333,7 +333,7 @@ def check_effects(r: Report, d: dict, truth: dict, segments: pd.DataFrame):
           ", ".join(f"{k} {v:.0%}" for k, v in (redeemed / earned).items()))
     r.add(g, "sleepers have the highest never-earn share", never.idxmax() == "sleeper")
 
-    # Campaign: randomized 80/20, observed uplift close to +3pp
+    # Campaign: randomised 80/20, observed uplift close to +3pp
     ca = d["campaign_assignment"]
     holdout = float((ca["group"] == "holdout").mean())
     r.add(g, f"campaign holdout share {holdout:.1%}", abs(holdout - config.HOLDOUT_SHARE) <= 0.005)

@@ -31,7 +31,7 @@ Amounts are stored as `DECIMAL(12,2)`. Every Parquet file carries the metadata t
 
 ## Planted effects (what Phase 3 must recover)
 
-- **Campaign:** "50 BE€ for opening a savings account" (Apr–May 2025). It's randomized 80/20 into treatment and holdout among members registered before 1 Apr 2025 who had no savings account. The true average uplift is +3pp. Uplift is heterogeneous: it varies by segment and is higher for younger members.
+- **Campaign:** "50 BE€ for opening a savings account" (Apr–May 2025). It's randomised 80/20 into treatment and holdout among members registered before 1 Apr 2025 who had no savings account. The true average uplift is +3pp. Uplift is heterogeneous: it varies by segment and is higher for younger members.
 - **Four hidden segments:** cash-out hoarders 20%, partner shoppers 25%, product collectors 15%, sleepers 40%.
 - **Funnel leak:** only about 17% of members earn within 120 days of registering, but about 60% earn by the end of the window.
 

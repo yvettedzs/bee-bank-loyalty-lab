@@ -125,7 +125,7 @@ def campaign_truth(campaign: pd.DataFrame, ledger: pd.DataFrame, extra: dict) ->
     exp_cost = config.CAMPAIGN_REWARD * (t["p0"] + t["uplift"]).mean() / t["uplift"].mean()
     return {
         "campaign_id": config.CAMPAIGN_ID,
-        "design": "randomized, 80/20 treatment/holdout, eligible = members registered before start without a savings account",
+        "design": "randomised, 80/20 treatment/holdout, eligible = members registered before start without a savings account",
         "target_avg_uplift_pp": config.TRUE_AVG_UPLIFT * 100,
         "holdout_share_realized": round(len(h) / len(campaign), 4),
         "overall": block(campaign),
@@ -134,7 +134,7 @@ def campaign_truth(campaign: pd.DataFrame, ledger: pd.DataFrame, extra: dict) ->
             a: round(float(campaign.loc[campaign["age_band"] == a, "uplift"].mean()) * 100, 3)
             for a in sorted(campaign["age_band"].unique())},
         "uplift_scale_factor": round(extra["uplift_scale"], 6),
-        "ci_note": "expected 95% CI for (treatment rate - holdout rate) using true rates and realized group sizes; "
+        "ci_note": "expected 95% CI for (treatment rate - holdout rate) using true rates and realised group sizes; "
                    "segment differences smaller than these widths are not distinguishable from noise",
         "payouts_count": int(len(payouts)),
         "payouts_be": int(payouts["amount_cents"].sum() // 100),
@@ -149,7 +149,7 @@ def campaign_truth(campaign: pd.DataFrame, ledger: pd.DataFrame, extra: dict) ->
                      "known only to the generator). An analysis must ESTIMATE the extra accounts from the holdout: "
                      "n_treatment x (treatment rate - holdout rate). Same definition; the estimate differs from the "
                      "true value by holdout sampling noise, so the true value should fall inside the estimate's 95% CI. "
-                     "expected_cost_..._population uses the true opening probabilities instead of realized outcomes.",
+                     "expected_cost_..._population uses the true opening probabilities instead of realised outcomes.",
     }
 
 

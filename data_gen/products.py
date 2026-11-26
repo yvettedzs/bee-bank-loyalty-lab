@@ -48,7 +48,7 @@ def initial_holdings(people: pd.DataFrame) -> pd.DataFrame:
 
 
 def run_campaign(people: pd.DataFrame, held: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Randomize the savings campaign and simulate both potential outcomes.
+    """Randomise the savings campaign and simulate both potential outcomes.
 
     Each eligible member gets an opening probability without the offer (p0) and
     an individual uplift u. One uniform draw decides both outcomes, so
@@ -75,7 +75,7 @@ def run_campaign(people: pd.DataFrame, held: pd.DataFrame) -> tuple[pd.DataFrame
     age_band = people["age_band"].to_numpy()[idx]
     p0 = np.array([config.CAMPAIGN_BASELINE_RATE[s] for s in seg])
 
-    # Uplift: segment weight x age multiplier (age normalized to mean 1 within
+    # Uplift: segment weight x age multiplier (age normalised to mean 1 within
     # each segment), then scaled so the average over all eligible = 3pp exactly.
     age_mult = np.array([config.UPLIFT_AGE_MULTIPLIER[a] for a in age_band])
     for s in config.SEGMENTS:

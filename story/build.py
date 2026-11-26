@@ -38,7 +38,7 @@ SEG_NAMES = {"sleeper": "Sleepers", "partner_shopper": "Partner shoppers",
 MODEL_NAMES = {"logistic": "Logistic (primary)", "gradient_boosting": "Gradient boosting"}
 MODEL_COLOR = {"logistic": S1, "gradient_boosting": S2}
 
-CAUSAL = '<span class="badge causal">causal: randomized holdout</span>'
+CAUSAL = '<span class="badge causal">causal: randomised holdout</span>'
 CORR = ('<span class="badge corr">correlational upper bound: '
         '<a href="../docs/future_data_needs.md">a 5% programme holdout</a> would make it causal</span>')
 MODELLED = '<span class="badge model">modelled: descriptive only, not for targeting individuals</span>'
@@ -272,7 +272,7 @@ def chapter3(f, ch: Charts) -> str:
         [[g, f"{r[k]['n']:,}", f"{r[k]['openers']:,}", f"{r[k]['rate']:.2%}", f"{r[k]['ci'][0]:.2%} to {r[k]['ci'][1]:.2%}"]
          for g, k in zip(groups, ["treatment", "holdout"])],
         ["Group", "Members", "Opened", "Rate", "95% CI (Wilson)"],
-        note=f"{CAUSAL} Randomized 80/20; error bars are 95% intervals per group.")
+        note=f"{CAUSAL} Randomised 80/20; error bars are 95% intervals per group.")
 
     caused = c["incremental_accounts"]
     anyway = c["openers_treatment"] - caused
@@ -541,7 +541,7 @@ def section(n: int, title: str, lead: str, body: str, so_what: str) -> str:
 ANSWER_QUESTION = "Where should the next BeeEuro go?"
 ANSWER = "Into product offers and targeted campaigns, not into partner cashback."
 NEXT_STEP = "Next step: renegotiate partner funding, and test targeted offers with a holdout group."
-EVIDENCE_LEGEND = ("Measured = proven by a randomized holdout. "
+EVIDENCE_LEGEND = ("Measured = proven by a randomised holdout. "
                    "Estimate = based on patterns in the data; a holdout would make it proof.")
 
 
@@ -638,7 +638,7 @@ def hero(f, ch: Charts) -> str:
         "estimate", f"correlational: {h['product_adjusted_low']:.2f}–{h['product_adjusted_high']:.2f} by product, "
                     f"at the campaign's {h['campaign_incremental_share_pct']:.1f}% incremental share",
         extra=' data-product-figure="adjusted"')
-    measured_badge = tag_badge("measured", "causal: randomized holdout")
+    measured_badge = tag_badge("measured", "causal: randomised holdout")
     tested_badge = tag_badge(
         "to be tested", f"model-dependent: the two uplift models give {h['top20_return_low']:.2f}–{h['top20_return_high']:.2f} "
                         f"for the top 20%; a test with a holdout would settle it")
@@ -686,7 +686,7 @@ def method(f) -> str:
       <ul>
         <li><strong>Synthetic data.</strong> Bee Bank, BeeEuro and every partner are fictional; benchmarks used for calibration are public (see docs/calibration_sources.md).</li>
         <li><strong>Value assumptions.</strong> Margins, card-fee rates and the partner-funded share are assumptions, not data. Results that depend on them are shown with ranges.</li>
-        <li><strong>Causal vs correlational.</strong> Only the savings campaign has a randomized holdout. Every programme-level return is an upper bound until a 5% programme holdout exists.</li>
+        <li><strong>Causal vs correlational.</strong> Only the savings campaign has a randomised holdout. Every programme-level return is an upper bound until a 5% programme holdout exists.</li>
         <li><strong>Revenue.</strong> Only card fees and first-year product margins are counted; main-account, deposit and retention benefits aren't modelled.</li>
         <li><strong>Segments</strong> are descriptive: 66.3% matched accuracy on members who have ever earned.</li>
         <li><strong>Incomplete windows</strong> (Dec 2025 and recent cohorts) are shown as incomplete, never as poor performance.</li>
@@ -840,7 +840,7 @@ def memo(f) -> str:
 ## Main assumptions and caveats
 
 - **Assumed values:** first-year margin per new product ({margins}); card fees {acfg.ASSUMED_INTERCHANGE_DEBIT:.1%} debit / {acfg.ASSUMED_INTERCHANGE_CREDIT:.1%} credit (EU caps); partners fund {acfg.ASSUMED_PARTNER_FUNDED_SHARE:.0%} of cashback (0% and 100% also shown).
-- **Evidence:** only the savings campaign is causal (randomized 80/20 holdout: +{h['uplift_pp']:.2f}pp, CI {h['uplift_ci'][0]:.2f}–{h['uplift_ci'][1]:.2f}). Programme-level returns are upper bounds until a programme holdout exists.
+- **Evidence:** only the savings campaign is causal (randomised 80/20 holdout: +{h['uplift_pp']:.2f}pp, CI {h['uplift_ci'][0]:.2f}–{h['uplift_ci'][1]:.2f}). Programme-level returns are upper bounds until a programme holdout exists.
 - **Not modelled:** main-account, deposit and retention benefits of the programme.
 - **Engagement:** only {h['earn_within_120d_pct']}% of members earn within 4 months of joining; {h['ever_earned_pct']}% have ever earned. Customer segments are descriptive only (66.3% accuracy on earners).
 

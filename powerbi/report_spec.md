@@ -26,7 +26,7 @@ Leave a 10 px inner margin inside each cell block.
 | Footer (text box) | C1–12 · R8 or the part of R8 that's free (see page) | the evidence labels for the page (below), plus "SYNTHETIC DATA · definitions: docs/kpi_dictionary.md · assumptions: docs/calibration_sources.md" |
 
 ### Evidence labels (text boxes, use the exact wording)
-- **Causal** (green text `#0b5a2a` on `#e3f3e8`): "causal: randomized holdout"
+- **Causal** (green text `#0b5a2a` on `#e3f3e8`): "causal: randomised holdout"
 - **Correlational** (amber text `#7a4a00` on `#fdf1dc`): "correlational upper bound: a 5% programme holdout would make it causal (docs/future_data_needs.md)"
 - **Modelled** (violet text `#3c2f8f` on `#ebe9fb`): "modelled: descriptive only, not for targeting individuals (66.3% matched accuracy on members who have ever earned)"
 

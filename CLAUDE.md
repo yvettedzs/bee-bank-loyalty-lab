@@ -33,6 +33,15 @@ segmentation, and turning the findings into recommendations for management.
   chart and page as "synthetic data".
 - Never use the name, logo, colours or brand look of any real bank.
 - Fix the random seed so every run gives the same data.
+- **British English** in all prose: docs, READMEs, the story page and memo (including chart
+  titles, alt text, tooltips and badges), code comments and docstrings, and any human-readable
+  text written into exported tables or returned by measures (randomised, analyse, behaviour,
+  modelled, labelled, programme, colour, centre, organisation, towards). Use -ise, never -ize.
+  **Don't change:** code identifiers, function, variable, file and folder names, table, column
+  and measure names, CSS/HTML and library property names (e.g. `color`), library names, and
+  quoted external names or UI labels (e.g. "Best Customer Loyalty Program", Power BI's
+  "Modeling" tab, "Customize current theme", "Color"). Software stays a computer program.
+  `tests/test_british_spelling.py` checks this.
 
 ## The fictional setting
 
@@ -112,7 +121,7 @@ earn → redeem conversion, repeat-earn rate.
   `data_gen/ground_truth.json` and, for the segment of each member,
   `data_gen/ground_truth_segments.parquet` next to it. **Both are read only by
   `data_gen/validate.py`**, never by the SQL or analysis code.
-  - **Campaign:** "50 BE€ for opening a savings account". Randomized 80/20
+  - **Campaign:** "50 BE€ for opening a savings account". Randomised 80/20
     (treatment/holdout). True uplift +3 percentage points on the savings-account
     opening rate. The ground truth also records the expected 95% CI width of the
     uplift for each segment.
@@ -194,7 +203,8 @@ All five phases are built (see *Status* below).
 - `python -m pipeline` rebuilds everything from scratch and stops at the first failure:
   generate → validate → sql.build → validate --sql → analysis.run_all →
   validate --analysis → powerbi.export → story.build.
-- `python -m pytest -q` runs every test (data generator, SQL, analyses, Power BI export, story).
+- `python -m pytest -q` runs every test (data generator, SQL, analyses, Power BI export, story,
+  British spelling).
 
 ## Status
 
@@ -234,6 +244,7 @@ bee-bank-loyalty-lab/
 ├── analysis/   # funnel, cohorts, campaign + uplift, segmentation, profit; results/ = outputs
 ├── powerbi/    # export.py, DAX measures, model guide, expected_values.csv (data/ git-ignored)
 ├── story/      # build.py + facts.py → index.html (story page) + management_memo.md; vendor/ = Plotly bundle
+├── tests/      # project-wide checks: British spelling in prose, exports and comments
 └── docs/       # KPI dictionary, data quality, calibration sources and value assumptions, future data needs
 ```
 
