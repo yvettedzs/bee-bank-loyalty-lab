@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "fb06f39c14fcc9dbff35",
+  "name": "851cec3cf4137cad0eea",
   "position": {
-    "x": 32,
-    "y": 208,
-    "z": 7000,
-    "height": 42,
-    "width": 512,
-    "tabOrder": 6000
+    "x": 991.99999999999989,
+    "y": 592,
+    "z": 13000,
+    "height": 32,
+    "width": 704,
+    "tabOrder": 22008
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "correlational upper bound: a 5% programme holdout would make it causal (docs/future_data_needs.md) · product offers, partner cashback",
+                    "value": "modelled: descriptive only, not for targeting individuals (66.3% matched accuracy on members who have ever earned)",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "color": "#7a4a00"
+                      "fontSize": "9pt",
+                      "color": "#3c2f8f"
                     }
                   }
                 ]
@@ -48,35 +49,9 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FDF1DC'"
+                      "Value": "'#EBE9FB'"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }

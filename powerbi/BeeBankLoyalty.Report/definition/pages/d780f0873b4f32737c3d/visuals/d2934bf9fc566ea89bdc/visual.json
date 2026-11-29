@@ -31,7 +31,21 @@
               {
                 "textRuns": [
                   {
-                    "value": "4 in 10 members are sleepers who have never earned, partner shoppers get 52% of the BeeEuros the bank pays, but return only €0.07 per BeeEuro.",
+                    "value": "4 in 10 members are sleepers, ",
+                    "textStyle": {
+                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontSize": "20pt",
+                      "color": "#1a1a1a"
+                    }
+                  },
+                  {
+                    "value": "almost none of whom have ever earned",
+                    "textStyle": {
+                      "fontSize": "20pt"
+                    }
+                  },
+                  {
+                    "value": "; partner shoppers get 52% of the BeeEuros the bank pays, but return only €0.07 per BeeEuro.",
                     "textStyle": {
                       "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
                       "fontSize": "20pt",

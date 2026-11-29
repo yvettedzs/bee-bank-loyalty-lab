@@ -58,7 +58,7 @@ Windowed rates (`[Activation rate (120 days)]`, `[Earn to redeem (90 days)]`, `[
 - `'Value per savings account'[Value per savings account]`: default **100**. Slicer on page 4 only.
 - `'Partner-funded share'[Partner-funded share]`: default **0.5**. Slicer on page 6 only.
 
-**Don't sync** these slicers to other pages, so pages 1, 2 and 5 always show the base case (100 € per account, 50% partner-funded).
+**Don't sync** these slicers to other pages, so pages 1, 2 and 5 always show the base case (€100 per account, 50% partner-funded).
 
 ### Static numbers
 Takeaway titles are static text. **KPI cards always use a measure where one exists.**
@@ -72,13 +72,13 @@ Static text is used only for figures no measure produces (CI ranges, the two-mod
 
 | # | Visual | Position | Fields and measures | Check value |
 |---|---|---|---|---|
-| 1.1 | Text box: the answer | C1–12 · R2–3 (0, 135, 1920, 270) | Static: "Into product offers and targeted campaigns, not into partner cashback paid for by the bank. Partner cashback takes 91% of BeeEuros but earns back only €0.04–0.07 per BeeEuro in card fees, so it pays only if partners fund about 96% of it. Product offers look like better value **(correlational: 1.47 € per BE€ at the campaign's 42.5% incremental share, 0.64–1.70 by product)**, and the savings campaign may pay if it's targeted: a claim to test with a holdout, not yet a fact." | 0.04 / 0.07 ev:365 / ev:367 · 1.47 ev:374 · 42.5% ev:345 · 0.64 ev:387 · 1.70 ev:381 · 96% and 91%: see 1.2 and 6.6 |
+| 1.1 | Text box: the answer | C1–12 · R2–3 (0, 135, 1920, 270) | Static: "Into product offers and targeted campaigns, not into partner cashback paid for by the bank. Partner cashback takes 91% of BeeEuros but earns back only €0.04–0.07 per BeeEuro in card fees, so it pays only if partners fund about 96% of it. Product offers look like better value **(correlational: €1.47 per BE€ at the campaign's 42.5% incremental share, 0.64–1.70 by product)**, and the savings campaign may pay if it's targeted: a claim to test with a holdout, not yet a fact." | 0.04 / 0.07 ev:365 / ev:367 · 1.47 ev:374 · 42.5% ev:345 · 0.64 ev:387 · 1.70 ev:381 · 96% and 91%: see 1.2 and 6.6 |
 | 1.2 | 100% stacked bar: "Where net BeeEuros go" | C1–3 · R4–5 (0, 405, 480, 270) | Legend `fct_beeeuro_ledger[earn_category]`, values `[Net issued BE€]`, data labels on (percent). Visual-level filter `earn_category` is not blank. Colours: `earn_partner` blue, others grey | partner = **91.4%** (1,742,633.59 of 1,906,463.59 BE€; no `expected_values.csv` row, source `story/facts.json`) |
-| 1.3 | Card + text box: partner cashback return | C4–6 · R4–5 (480, 405, 480, 270) | Card `[Partner cashback return per BE€ (upper bound)]` (base case 50% → 0.071). Static text under it: "0.04–0.07 € back per BeeEuro (partners fund 0–50%)". **Correlational** label | 0.0712 ev:367 · range ev:365, ev:367 |
-| 1.4 | Card + card: campaign as run | C7–9 · R4–5 (960, 405, 480, 270) | Card `[Campaign return per BE€]` (base case 100 € per account). Second card: 95% CI from `profit_campaign[ci95_low_return]` and `profit_campaign[ci95_high_return]` (aggregation *First*), visual-level filter `profit_campaign[scenario]` = `all_targeted`, shown as "CI 0.60–1.13". **Causal** label | 0.878 ev:347 · CI 0.5989–1.129 (`profit_campaign`, row `all_targeted`) |
-| 1.5 | Two cards + text box: top 20% | C10–12 · R4–5 (1440, 405, 480, 270) | Two cards `[Campaign return per BE€]`: one with visual-level filter `fct_campaign_assignment[is_top_20pct_logistic]` = True, labelled "logistic (primary)"; one with `fct_campaign_assignment[is_top_20pct_gradient_boosting]` = True, labelled "gradient boosting". Static text: "0.87–1.22 € back per BeeEuro if the top 20% were targeted, range across two models". **Causal** label | 1.2166 ev:350 · 0.8705 ev:353 |
+| 1.3 | Card + text box: partner cashback return | C4–6 · R4–5 (480, 405, 480, 270) | Card `[Partner cashback return per BE€ (upper bound)]` (base case 50% → 0.071). Static text under it: "€0.04–0.07 back per BeeEuro (partners fund 0–50%)". **Correlational** label | 0.0712 ev:367 · range ev:365, ev:367 |
+| 1.4 | Card + card: campaign as run | C7–9 · R4–5 (960, 405, 480, 270) | Card `[Campaign return per BE€]` (base case €100 per account). Second card: 95% CI from `profit_campaign[ci95_low_return]` and `profit_campaign[ci95_high_return]` (aggregation *First*), visual-level filter `profit_campaign[scenario]` = `all_targeted`, shown as "CI 0.60–1.13". **Causal** label | 0.878 ev:347 · CI 0.5989–1.129 (`profit_campaign`, row `all_targeted`) |
+| 1.5 | Two cards + text box: top 20% | C10–12 · R4–5 (1440, 405, 480, 270) | Two cards `[Campaign return per BE€]`: one with visual-level filter `fct_campaign_assignment[is_top_20pct_logistic]` = True, labelled "logistic (primary)"; one with `fct_campaign_assignment[is_top_20pct_gradient_boosting]` = True, labelled "gradient boosting". Static text: "€0.87–1.22 back per BeeEuro if the top 20% were targeted, range across two models". **Causal** label | 1.2166 ev:350 · 0.8705 ev:353 |
 | 1.6 | Page navigator (buttons) | C1–12 · R6 (0, 675, 1920, 135) | Buttons to pages 2–6 | — |
-| 1.7 | Text box: "How to read this report" | C1–12 · R7 (0, 810, 1920, 135) | Static: the three evidence labels with one line each; "Base case: 100 € per new savings account, partners fund 50% of cashback (both are assumptions)." | — |
+| 1.7 | Text box: "How to read this report" | C1–12 · R7 (0, 810, 1920, 135) | Static: the three evidence labels with one line each; "Base case: €100 per new savings account, partners fund 50% of cashback (both are assumptions)." | — |
 | — | Footer | C1–12 · R8 | conventions footer | — |
 
 **Slicers:** none (base case only).
@@ -140,12 +140,12 @@ Static text is used only for figures no measure produces (CI ranges, the two-mod
 | 4.3 | Card | C5–6 · R2 (640, 135, 320, 135) | `[Campaign uplift pp]` | 3.13 ev:346 |
 | 4.4 | Card | C7–8 · R2 (960, 135, 320, 135) | `[Campaign incremental accounts]` | 313 (`profit_campaign`, `all_targeted`) |
 | 4.5 | Card | C9–10 · R2 (1280, 135, 320, 135) | `[Campaign incremental share]` | 42.5% ev:345 |
-| 4.6 | Card | C11–12 · R2 (1600, 135, 320, 135) | `[Cost per incremental account]` | 117.73 € (`profit_campaign`, `all_targeted`, `gross_cost_per_incremental_account_eur`) |
+| 4.6 | Card | C11–12 · R2 (1600, 135, 320, 135) | `[Cost per incremental account]` | €117.73 (`profit_campaign`, `all_targeted`, `gross_cost_per_incremental_account_eur`) |
 | 4.7 | Clustered column: opening rates | C1–3 · R3–5 (0, 270, 480, 405) | Values `[Campaign opening rate treatment]` (blue), `[Campaign opening rate holdout]` (grey `#898781`); data labels on | 7.37% / 4.24% |
 | 4.8 | Multi-row card: "Everyone (as run)" | C4–6 · R3–5 (480, 270, 480, 405) | `[Cost per incremental account]`, `[Campaign return per BE€]`, `[Campaign incremental profit EUR]`, `[Campaign break-even value EUR]`, `[Campaign uplift pp]`. No filter | see check table below |
 | 4.9 | Multi-row card: "Top 20%, logistic (primary)" | C7–9 · R3–5 (960, 270, 480, 405) | same five measures; visual-level filter `fct_campaign_assignment[is_top_20pct_logistic]` = True | see check table below |
 | 4.10 | Multi-row card: "Top 20%, gradient boosting" | C10–12 · R3–5 (1440, 270, 480, 405) | same five measures; visual-level filter `fct_campaign_assignment[is_top_20pct_gradient_boosting]` = True | see check table below |
-| 4.11 | Line chart: account-value sensitivity | C1–6 · R6–7 (0, 675, 960, 270) | Table `profit_campaign_value_sensitivity`: X `value_per_account_eur`, Y `return_per_be` (Sum), legend `scenario`. Colours: `all_targeted` **aqua** (so **data labels on**), `top_20pct_logistic` blue, `top_20pct_gradient_boosting` orange. Constant line Y = 1 "break-even" in `#898781`. Title tooltip: "the value per account is an assumption" | 50 € → 0.439 / 0.6083 / 0.4352 ev:356, ev:359, ev:362 · 200 € → 1.756 / 2.4332 / 1.741 ev:358, ev:361, ev:364 |
+| 4.11 | Line chart: account-value sensitivity | C1–6 · R6–7 (0, 675, 960, 270) | Table `profit_campaign_value_sensitivity`: X `value_per_account_eur`, Y `return_per_be` (Sum), legend `scenario`. Colours: `all_targeted` **aqua** (so **data labels on**), `top_20pct_logistic` blue, `top_20pct_gradient_boosting` orange. Constant line Y = 1 "break-even" in `#898781`. Title tooltip: "the value per account is an assumption" | €50 → 0.439 / 0.6083 / 0.4352 ev:356, ev:359, ev:362 · €200 → 1.756 / 2.4332 / 1.741 ev:358, ev:361, ev:364 |
 | 4.12 | Column chart: uplift by decile | C7–12 · R6–7 (960, 675, 960, 270) | X `fct_campaign_assignment[uplift_decile_primary]` (1 = highest predicted uplift), Y `[Campaign uplift pp]`; tooltip `[Campaign treated]`, `[Campaign holdout]`. Note on the visual: "logistic (primary) model; noisy: ~250 holdout members per decile" | no reference value; expect higher uplift in the low deciles |
 | 4.13 | Slicer: value per account | C10–12 · R8 (1440, 945, 480, 135) | `'Value per savings account'[Value per savings account]`, single select, default 100 | affects `[Campaign return per BE€]`, `[Campaign incremental profit EUR]` in 4.8–4.10 |
 | — | Footer | C1–9 · R8 (0, 945, 1440, 135) | Causal label + "The two models disagree, so the gain from targeting is a claim to test, not a fact." | — |
@@ -154,7 +154,7 @@ Static text is used only for figures no measure produces (CI ranges, the two-mod
 
 | Measure | Everyone (4.8) | Top 20%, logistic (4.9) | Top 20%, gradient boosting (4.10) |
 |---|---|---|---|
-| `[Cost per incremental account]` | 117.73 € | **85.44 €** | **117.79 €** |
+| `[Cost per incremental account]` | €117.73 | **€85.44** | **€117.79** |
 | `[Campaign return per BE€]` | 0.878 (ev:347) | **1.2166** (ev:350) | **0.8705** (ev:353) |
 | `[Campaign incremental profit EUR]` | −4,350.00 (ev:348) | 2,198.55 (ev:351) | −1,275.73 (ev:354) |
 | `[Campaign break-even value EUR]` | 113.90 (ev:349) | 82.20 (ev:352) | 114.88 (ev:355) |
@@ -166,7 +166,7 @@ The cost-per-incremental-account and uplift values for the filtered views aren't
 
 ## Page 5 · Segments
 
-**Takeaway title (static):** "4 in 10 members are sleepers who have never earned; partner shoppers get 52% of the BeeEuros the bank pays, but return only 0.07 € per BeeEuro"
+**Takeaway title (static):** "4 in 10 members are sleepers, almost none of whom have ever earned; partner shoppers get 52% of the BeeEuros the bank pays, but return only €0.07 per BeeEuro"
 (52% = 542,497.20 of 1,035,147 bank-paid BE€ from `profit_by_segment[bank_paid_be]`; 0.07 ev:377)
 
 | # | Visual | Position | Fields and measures | Check value |
@@ -193,7 +193,7 @@ The cost-per-incremental-account and uplift values for the filtered views aren't
 | 6.4 | Card | C4–6 · R5 (480, 540, 480, 135) | `[Partner cashback bank-paid BE€]` (follows the slicer) | 871,316.80 at 50% (1,742,633.59 × 0.5 = 871,316.795, rounded; the CSV shows 871,316.79) (`profit_partner_cashback`, row `partner_funded_share` = 0.5) |
 | 6.5 | Card | C7–9 · R5 (960, 540, 480, 135) | `[Partner cashback incremental profit EUR (upper bound)]` (follows the slicer) | −809,307.61 at 50% ev:368 |
 | 6.6 | Card | C10–12 · R5 (1440, 540, 480, 135) | `[Partner-funded share needed to break even]` | 96.4% (`results.json`, `profit.finding_interchange_vs_cashback.partner_funded_share_needed_to_break_even`; no ev row) |
-| 6.7 | Text boxes: four recommendations (2 × 2) | C1–8 · R6–7 (0, 675, 1280, 270), each 640 × 135 | Static, with their labels: **1** "Renegotiate partner funding first; test any rate cut against a holdout" (Correlational) · **2** "Don't repeat the savings campaign untargeted; test the top 20% with a holdout" (Causal) · **3** "Set up a permanent 5% programme holdout" · **4** "Resize the travel insurance reward: 10 BE€ against a 15 € margin returns 0.64" (Correlational) | 0.04–0.07 ev:365, ev:367 · 0.878 ev:347 · 0.87–1.22 ev:353, ev:350 · travel 0.6371 ev:387 |
+| 6.7 | Text boxes: four recommendations (2 × 2) | C1–8 · R6–7 (0, 675, 1280, 270), each 640 × 135 | Static, with their labels: **1** "Renegotiate partner funding first; test any rate cut against a holdout" (Correlational) · **2** "Don't repeat the savings campaign untargeted; test the top 20% with a holdout" (Causal) · **3** "Set up a permanent 5% programme holdout" · **4** "Resize the travel insurance reward: 10 BE€ against a €15 margin returns 0.64" (Correlational) | 0.04–0.07 ev:365, ev:367 · 0.878 ev:347 · 0.87–1.22 ev:353, ev:350 · travel 0.6371 ev:387 |
 | 6.8 | Table: value assumptions | C9–12 · R6–7 (1280, 675, 640, 270) | Table `profit_assumptions`: `assumption`, `value` (format 0.000, so the interchange rates don't round to 0.00), `unit`; no `status` column, visual title "Value assumptions (not data)" instead | 9 rows; interchange debit 0.002 and credit 0.003 |
 | 6.9 | Slicer: partner-funded share | C10–12 · R8 (1440, 945, 480, 135) | `'Partner-funded share'[Partner-funded share]`, single select, default 0.5, formatted as % | drives 6.4, 6.5 |
 | — | Footer | C1–9 · R8 (0, 945, 1440, 135) | Correlational label + causal label + conventions footer | — |

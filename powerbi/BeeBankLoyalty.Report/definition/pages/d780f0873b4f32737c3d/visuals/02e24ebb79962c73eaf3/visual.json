@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "3f5451202231aee2fb72",
+  "name": "02e24ebb79962c73eaf3",
   "position": {
-    "x": 752,
-    "y": 272,
-    "z": 5000,
-    "height": 22,
-    "width": 128,
-    "tabOrder": 5000
+    "x": 32,
+    "y": 912.00000000000011,
+    "z": 11000,
+    "height": 32,
+    "width": 576,
+    "tabOrder": 22006
   },
   "visual": {
     "visualType": "textbox",
@@ -19,9 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "upper bound only",
+                    "value": "95% CI: sleepers −0.0 to 2.4 · partner shoppers 1.5 to 6.0 · hoarders 2.9 to 7.1 · collectors 1.6 to 10.5",
                     "textStyle": {
-                      "color": "#ffffff"
+                      "fontSize": "9pt",
+                      "color": "#595959"
                     }
                   }
                 ]

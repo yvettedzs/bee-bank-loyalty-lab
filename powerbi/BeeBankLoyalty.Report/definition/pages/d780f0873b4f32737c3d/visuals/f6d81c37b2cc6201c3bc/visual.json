@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "95589fe6b6a67a792cc0",
+  "name": "f6d81c37b2cc6201c3bc",
   "position": {
-    "x": 656,
-    "y": 896,
-    "z": 22000,
-    "height": 41,
-    "width": 432,
-    "tabOrder": 22000
+    "x": 32,
+    "y": 592,
+    "z": 10000,
+    "height": 28,
+    "width": 447.99999999999994,
+    "tabOrder": 22005
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "correlational upper bound: a 5% programme holdout would make it causal (docs/future_data_needs.md)",
+                    "value": "causal: randomised holdout · Segments use data from before 1 Apr 2025 only.",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "9pt",
-                      "color": "#7a4a00"
+                      "color": "#0b5a2a"
                     }
                   }
                 ]
@@ -49,35 +49,9 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FDF1DC'"
+                      "Value": "'#E3F3E8'"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }
