@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import plotly.graph_objects as go
+import plotly.utils
 
 from analysis import config as acfg
 from story import facts as F
@@ -92,16 +93,75 @@ def ref_line(axis: str, value: float, label: str, inside_bottom: bool = False) -
     return shape, ann
 
 
+# --- Narrow screens (<= 640 px) -------------------------------------------------------------
+# A chart can carry a "narrow" version: layout changes and per-trace changes that the page's
+# script merges in on narrow screens. Charts with one category per row move their labels
+# from the left margin to a bold line above each bar or dot, with the value, and a small
+# grey note line under it, so the bars get the full width.
+
+NARROW_ROW = 58           # px per category row
+NARROW_BAR = 18           # px bar thickness (or space kept around a dot)
+NARROW_LABEL = 17         # px height of the bold label + value line
+NARROW_NOTE = 15          # px height of the grey note line
+NARROW_NOTE_MAX = 44      # characters: a longer note would be clipped at 390 px, so it's hidden
+
+
+def narrow_rows(fig: go.Figure, rows: list[tuple], *, b: int = 52, x_title: str | None = None) -> dict:
+    """Narrow version of a chart with one category per row.
+
+    rows: (category, value text, note or None). Notes longer than NARROW_NOTE_MAX are
+    left out (they would be clipped); every note is also in the chart's table view.
+    The chart's own annotations (break-even etc.) are kept, raised above the first label.
+    """
+    has_note = any(n and len(n) <= NARROW_NOTE_MAX for _, _, n in rows)
+    stack = NARROW_LABEL + (NARROW_NOTE if has_note else 0) + 4
+    overflow = max(0, stack + 6 - (NARROW_ROW - NARROW_BAR) // 2)   # how far the top label sticks out
+    base = NARROW_BAR // 2 + 2
+    anns = []
+    for cat, value, note in rows:
+        shown = note if note and len(note) <= NARROW_NOTE_MAX else None
+        anns.append(dict(name="row-label", text=f"<b>{cat}</b>  {value}", xref="paper", x=0, xanchor="left",
+                         yref="y", y=cat, yanchor="bottom", yshift=base + (NARROW_NOTE if shown else 0),
+                         showarrow=False, font=dict(color=INK, size=13)))
+        if shown:
+            anns.append(dict(name="row-note", text=shown, xref="paper", x=0, xanchor="left", yref="y", y=cat,
+                             yanchor="bottom", yshift=base, showarrow=False, font=dict(color=INK2, size=12)))
+    own = [a.to_plotly_json() for a in fig.layout.annotations]
+    for a in own:
+        a["yshift"] = overflow + 4
+    t = overflow + (24 if own else 6)
+    data = []
+    for tr in fig.data:
+        if tr.type == "bar":
+            data.append({"textposition": "none"})
+        elif tr.mode and "text" in tr.mode:
+            data.append({"mode": tr.mode.replace("+text", "")})
+        else:
+            data.append({})
+    xaxis = dict(nticks=4)
+    if x_title:
+        xaxis["title"] = dict(text=x_title)
+    return {"data": data,
+            "layout": dict(height=t + b + len(rows) * NARROW_ROW, margin=dict(l=12, r=16, t=t, b=b),
+                           bargap=1 - NARROW_BAR / NARROW_ROW, annotations=own + anns,
+                           xaxis=xaxis, yaxis=dict(showticklabels=False))}
+
+
 class Charts:
     """Collects figures and renders each with a takeaway title, alt text and a table view."""
 
     def __init__(self):
         self.n = 0
 
-    def block(self, title: str, fig: go.Figure, alt: str, table: list[list], header: list[str], note: str = "") -> str:
+    def block(self, title: str, fig: go.Figure, alt: str, table: list[list], header: list[str], note: str = "",
+              narrow: dict | None = None) -> str:
         self.n += 1
         fid = f"chart{self.n}"
         spec = fig.to_json().replace("</", "<\\/")
+        narrow_tag = ""
+        if narrow:
+            narrow_json = json.dumps(narrow, cls=plotly.utils.PlotlyJSONEncoder).replace("</", "<\\/")
+            narrow_tag = f'\n  <script type="application/json" data-narrow="{fid}">{narrow_json}</script>'
         # Explicit height = the figure's height. On a window resize, Plotly's responsive
         # mode sets its container to height:100%; without a fixed height on this div that
         # resolves to nothing and the chart box collapses under the (taller) SVG.
@@ -112,7 +172,7 @@ class Charts:
   <h3 class="chart-title">{esc(title)}</h3>
   {f'<p class="chart-note">{note}</p>' if note else ''}
   <div id="{fid}" class="chart" style="height:{height}px" role="img" aria-label="{esc(alt)}"></div>
-  <script type="application/json" data-fig="{fid}">{spec}</script>
+  <script type="application/json" data-fig="{fid}">{spec}</script>{narrow_tag}
   <details class="table-view"><summary>Show the data as a table</summary>
     <table><thead><tr>{''.join(f'<th>{esc(h)}</th>' for h in header)}</tr></thead><tbody>{rows}</tbody></table>
   </details>
@@ -202,8 +262,8 @@ def chapter2(f, ch: Charts) -> str:
               "Redeemed in the app", "Repeat earner (2+ months)"]
     counts = [int(fn.loc[s, "count"]) for s in stages]
     rates = [fn.loc[s, "rate"] for s in stages]
-    text = [f"{c:,}" + ("" if r != r else f" · {pct(r)} of {'registered' if i < 3 else 'earners'}")
-            for i, (c, r) in enumerate(zip(counts, rates))]
+    notes = [None if r != r else f"{pct(r)} of {'registered' if i < 3 else 'earners'}" for i, r in enumerate(rates)]
+    text = [f"{c:,}" + ("" if n is None else f" · {n}") for c, n in zip(counts, notes)]
     fig = go.Figure(go.Bar(y=labels[::-1], x=counts[::-1], orientation="h", marker=dict(color=S1),
                            text=text[::-1], textposition="outside", textfont=dict(color=INK2), cliponaxis=False,
                            hovertemplate="%{y}: %{x:,}<extra></extra>"))
@@ -213,8 +273,9 @@ def chapter2(f, ch: Charts) -> str:
     c1 = ch.block(
         f"Only 1 in 6 members ({pct(w120)}) earns within 4 months of joining, the biggest drop in the funnel",
         fig, "Horizontal bar chart of funnel stages: 21,538 registered, 3,644 earn within 120 days, 13,905 earn by the end of 2025, 9,970 redeem in the app, 12,167 repeat earners.",
-        [[l, f"{c:,}", "" if r != r else pct(r)] for l, c, r in zip(labels, counts, rates)],
+        [[l, f"{c:,}", n or ""] for l, c, n in zip(labels, counts, notes)],
         ["Stage", "Members", "Rate"],
+        narrow=narrow_rows(fig, [(l, f"{c:,}", n) for l, c, n in zip(labels, counts, notes)]),
         note=f"Base: members registered by 31 Aug 2025, so all have a complete 120-day window. Across all members, {pct(f['funnel_headline']['ever_earned_share'])} have ever earned "
              f"(median {f['funnel_headline']['median_days_to_first_earn']:.0f} days to the first earn).")
 
@@ -272,7 +333,10 @@ def chapter3(f, ch: Charts) -> str:
         [[g, f"{r[k]['n']:,}", f"{r[k]['openers']:,}", f"{r[k]['rate']:.2%}", f"{r[k]['ci'][0]:.2%} to {r[k]['ci'][1]:.2%}"]
          for g, k in zip(groups, ["treatment", "holdout"])],
         ["Group", "Members", "Opened", "Rate", "95% CI (Wilson)"],
-        note=f"{CAUSAL} Randomised 80/20; error bars are 95% intervals per group.")
+        note=f"{CAUSAL} Randomised 80/20; error bars are 95% intervals per group.",
+        narrow={"layout": dict(xaxis=dict(tickangle=0, tickvals=groups,
+                                          ticktext=[g.replace(" (", "<br>(") for g in groups]),
+                               yaxis=dict(title=dict(text="Opened savings (%)")))})
 
     caused = c["incremental_accounts"]
     anyway = c["openers_treatment"] - caused
@@ -292,6 +356,7 @@ def chapter3(f, ch: Charts) -> str:
         [["Caused by the offer (estimate)", f"{caused:.0f}", f"{ilo:.0f} to {ihi:.0f}"],
          ["Would have opened anyway", f"{anyway:.0f}", ""], ["All payouts", f"{c['openers_treatment']}", ""]],
         ["", "Accounts", "95% CI"],
+        narrow={"data": [{"text": [f"{caused:.0f}"]}, {"text": [f"{anyway:.0f}"]}]},   # the legend says which is which
         note=f"Naive view: {c['openers_treatment']} accounts at 50 € each. Incremental view: ~{caused:.0f} extra accounts (CI {ilo:.0f}–{ihi:.0f}) at "
              f"{c['cost_per_incremental_account_eur']:.0f} € each (CI {c['cost_per_incremental_account_ci95_eur'][0]:.0f}–{c['cost_per_incremental_account_ci95_eur'][1]:.0f} €).")
 
@@ -318,6 +383,10 @@ def chapter3(f, ch: Charts) -> str:
         fig, "Line chart of the campaign's return per BeeEuro by targeting depth for two uplift models; the logistic model stays above break-even at the top 20%, gradient boosting does not.",
         [[MODEL_NAMES[r_.model], f"{r_.depth:.0%}", f"{r_.return_per_be:.2f}"] for r_ in rd.itertuples()],
         ["Model", "Top share targeted", "Return per BE€"],
+        # narrow: legend under the axis title, clear of the "top 20%" label
+        narrow={"layout": dict(height=400, margin=dict(t=28, b=110),
+                               legend=dict(x=0, xanchor="left", y=0, yanchor="bottom", yref="container"),
+                               xaxis=dict(title=dict(text="Members targeted (%)")))},
         note=f"{CAUSAL} Out-of-sample scores, measured against the holdout inside each slice. The two models disagree, so the gain from targeting is a claim to test, not a fact. "
              f"The curve is noisy: each 5% step adds only ~120 holdout members.")
 
@@ -345,6 +414,7 @@ def chapter3(f, ch: Charts) -> str:
         [[n, f"{r_.value_per_account_eur}", f"{r_.return_per_be:.2f}"] for key, n, _ in series
          for r_ in vs[vs["scenario"] == key].itertuples()],
         ["Scenario", "Value per account (€)", "Return per BE€"],
+        narrow={"layout": dict(xaxis=dict(title=dict(text="Value of a savings account (€)"), nticks=4))},
         note=f"The value per account is an <strong>assumption</strong> (base case 100 €; see the assumptions below). "
              f"At 100 €: {allr['return_per_be']:.2f} for everyone (CI {allr['return_per_be_ci95'][0]:.2f}–{allr['return_per_be_ci95'][1]:.2f}), "
              f"so a loss is likely but not proven. The gradient-boosting top-20% line almost coincides with “Everyone” "
@@ -376,6 +446,10 @@ def chapter4(f, ch: Charts) -> str:
         fig, "Horizontal bar chart of segment shares: sleepers 40%, partner shoppers 29%, cash-out hoarders 16%, product collectors 15%.",
         [[SEG_NAMES[s], f"{int(seg.loc[s, 'members']):,}", f"{seg.loc[s, 'share']:.1%}", sign[s]] for s in seg.index],
         ["Segment", "Members", "Share", "Signature"],
+        # narrow: the partner shoppers' note is too long for 390 px, so it keeps its first half
+        narrow=narrow_rows(fig, [(SEG_NAMES[s], f"{seg.loc[s, 'share']:.0%}",
+                                  sign[s].split(";")[0] if len(sign[s]) > NARROW_NOTE_MAX else sign[s])
+                                 for s in seg.index]),
         note=f"{MODELLED} KMeans on behaviour; matched accuracy 66.3% on members who have ever earned (an accepted failure against an 80% bar; see the checks below).")
 
     sp = f["segment_profit"].set_index("segment").reindex(seg.index)
@@ -392,9 +466,11 @@ def chapter4(f, ch: Charts) -> str:
         f"Partner shoppers get {f['shopper_share_of_bank_paid']:.0%} of the BeeEuros the bank pays, but return only "
         f"{sp.loc['partner_shopper', 'return_per_be_upper_bound']:.2f} € per BeeEuro",
         fig, "Horizontal bar chart of return per BeeEuro by segment: product collectors and sleepers above 1, cash-out hoarders 0.54, partner shoppers 0.07.",
-        [[SEG_NAMES[s], f"{sp.loc[s, 'bank_paid_be']:,.0f}", f"{sp.loc[s, 'bank_paid_be_per_member']:.1f}",
+        [[SEG_NAMES[s], f"{sp.loc[s, 'bank_paid_be']:,.0f}", f"{sp.loc[s, 'bank_paid_be_per_member']:.1f} BE€ per member",
           f"{sp.loc[s, 'margin_upper_bound_eur']:,.0f}", f"{sp.loc[s, 'return_per_be_upper_bound']:.2f}"] for s in seg.index],
-        ["Segment", "Bank-paid BE€", "per member", "Margin (upper bound) €", "Return per BE€"],
+        ["Segment", "Bank-paid BE€", "Per member", "Margin (upper bound) €", "Return per BE€"],
+        narrow=narrow_rows(fig, [(SEG_NAMES[s], f"{sp.loc[s, 'return_per_be_upper_bound']:.2f} € per BE€",
+                                  f"{sp.loc[s, 'bank_paid_be_per_member']:.1f} BE€ per member") for s in seg.index]),
         note=f"{CORR} Base case: partners fund 50% of cashback; campaign accounts count at the measured 42.5% incremental share. Sleepers' return rests on tiny amounts (0.3 BE€ per member).")
 
     su = f["segment_uplift"].set_index("group").reindex(seg.index)
@@ -413,6 +489,8 @@ def chapter4(f, ch: Charts) -> str:
         [[SEG_NAMES[s], f"{su.loc[s, 'uplift_pp']:.2f}", f"{su.loc[s, 'ci_low_pp']:.2f} to {su.loc[s, 'ci_high_pp']:.2f}",
           f"{int(su.loc[s, 'n_treatment']):,} / {int(su.loc[s, 'n_holdout']):,}"] for s in seg.index],
         ["Segment (before 1 Apr 2025)", "Uplift (pp)", "95% CI", "Treatment / holdout"],
+        narrow=narrow_rows(fig, [(SEG_NAMES[s], f"{su.loc[s, 'uplift_pp']:.1f} points", None) for s in seg.index],
+                           x_title="Uplift (points, 95% CI)"),
         note=f"{CAUSAL} Segments built only from data before the campaign, so the offer can't change who is in which segment.")
     return section(4, "Who are our customers?",
                    "Four behaviour patterns, but the BeeEuros don't follow value: most go to partner shoppers through cashback.",
@@ -464,6 +542,8 @@ def chapter5(f, ch: Charts) -> str:
         + [["Product offers: upper bound (every opening caused)", "", f"{h['product_return_upper']:.2f}", "",
             f"by product {f['product_upper_by_product'][0]:.2f}–{f['product_upper_by_product'][1]:.2f}"]],
         ["Earn type", "Low", "Point", "High", "Label"],
+        # narrow: the label's first word is the value, the rest is the note
+        narrow=narrow_rows(fig, [(r[0], *r[4].split(" ", 1)) for r in rows], x_title="Return per BE€"),
         note=f"{CORR} for product offers and partner cashback; {CAUSAL} for the campaign. "
              f"Product offers are shown at the savings campaign's measured incremental share ({h['campaign_incremental_share_pct']:.1f}% of openings caused): "
              f"{h['product_return_adjusted']:.2f} € per BE€ for all products together, {h['product_adjusted_low']:.2f} (travel insurance) to "
@@ -486,6 +566,7 @@ def chapter5(f, ch: Charts) -> str:
         fig, "Line chart of partner cashback's return per BeeEuro against the share partners fund; it stays near zero and crosses break-even only at about 96 percent.",
         [[f"{s:.0%}", f"{inter / (cash * (1 - s)):.3f}"] for s in [0, 0.25, 0.5, 0.75, 0.9, 0.95, round(need, 2)]],
         ["Partner-funded share", "Return per BE€"],
+        narrow={"layout": dict(xaxis=dict(title=dict(text="Partner-funded share (%)")))},
         note=f"{CORR} Interchange (~{f['finding']['average_interchange_rate']:.2%} of spend) covers only {h['interchange_covers_pct']}% of cashback (~{f['finding']['average_cashback_rate']:.1%}). "
              f"<strong>Revenue caveat:</strong> only card fees are counted; main-account, deposit and retention benefits aren't modelled yet.")
     return section(5, "So what should we do?", "Four recommendations, each derived from the results above.",
@@ -759,6 +840,8 @@ main{max-width:1040px;margin:0 auto;padding:0 20px 64px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .checkbox{background:var(--surface);box-shadow:0 0 0 1px var(--ring);border-radius:12px;padding:16px 20px;margin:18px 0}
 footer{color:var(--ink2);font-size:13px;border-top:1px solid var(--grid);padding:18px 0;margin-top:32px}
+p,li,.lead,.answer,.chart-note,.so-what{text-wrap:pretty}
+h1,h2,h3,.chart-title{text-wrap:balance}
 @media (max-width:640px){.hero h1{font-size:30px}.answer{font-size:21px}.hero-points p{font-size:16px}}
 @media print{.banner{position:static}.table-view{display:none}}
 """
@@ -768,11 +851,22 @@ const DARK = __DARK__;
 function isDark(){const t=document.documentElement.dataset.theme;if(t)return t==="dark";return matchMedia("(prefers-color-scheme: dark)").matches;}
 function swap(o,m){if(typeof o==="string"){return m[o.toLowerCase()]||o;}if(Array.isArray(o))return o.map(x=>swap(x,m));
  if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=swap(o[k],m);return r;}return o;}
+// Narrow screens: merge each chart's narrow version (if any) into its figure.
+const NARROW=matchMedia("(max-width: 640px)");
+function merge(a,b){if(b&&typeof b==="object"&&!Array.isArray(b)&&a&&typeof a==="object"&&!Array.isArray(a)){
+ const r={...a};for(const k in b)r[k]=merge(a[k],b[k]);return r;}return b===undefined?a:b;}
 function renderAll(){const dark=isDark();document.querySelectorAll('script[data-fig]').forEach(s=>{
- const spec=JSON.parse(s.textContent);const f=dark?swap(spec,DARK):spec;
- Plotly.react(s.dataset.fig,f.data,f.layout,{displayModeBar:false,responsive:true});});}
+ const id=s.dataset.fig,div=document.getElementById(id);let spec=JSON.parse(s.textContent);
+ if(div.dataset.h0===undefined)div.dataset.h0=div.style.height;   // the wide height, as built
+ const n=document.querySelector(`script[data-narrow="${id}"]`);
+ if(n&&NARROW.matches){const nr=JSON.parse(n.textContent);
+  spec={data:spec.data.map((t,i)=>merge(t,(nr.data||[])[i]||{})),layout:merge(spec.layout,nr.layout||{})};}
+ div.style.height=(NARROW.matches&&n&&spec.layout.height)?spec.layout.height+"px":div.dataset.h0;
+ const f=dark?swap(spec,DARK):spec;
+ Plotly.react(id,f.data,f.layout,{displayModeBar:false,responsive:true});});}
 document.getElementById("theme").addEventListener("click",()=>{const d=isDark();document.documentElement.dataset.theme=d?"light":"dark";renderAll();});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderAll);
+NARROW.addEventListener("change",renderAll);
 renderAll();
 """
 

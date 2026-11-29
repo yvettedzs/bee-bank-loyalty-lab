@@ -280,9 +280,76 @@ def test_every_chart_div_has_a_fixed_height_equal_to_its_figure(page):
         assert int(divs[fid]) == json.loads(spec)["layout"]["height"], fid
 
 
+# --- Narrow screens (<= 640 px) ----------------------------------------------------------------
+
+def chart_specs(page, kind: str = "fig") -> dict:
+    return {k: json.loads(v) for k, v in
+            re.findall(rf'<script type="application/json" data-{kind}="(chart\d+)">(.*?)</script>', page, flags=re.S)}
+
+
+def table_text(page, fid: str) -> str:
+    """The text of the table view in the same card as chart `fid`."""
+    card = re.search(rf'<div id="{fid}" class="chart".*?</figure>', page, flags=re.S).group(0)
+    return html.unescape(re.sub(r"<[^>]+>", " ", card.split('<details class="table-view">')[1]))
+
+
+def category_charts(page) -> dict:
+    """Charts with one category per row (3 or more text categories on the y axis)."""
+    return {fid: s for fid, s in chart_specs(page).items()
+            if len({y for t in s["data"] for y in (t.get("y") or []) if isinstance(y, str)}) >= 3}
+
+
+def test_category_charts_have_a_narrow_version_with_full_labels_above_each_row(page):
+    """Funnel, the three segment charts and the return-by-earn-type chart: on narrow screens
+    the labels move from the left margin to a line above each row, in full, with the value."""
+    charts, narrow = category_charts(page), chart_specs(page, "narrow")
+    assert len(charts) == 5
+    for fid, spec in charts.items():
+        n = narrow[fid]["layout"]
+        assert n["yaxis"]["showticklabels"] is False and n["margin"]["l"] <= 16, fid
+        labels = [a["text"] for a in n["annotations"] if a.get("name") == "row-label"]
+        cats = {y for t in spec["data"] for y in (t.get("y") or []) if isinstance(y, str)}
+        assert len(labels) == len(cats), fid
+        for cat in cats:
+            assert any(l.startswith(f"<b>{cat}</b>  ") for l in labels), (fid, cat)
+
+
+def test_narrow_notes_are_short_and_also_in_the_table_view(page):
+    """Each per-row note is a grey line under its label; a note too long for 390 px is left
+    out on narrow screens. Every note shown is also in the chart's table view."""
+    shown = 0
+    for fid in category_charts(page):
+        for a in chart_specs(page, "narrow")[fid]["layout"]["annotations"]:
+            if a.get("name") == "row-note":
+                shown += 1
+                assert len(a["text"]) <= build.NARROW_NOTE_MAX, a["text"]
+                assert a["text"] in table_text(page, fid), (fid, a["text"])
+    assert shown >= 12
+
+
+def test_narrow_versions_hide_bar_and_dot_text_and_keep_the_figures_height_rule(page):
+    figs, narrow = chart_specs(page), chart_specs(page, "narrow")
+    assert set(narrow) <= set(figs) and len(narrow) == 10
+    for fid in category_charts(page):
+        n = narrow[fid]
+        assert len(n["data"]) == len(figs[fid]["data"])
+        for t, patch in zip(figs[fid]["data"], n["data"]):
+            if t["type"] == "bar":
+                assert patch == {"textposition": "none"}
+            elif "text" in t.get("mode", ""):
+                assert "text" not in patch["mode"]
+        assert n["layout"]["height"] > 0
+
+
+def test_text_wraps_without_orphans(page):
+    css = re.search(r"<style>(.*?)</style>", page, flags=re.S).group(1)
+    assert "p,li,.lead,.answer,.chart-note,.so-what{text-wrap:pretty}" in css
+    assert "h1,h2,h3,.chart-title{text-wrap:balance}" in css
+
+
 def test_every_chart_colour_has_a_dark_mode_step(page):
     dark = {k.lower() for k in build.DARK}
-    for spec in re.findall(r'<script type="application/json" data-fig="chart\d+">(.*?)</script>', page, flags=re.S):
+    for spec in re.findall(r'<script type="application/json" data-(?:fig|narrow)="chart\d+">(.*?)</script>', page, flags=re.S):
         colours = set(re.findall(r'"(#[0-9a-fA-F]{6})"', spec)) | set(re.findall(r'"(rgba\([^)]*\))"', spec))
         colours = {c.lower() for c in colours} - {"#ffffff", "#fcfcfb", "rgba(0,0,0,0)"}
         assert colours <= dark, colours - dark
