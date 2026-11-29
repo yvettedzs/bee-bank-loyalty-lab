@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e1241172f65d0718237e",
+  "position": {
+    "x": 16,
+    "y": 512,
+    "z": 14000,
+    "height": 32,
+    "width": 912,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Periods by action date: savings campaign Apr–May 2025 · product offers Jul 2024–Oct 2025 · partner cashback and goodwill Jul 2024–Dec 2025"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

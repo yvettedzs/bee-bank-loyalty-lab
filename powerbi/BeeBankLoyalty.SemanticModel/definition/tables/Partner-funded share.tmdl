@@ -7,6 +7,7 @@ table 'Partner-funded share'
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column 'Partner-funded share'
+		formatString: 0%;-0%;0%
 		lineageTag: 91766278-ad41-4ca5-89e9-87f11e7c332d
 		summarizeBy: none
 		sourceColumn: [Value]
@@ -18,11 +19,9 @@ table 'Partner-funded share'
 
 		annotation SummarizationSetBy = User
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	partition 'Partner-funded share' = calculated
 		mode: import
-		source = GENERATESERIES(0, 1, 0.05)
+		source = GENERATESERIES(0, 1, 0.01)
 
 	annotation PBI_Id = e8172916285c474494c0fbc7c521097b
 

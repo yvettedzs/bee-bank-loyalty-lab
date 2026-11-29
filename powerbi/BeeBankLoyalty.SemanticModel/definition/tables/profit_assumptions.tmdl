@@ -11,13 +11,12 @@ table profit_assumptions
 
 	column value
 		dataType: double
+		formatString: 0.000
 		lineageTag: 186027d5-11be-490e-9d68-dbc172a30eae
 		summarizeBy: sum
 		sourceColumn: value
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column unit
 		dataType: string

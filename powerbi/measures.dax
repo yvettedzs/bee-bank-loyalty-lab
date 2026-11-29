@@ -6,7 +6,7 @@
 // Put all measures in one table named _Measures. Table and column names match the
 // CSV files in powerbi/data/. Two what-if parameters (see README):
 //   'Value per savings account'  = GENERATESERIES(50, 200, 10), default 100
-//   'Partner-funded share'       = GENERATESERIES(0, 1, 0.05),  default 0.5
+//   'Partner-funded share'       = GENERATESERIES(0, 1, 0.01),  default 0.5
 //
 // DAX trap: BLANK() <= 120 is TRUE. Every "within N days" measure therefore tests
 // NOT ISBLANK() first, so never-earners don't count as early earners.

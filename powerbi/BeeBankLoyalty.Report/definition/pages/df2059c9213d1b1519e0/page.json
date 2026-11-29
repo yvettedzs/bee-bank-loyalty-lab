@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "df2059c9213d1b1519e0",
+  "displayName": "Profit and Recommendations",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "2c1e2896ed5ea5abea0f",
+      "target": "28d5c738ae3e1fcfcff4",
+      "type": "NoFilter"
+    }
+  ]
+}

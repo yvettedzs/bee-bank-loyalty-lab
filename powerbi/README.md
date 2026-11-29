@@ -77,7 +77,7 @@ No extra relationship is needed: the measures look up the incomplete-window flag
 | Parameter | Range | Default | Drives |
 |---|---|---|---|
 | **Value per savings account** | 50 to 200, step 10 | 100 | `[Selected value per savings account]` → `[Campaign return per BE€]`, `[Campaign incremental profit EUR]` |
-| **Partner-funded share** | 0 to 1, step 0.05 (format as %) | 0.5 | `[Selected partner-funded share]` → `[Partner cashback return per BE€ (upper bound)]`. This is the assumption that decides whether partner cashback can pay; the break-even is `[Partner-funded share needed to break even]` (~96%) |
+| **Partner-funded share** | 0 to 1, step 0.01 (format as %) | 0.5 | `[Selected partner-funded share]` → `[Partner cashback return per BE€ (upper bound)]`. This is the assumption that decides whether partner cashback can pay; the break-even is `[Partner-funded share needed to break even]` (~96%) |
 
 Name them **exactly** as above. Each one creates a table and a column with that name (for example `'Value per savings account'[Value per savings account]`), which the `SELECTEDVALUE` calls in the measures read.
 Power BI also adds its own measure to each parameter table (for example `Value per savings account Value`); leave it alone.
