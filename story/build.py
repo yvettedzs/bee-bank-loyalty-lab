@@ -54,7 +54,7 @@ def pct(x, d=1) -> str:
 
 
 def eur(x, d=0) -> str:
-    return f"{x:,.{d}f} €"
+    return f"€{x:,.{d}f}"
 
 
 # --- Chart helpers --------------------------------------------------------------------
@@ -228,7 +228,7 @@ def chapter1(f, ch: Charts) -> str:
     tree = f"""
 <div class="kpi-tree" role="group" aria-label="KPI tree">
   <div class="kt-node kt-top"><span class="kt-label">Success measure</span><strong>Incremental profit · return per BeeEuro</strong>
-    <span class="kt-val">Savings campaign: {f['campaign_profit']['all_targeted']['return_per_be']:.2f} € per BE€ (CI {f['campaign_profit']['all_targeted']['return_per_be_ci95'][0]:.2f}–{f['campaign_profit']['all_targeted']['return_per_be_ci95'][1]:.2f}) {CAUSAL}</span></div>
+    <span class="kt-val">Savings campaign: €{f['campaign_profit']['all_targeted']['return_per_be']:.2f} per BE€ (CI {f['campaign_profit']['all_targeted']['return_per_be_ci95'][0]:.2f}–{f['campaign_profit']['all_targeted']['return_per_be_ci95'][1]:.2f}) {CAUSAL}</span></div>
   <div class="kt-node kt-north"><span class="kt-label">North Star (engagement)</span><strong>Monthly Active Earners</strong>
     <span class="kt-val">{f['mae_latest_final']['mae']:,} in {f['mae_latest_final']['month']} · {pct(f['mae_latest_final']['rate'])} of members</span></div>
   <div class="kt-row">
@@ -357,29 +357,29 @@ def chapter3(f, ch: Charts) -> str:
          ["Would have opened anyway", f"{anyway:.0f}", ""], ["All payouts", f"{c['openers_treatment']}", ""]],
         ["", "Accounts", "95% CI"],
         narrow={"data": [{"text": [f"{caused:.0f}"]}, {"text": [f"{anyway:.0f}"]}]},   # the legend says which is which
-        note=f"Naive view: {c['openers_treatment']} accounts at 50 € each. Incremental view: ~{caused:.0f} extra accounts (CI {ilo:.0f}–{ihi:.0f}) at "
-             f"{c['cost_per_incremental_account_eur']:.0f} € each (CI {c['cost_per_incremental_account_ci95_eur'][0]:.0f}–{c['cost_per_incremental_account_ci95_eur'][1]:.0f} €).")
+        note=f"Naive view: {c['openers_treatment']} accounts at €50 each. Incremental view: ~{caused:.0f} extra accounts (CI {ilo:.0f}–{ihi:.0f}) at "
+             f"€{c['cost_per_incremental_account_eur']:.0f} each (CI €{c['cost_per_incremental_account_ci95_eur'][0]:.0f}–{c['cost_per_incremental_account_ci95_eur'][1]:.0f}).")
 
     rd = f["return_by_depth"]
     fig = go.Figure()
     for m in acfg.UPLIFT_MODELS:
         d = rd[rd["model"] == m]
         fig.add_scatter(x=d["depth"] * 100, y=d["return_per_be"], mode="lines", line=dict(color=MODEL_COLOR[m], width=2),
-                        name=MODEL_NAMES[m], hovertemplate=MODEL_NAMES[m] + ": top %{x:.0f}% → %{y:.2f} € per BE€<extra></extra>")
+                        name=MODEL_NAMES[m], hovertemplate=MODEL_NAMES[m] + ": top %{x:.0f}% → €%{y:.2f} per BE€<extra></extra>")
         top = d[d["depth"] == acfg.TOP_SHARE].iloc[0]
         fig.add_scatter(x=[20], y=[top["return_per_be"]], mode="markers+text", marker=dict(size=9, color=MODEL_COLOR[m],
                         line=dict(color="#fcfcfb", width=2)), text=[f"{top['return_per_be']:.2f}"],
                         textposition="middle right", textfont=dict(color=INK2), showlegend=False, hoverinfo="skip")
-    shape, ann = ref_line("y", 1.0, "break-even: 1 € back per BE€")
+    shape, ann = ref_line("y", 1.0, "break-even: €1 back per BE€")
     vshape, vann = ref_line("x", 20, "top 20%")
     fig.update_layout(**layout(showlegend=True, shapes=[shape, vshape], annotations=[ann, vann], margin=dict(t=40),
                                legend=dict(x=1, xanchor="right"),
                                xaxis=dict(title="Share of eligible members targeted, by predicted uplift (%)", ticksuffix="%"),
-                               yaxis=dict(title="Return per BE€ (at 100 € per account)", rangemode="tozero")))
+                               yaxis=dict(title="Return per BE€ (at €100 per account)", rangemode="tozero")))
     t_lo, t_hi = f["top20_return_range"]
     allr = f["campaign_profit"]["all_targeted"]
     c3 = ch.block(
-        f"Targeting the top 20% returns {t_lo:.2f}–{t_hi:.2f} € per BeeEuro, depending on the model; everyone returns {allr['return_per_be']:.2f}",
+        f"Targeting the top 20% returns €{t_lo:.2f}–{t_hi:.2f} per BeeEuro, depending on the model; everyone returns {allr['return_per_be']:.2f}",
         fig, "Line chart of the campaign's return per BeeEuro by targeting depth for two uplift models; the logistic model stays above break-even at the top 20%, gradient boosting does not.",
         [[MODEL_NAMES[r_.model], f"{r_.depth:.0%}", f"{r_.return_per_be:.2f}"] for r_ in rd.itertuples()],
         ["Model", "Top share targeted", "Return per BE€"],
@@ -401,24 +401,24 @@ def chapter3(f, ch: Charts) -> str:
     for key, name, col in series:
         d = vs[vs["scenario"] == key]
         fig.add_scatter(x=d["value_per_account_eur"], y=d["return_per_be"], mode="lines", line=dict(color=col, width=2),
-                        name=name, hovertemplate=name + ": %{x} € per account → %{y:.2f}<extra></extra>")
+                        name=name, hovertemplate=name + ": €%{x} per account → %{y:.2f}<extra></extra>")
     shape, ann = ref_line("y", 1.0, "break-even")
     be = allr["break_even_value_per_account_eur"]
-    vshape, vann = ref_line("x", be, f"everyone breaks even at {be:.0f} €", inside_bottom=True)
+    vshape, vann = ref_line("x", be, f"everyone breaks even at €{be:.0f}", inside_bottom=True)
     fig.update_layout(**layout(showlegend=True, shapes=[shape, vshape], annotations=[ann, vann], margin=dict(t=40),
-                               xaxis=dict(title="Assumed first-year value of a new savings account (€)", ticksuffix=" €"),
+                               xaxis=dict(title="Assumed first-year value of a new savings account (€)", tickprefix="€"),
                                yaxis=dict(title="Return per BE€", rangemode="tozero")))
     c4 = ch.block(
-        f"Untargeted, the campaign pays only if a new savings account is worth more than about {be:.0f} € in its first year",
+        f"Untargeted, the campaign pays only if a new savings account is worth more than about €{be:.0f} in its first year",
         fig, "Line chart of the campaign's return per BeeEuro against the assumed value of a savings account from 50 to 200 euros, for everyone and for the top 20% under two models, with the break-even at 1.",
         [[n, f"{r_.value_per_account_eur}", f"{r_.return_per_be:.2f}"] for key, n, _ in series
          for r_ in vs[vs["scenario"] == key].itertuples()],
         ["Scenario", "Value per account (€)", "Return per BE€"],
         narrow={"layout": dict(xaxis=dict(title=dict(text="Value of a savings account (€)"), nticks=4))},
-        note=f"The value per account is an <strong>assumption</strong> (base case 100 €; see the assumptions below). "
-             f"At 100 €: {allr['return_per_be']:.2f} for everyone (CI {allr['return_per_be_ci95'][0]:.2f}–{allr['return_per_be_ci95'][1]:.2f}), "
+        note=f"The value per account is an <strong>assumption</strong> (base case €100; see the assumptions below). "
+             f"At €100: {allr['return_per_be']:.2f} for everyone (CI {allr['return_per_be_ci95'][0]:.2f}–{allr['return_per_be_ci95'][1]:.2f}), "
              f"so a loss is likely but not proven. The gradient-boosting top-20% line almost coincides with “Everyone” "
-             f"({f['campaign_profit']['top_20pct_gradient_boosting']['return_per_be']:.2f} vs {allr['return_per_be']:.2f} at 100 €).")
+             f"({f['campaign_profit']['top_20pct_gradient_boosting']['return_per_be']:.2f} vs {allr['return_per_be']:.2f} at €100).")
     return section(3, "Did the campaign work?",
                    "Yes, it caused extra savings accounts, but most of the 50 BE€ payouts went to people who would have opened anyway, so it didn't pay for itself.",
                    c1 + c2 + c3 + c4,
@@ -454,22 +454,22 @@ def chapter4(f, ch: Charts) -> str:
 
     sp = f["segment_profit"].set_index("segment").reindex(seg.index)
     fig = go.Figure(go.Bar(y=names[::-1], x=sp["return_per_be_upper_bound"][::-1], orientation="h", marker=dict(color=S1),
-                           text=[f"{v:.2f} € per BE€  ·  {p:.1f} BE€ per member" for v, p in
+                           text=[f"€{v:.2f} per BE€  ·  {p:.1f} BE€ per member" for v, p in
                                  zip(sp["return_per_be_upper_bound"][::-1], sp["bank_paid_be_per_member"][::-1])],
                            textposition="outside", textfont=dict(color=INK2), cliponaxis=False,
-                           hovertemplate="%{y}: %{x:.2f} € back per BE€ (upper bound)<extra></extra>"))
+                           hovertemplate="%{y}: €%{x:.2f} back per BE€ (upper bound)<extra></extra>"))
     shape, ann = ref_line("x", 1.0, "break-even")
     fig.update_layout(**layout(height=280, bargap=0.35, margin=dict(l=140, r=260, t=36), shapes=[shape], annotations=[ann],
                                xaxis=dict(title="Return per BE€ (upper bound)", showgrid=True, gridcolor=GRID),
                                yaxis=dict(gridcolor="rgba(0,0,0,0)")))
     c2 = ch.block(
         f"Partner shoppers get {f['shopper_share_of_bank_paid']:.0%} of the BeeEuros the bank pays, but return only "
-        f"{sp.loc['partner_shopper', 'return_per_be_upper_bound']:.2f} € per BeeEuro",
+        f"€{sp.loc['partner_shopper', 'return_per_be_upper_bound']:.2f} per BeeEuro",
         fig, "Horizontal bar chart of return per BeeEuro by segment: product collectors and sleepers above 1, cash-out hoarders 0.54, partner shoppers 0.07.",
         [[SEG_NAMES[s], f"{sp.loc[s, 'bank_paid_be']:,.0f}", f"{sp.loc[s, 'bank_paid_be_per_member']:.1f} BE€ per member",
           f"{sp.loc[s, 'margin_upper_bound_eur']:,.0f}", f"{sp.loc[s, 'return_per_be_upper_bound']:.2f}"] for s in seg.index],
         ["Segment", "Bank-paid BE€", "Per member", "Margin (upper bound) €", "Return per BE€"],
-        narrow=narrow_rows(fig, [(SEG_NAMES[s], f"{sp.loc[s, 'return_per_be_upper_bound']:.2f} € per BE€",
+        narrow=narrow_rows(fig, [(SEG_NAMES[s], f"€{sp.loc[s, 'return_per_be_upper_bound']:.2f} per BE€",
                                   f"{sp.loc[s, 'bank_paid_be_per_member']:.1f} BE€ per member") for s in seg.index]),
         note=f"{CORR} Base case: partners fund 50% of cashback; campaign accounts count at the measured 42.5% incremental share. Sleepers' return rests on tiny amounts (0.3 BE€ per member).")
 
@@ -522,7 +522,7 @@ def chapter5(f, ch: Charts) -> str:
                      color=S1, thickness=3, width=0),
         text=[r[4] for r in rows], textposition=["top center", "top right", "top right", "top right"],
         textfont=dict(color=INK2, size=12), cliponaxis=False,
-        hovertemplate="%{y}: %{x:.2f} € back per BE€<extra></extra>"))
+        hovertemplate="%{y}: €%{x:.2f} back per BE€<extra></extra>"))
     # Upper bound only: every product opening caused by the offer (hollow marker, labelled)
     fig.add_scatter(y=["Product offers"], x=[f["product_return_upper"]], mode="markers+text",
                     marker=dict(size=10, color="rgba(0,0,0,0)", line=dict(color=S1, width=2)),
@@ -546,7 +546,7 @@ def chapter5(f, ch: Charts) -> str:
         narrow=narrow_rows(fig, [(r[0], *r[4].split(" ", 1)) for r in rows], x_title="Return per BE€"),
         note=f"{CORR} for product offers and partner cashback; {CAUSAL} for the campaign. "
              f"Product offers are shown at the savings campaign's measured incremental share ({h['campaign_incremental_share_pct']:.1f}% of openings caused): "
-             f"{h['product_return_adjusted']:.2f} € per BE€ for all products together, {h['product_adjusted_low']:.2f} (travel insurance) to "
+             f"€{h['product_return_adjusted']:.2f} per BE€ for all products together, {h['product_adjusted_low']:.2f} (travel insurance) to "
              f"{h['product_adjusted_high']:.2f} (credit card) by product. The hollow marker (upper bound {h['product_return_upper']:.2f}) "
              f"assumes the offers caused every opening, so it is not an estimate.")
 
@@ -555,7 +555,7 @@ def chapter5(f, ch: Charts) -> str:
     ret = [inter / (cash * (1 - s)) for s in shares]
     need = f["finding"]["partner_funded_share_needed_to_break_even"]
     fig = go.Figure(go.Scatter(x=[s * 100 for s in shares], y=ret, mode="lines", line=dict(color=S1, width=2),
-                               hovertemplate="Partners fund %{x:.0f}% → %{y:.2f} € per BE€<extra></extra>"))
+                               hovertemplate="Partners fund %{x:.0f}% → €%{y:.2f} per BE€<extra></extra>"))
     shape, ann = ref_line("y", 1.0, "break-even")
     vshape, vann = ref_line("x", need * 100, f"{need:.0%}")
     fig.update_layout(**layout(shapes=[shape, vshape], annotations=[ann, vann], margin=dict(t=36),
@@ -581,22 +581,22 @@ def recommendations(f) -> str:
     cards = [
         ("1", "Renegotiate partner funding first; test any rate cut against a holdout",
          f"Partner cashback takes <strong>{h['partner_share_of_net_issued_pct']}%</strong> of net BeeEuros issued ({f['cashback_net_be']:,.0f} of {f['net_issued_total_be']:,.0f} BE€ in 18 months). "
-         f"Card fees cover only <strong>{h['interchange_covers_pct']}%</strong> of it, so it returns {h['partner_return_low']:.2f}–{h['partner_return_high']:.2f} € per BeeEuro and pays only if partners fund "
+         f"Card fees cover only <strong>{h['interchange_covers_pct']}%</strong> of it, so it returns €{h['partner_return_low']:.2f}–{h['partner_return_high']:.2f} per BeeEuro and pays only if partners fund "
          f"<strong>≥{h['partner_break_even_share_pct']}%</strong>. It also drives most earning, so a blind rate cut could cut MAE.",
          CORR, "Measure: partner-funded share per contract; for any rate change, partner spend and MAE against a holdout."),
         ("2", "Don't repeat the savings campaign untargeted; test the top 20% with a holdout",
-         f"As run it returned <strong>{allr['return_per_be']:.2f}</strong> € per BeeEuro (CI {allr['return_per_be_ci95'][0]:.2f}–{allr['return_per_be_ci95'][1]:.2f}) at 100 € per account; "
+         f"As run it returned <strong>€{allr['return_per_be']:.2f}</strong> per BeeEuro (CI {allr['return_per_be_ci95'][0]:.2f}–{allr['return_per_be_ci95'][1]:.2f}) at €100 per account; "
          f"{h['wasted_payout_pct']:.1f}% of payouts went to people who would have opened anyway. The top 20% by predicted uplift gives "
          f"<strong>{h['top20_return_low']:.2f}–{h['top20_return_high']:.2f}</strong> across two models: promising, not proven.",
          CAUSAL, "Measure: return per BeeEuro in the targeted group vs its own holdout; success = above 1.0 with the CI clear of it."),
         ("3", "Set up a permanent 5% programme holdout",
-         f"Every programme-level result on this page is correlational. Product offers, for example, return {h['product_return_adjusted']:.2f} € per BE€ "
+         f"Every programme-level result on this page is correlational. Product offers, for example, return €{h['product_return_adjusted']:.2f} per BE€ "
          f"if they caused as many openings as the savings campaign did, and up to {h['product_return_upper']:.2f} only if they caused every one. "
          f"The gap depends only on how many openings they caused. About <strong>{f['holdout_size']:,}</strong> customers who never receive offers would settle it.",
          "", "Measure: partner spend, product take-up, balances and churn in the programme group vs the holdout."),
         ("4", "Resize the travel insurance reward",
-         f"A {t['reward']} BE€ reward against an assumed {t['margin']} € first-year margin returns <strong>{t['return_borrowed']:.2f}</strong> at the campaign's incremental share "
-         f"(break-even margin {t['break_even_margin']:.0f} €). Small money: {eur(t['net_paid'])} in 18 months.",
+         f"A {t['reward']} BE€ reward against an assumed €{t['margin']} first-year margin returns <strong>{t['return_borrowed']:.2f}</strong> at the campaign's incremental share "
+         f"(break-even margin €{t['break_even_margin']:.0f}). Small money: {eur(t['net_paid'])} in 18 months.",
          CORR, "Measure: take-up and return per BeeEuro after the change, against a holdout for the offer."),
     ]
     out = '<div class="recs">'
@@ -670,10 +670,10 @@ def hero_chart(f, ch: Charts) -> str:
         fig.add_scatter(x=[r["low"], r["high"]], y=[y, y], mode="lines+markers",
                         line=dict(color=S1, width=4), marker=dict(size=6, color=S1, symbol="line-ns-open",
                                                                    line=dict(color=S1, width=2)),
-                        hovertemplate=f"{r['label']}: %{{x:.2f}} € back per €1<extra></extra>")
+                        hovertemplate=f"{r['label']}: €%{{x:.2f}} back per €1<extra></extra>")
         if r["point"] is not None:
             fig.add_scatter(x=[r["point"]], y=[y], mode="markers", marker=dict(size=13, color=S1),
-                            hovertemplate=f"{r['label']}: %{{x:.2f}} € back per €1<extra></extra>")
+                            hovertemplate=f"{r['label']}: €%{{x:.2f}} back per €1<extra></extra>")
         for i, (model, value) in enumerate(r.get("dots", {}).items()):
             # One dot per uplift model, named next to it (left one leans left, right one leans right)
             leans_left = value == r["low"]
@@ -681,7 +681,7 @@ def hero_chart(f, ch: Charts) -> str:
                             textposition="bottom left" if leans_left else "bottom right",
                             textfont=dict(color=INK2, size=11), cliponaxis=False,
                             marker=dict(size=11, color=SURFACE, line=dict(color=S1, width=2.5)),
-                            hovertemplate=f"{MODEL_NAMES[model]}: %{{x:.2f}} € back per €1<extra></extra>")
+                            hovertemplate=f"{MODEL_NAMES[model]}: €%{{x:.2f}} back per €1<extra></extra>")
         # Text block above each row: label, value + evidence tag, then what the range means (grey)
         for text, color, size, shift, bold in [(r["note"], MUTED, 12, 10, False),
                                                (f"{hero_value(r)} · {r['tag']}", INK, 13, 27, False),

@@ -341,6 +341,17 @@ def test_narrow_versions_hide_bar_and_dot_text_and_keep_the_figures_height_rule(
         assert n["layout"]["height"] > 0
 
 
+def test_euro_amounts_put_the_symbol_first(page, memo):
+    """€X, never X €: page text, chart JSON (titles, labels, hover text, ticks) and the memo.
+    BE€ amounts stay "X BE€"; unit labels like "(€)" and "Margin (upper bound) €" stay."""
+    # Decoded: Plotly's JSON writes € as \\u20ac, which a plain text search would miss
+    charts = " ".join(json.dumps(json.loads(s), ensure_ascii=False) for s in
+                      re.findall(r'<script type="application/json"[^>]*>(.*?)</script>', page, flags=re.S))
+    for text in (visible_text(page), charts, memo):
+        assert not re.findall(r"(?:\d|\}|</strong>) €", text)
+    assert '"ticksuffix": " €"' not in charts and '"tickprefix": "€"' in charts
+
+
 def test_text_wraps_without_orphans(page):
     css = re.search(r"<style>(.*?)</style>", page, flags=re.S).group(1)
     assert "p,li,.lead,.answer,.chart-note,.so-what{text-wrap:pretty}" in css
