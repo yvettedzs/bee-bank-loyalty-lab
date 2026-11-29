@@ -372,7 +372,7 @@ def chapter4(f, ch: Charts) -> str:
                                xaxis=dict(title="Share of members (%)", ticksuffix="%", showgrid=True, gridcolor=GRID),
                                yaxis=dict(gridcolor="rgba(0,0,0,0)")))
     c1 = ch.block(
-        f"4 in 10 members are sleepers who have never earned; partner shoppers are the largest active group",
+        "4 in 10 members are sleepers, almost none of whom have ever earned; partner shoppers are the largest active group",
         fig, "Horizontal bar chart of segment shares: sleepers 40%, partner shoppers 29%, cash-out hoarders 16%, product collectors 15%.",
         [[SEG_NAMES[s], f"{int(seg.loc[s, 'members']):,}", f"{seg.loc[s, 'share']:.1%}", sign[s]] for s in seg.index],
         ["Segment", "Members", "Share", "Signature"],
