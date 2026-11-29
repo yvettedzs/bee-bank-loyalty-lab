@@ -347,8 +347,12 @@ def test_euro_amounts_put_the_symbol_first(page, memo):
     # Decoded: Plotly's JSON writes € as \\u20ac, which a plain text search would miss
     charts = " ".join(json.dumps(json.loads(s), ensure_ascii=False) for s in
                       re.findall(r'<script type="application/json"[^>]*>(.*?)</script>', page, flags=re.S))
-    for text in (visible_text(page), charts, memo):
-        assert not re.findall(r"(?:\d|\}|</strong>) €", text)
+    # The whole amount (a number or range, a Plotly %{...} value, or a </strong> before €),
+    # with about 20 characters on each side, so a failure shows where it is
+    x_euro = re.compile(r".{0,20}(?:(?<![\d.,–])\d[\d,.–]*|%\{[^}]*\}|</strong>) €.{0,20}")
+    for name, text in (("page text", visible_text(page)), ("chart JSON", charts), ("memo", memo)):
+        found = [m.group(0) for m in x_euro.finditer(text)]
+        assert not found, f"{name}: euro amounts written as 'X €' instead of '€X': {found}"
     assert '"ticksuffix": " €"' not in charts and '"tickprefix": "€"' in charts
 
 
