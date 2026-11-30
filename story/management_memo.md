@@ -18,9 +18,9 @@
 
 ## Recommendations
 
-1. **Renegotiate partner funding first; test any rate cut against a holdout.** Partner cashback is 91% of net BeeEuros issued. Card fees cover only 4% of it, so it returns €0.04–0.07 per BeeEuro and pays only if partners fund ≥96%. It drives most earning, so a blind cut could reduce engagement. *(Correlational upper bound.)*
-2. **Don't repeat the savings campaign untargeted; test the top 20% with a holdout.** As run it returned €0.88 per BeeEuro (95% CI 0.60–1.13) at €100 per account, because 57.5% of payouts went to people who would have opened anyway. Targeting the top 20% gives 0.87–1.22 across two models: worth a test, not a rollout. *(Causal.)*
-3. **Set up a permanent 5% programme holdout** (~2,000 customers who never receive offers). Every programme-level result is correlational today: product offers, for example, return €1.47 per BeeEuro if they caused as many openings as the savings campaign did, and up to €3.47 only if they caused every one.
+1. **Renegotiate partner funding first; test any rate cut against a holdout.** Card fees cover only 4% of partner cashback, so it returns €0.04–0.07 per BeeEuro and pays only if partners fund ≥96%. It drives most earning, so a blind cut could reduce engagement. *(Correlational upper bound.)*
+2. **Don't repeat the savings campaign untargeted; test the top 20% with a holdout.** As run: €0.88 per BeeEuro (95% CI 0.60–1.13) at €100 per account; 57.5% of payouts went to people who would have opened anyway. The top 20% gives 0.87–1.22 (two models): worth a test, not a rollout. *(Causal.)*
+3. **Set up a permanent 5% programme holdout** (~2,000 customers who never receive offers). Every programme-level result is correlational today: product offers return €1.47 per BeeEuro if they caused as many openings as the campaign did, and up to €3.47 only if they caused every one.
 4. **Resize the travel insurance reward.** 10 BE€ against an assumed €15 first-year margin returns 0.64 at the campaign's incremental share (break-even margin €24). Small money: 13,990 BE€ in 18 months. *(Correlational.)*
 
 ## Main assumptions and caveats

@@ -32,7 +32,9 @@ python -m venv .venv
 
 Tests: `python -m pytest -q` (data generator, SQL, analyses, Power BI export, story page).
 
-**Start here:** open [`story/index.html`](story/index.html) in a browser, or read the one-page [management memo](story/management_memo.md).
+**Start here:** open [`story/index.html`](story/index.html) in a browser, or read the one-page management memo ([Markdown](story/management_memo.md), [PDF](story/management_memo.pdf)). Power BI report: [PDF export](powerbi/BeeBankLoyalty_report.pdf) (6 pages). Tables that scroll in Power BI (liability roll-forward, cohort heatmap) are cut off in the PDF; the full versions are in the .pbip.
+
+The memo PDF isn't rebuilt by the pipeline: after the memo changes, run `python -m story.memo_pdf` (needs Microsoft Edge; it warns if the memo no longer fits on one page).
 
 ## Where to look
 

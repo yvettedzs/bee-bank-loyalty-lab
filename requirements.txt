@@ -12,3 +12,4 @@ scipy==1.18.1          # label matching in validate.py --analysis
 
 # Phase 5: story page (the matching plotly.js 4.1.1 basic bundle is vendored in story/vendor/)
 plotly==7.1.0
+markdown==3.11.4       # memo -> HTML for the PDF (python -m story.memo_pdf; printing needs Microsoft Edge)
