@@ -1,0 +1,160 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "7f5a2510b14699bf1955",
+  "position": {
+    "x": 970,
+    "y": 600,
+    "z": 2012,
+    "height": 65,
+    "width": 460,
+    "tabOrder": 2012
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "profit_campaign"
+                        }
+                      },
+                      "Property": "ci95_low_return"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(profit_campaign.ci95_low_return)",
+              "nativeQueryRef": "95% CI low ",
+              "displayName": "95% CI low "
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "profit_campaign"
+                        }
+                      },
+                      "Property": "ci95_high_return"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(profit_campaign.ci95_high_return)",
+              "nativeQueryRef": "95% CI high",
+              "displayName": "95% CI high"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a775320bd4a204f73620",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "profit_campaign"
+                  }
+                },
+                "Property": "ci95_low_return"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b29b04fd5e2cf7a36559",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "profit_campaign"
+                  }
+                },
+                "Property": "ci95_high_return"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "5d886c37c9bf8087d087",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "profit_campaign"
+              }
+            },
+            "Property": "scenario"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "p",
+              "Entity": "profit_campaign",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "p"
+                          }
+                        },
+                        "Property": "scenario"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'all_targeted'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

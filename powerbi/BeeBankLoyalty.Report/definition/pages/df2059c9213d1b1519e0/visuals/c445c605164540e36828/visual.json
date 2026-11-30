@@ -21,7 +21,7 @@
                   {
                     "value": "correlational upper bound: a 5% programme holdout would make it causal (docs/future_data_needs.md) ",
                     "textStyle": {
-                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold",
                       "color": "#7a4a00"
                     }
                   }

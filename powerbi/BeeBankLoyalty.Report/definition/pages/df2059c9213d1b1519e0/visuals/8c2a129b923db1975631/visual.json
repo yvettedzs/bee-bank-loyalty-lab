@@ -21,7 +21,7 @@
                   {
                     "value": "Profit and Recommendations",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "16pt",
                       "color": "#1a1a1a"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "Product offers look like the best value per BeeEuro; partner cashback returns almost nothing and pays only if partners fund about 96% of it. ",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "20pt",
                       "color": "#1a1a1a"
                     }

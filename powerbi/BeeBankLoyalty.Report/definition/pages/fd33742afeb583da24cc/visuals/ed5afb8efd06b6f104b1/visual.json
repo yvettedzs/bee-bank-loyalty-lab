@@ -21,7 +21,7 @@
                   {
                     "value": "causal: randomised holdout · Top 20% is always shown for both uplift models",
                     "textStyle": {
-                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "11pt",
                       "color": "#295136"
                     }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "d780f0873b4f32737c3d",
-  "displayName": "Segments",
+  "displayName": "5 Segments",
   "displayOption": "FitToPage",
   "height": 1080,
   "width": 1920

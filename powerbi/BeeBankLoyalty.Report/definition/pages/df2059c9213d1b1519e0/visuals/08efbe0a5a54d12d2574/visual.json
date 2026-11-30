@@ -21,7 +21,7 @@
                   {
                     "value": "causal: randomised holdout",
                     "textStyle": {
-                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "11pt",
                       "color": "#295136"
                     }

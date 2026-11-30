@@ -1,0 +1,100 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8bb5c0331e8902028449",
+  "position": {
+    "x": 10,
+    "y": 820,
+    "z": 2018,
+    "height": 115,
+    "width": 1900,
+    "tabOrder": 2017
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "How to read this report",
+                    "textStyle": {
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " "
+                  },
+                  {
+                    "value": "causal: randomised holdout",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "color": "#0b5a2a"
+                    }
+                  },
+                  {
+                    "value": ": ",
+                    "textStyle": {
+                      "color": "#0b5a2a"
+                    }
+                  },
+                  {
+                    "value": "measured against a randomly held-out group, so the action caused the effect."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " "
+                  },
+                  {
+                    "value": "correlational upper bound",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "color": "#7a4a00"
+                    }
+                  },
+                  {
+                    "value": ": no holdout yet; read it as the most the action could be worth."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " "
+                  },
+                  {
+                    "value": "modelled",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "color": "#3c2f8f"
+                    }
+                  },
+                  {
+                    "value": ": a model's description of the member base; descriptive only, not for targeting individuals."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " Base case: €100 per new savings account, partners fund 50% of cashback (both are assumptions)."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -21,7 +21,7 @@
                   {
                     "value": "MAE and Cost",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "16pt",
                       "color": "#1a1a1a"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "MAE grew to about 8,000 active earners a month by mid-2025 (peak 8,358 in 2025-07); ",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "20pt",
                       "color": "#1a1a1a"
                     }
@@ -45,7 +45,7 @@
                   {
                     "value": "since late 2024 each active earner has cost 18–20 BE€ a month",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "20pt",
                       "color": "#1a1a1a"
                     }

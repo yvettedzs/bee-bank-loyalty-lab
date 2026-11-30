@@ -21,7 +21,7 @@
                   {
                     "value": "correlational upper bound: a 5% programme holdout would make it causal (docs/future_data_needs.md) · campaign accounts counted at the measured 42.5% incremental share",
                     "textStyle": {
-                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "9pt",
                       "color": "#7a4a00"
                     }

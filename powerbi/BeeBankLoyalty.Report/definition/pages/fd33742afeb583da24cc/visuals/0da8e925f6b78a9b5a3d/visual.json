@@ -21,7 +21,7 @@
                   {
                     "value": "Campaign",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "16pt",
                       "color": "#1a1a1a"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "The offer raised savings openings by 3.1 points (95% CI 2.1 to 4.0), but 57.5% of the payouts went to people who would have opened anyway.",
                     "textStyle": {
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe WPC, Segoe UI, system-ui, Ubuntu, Droid Sans, sans-serif",
+                      "fontFamily": "Segoe UI Semibold",
                       "fontSize": "20pt",
                       "color": "#1a1a1a"
                     }
