@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "story" / "index.html"
 MEMO = ROOT / "story" / "management_memo.md"
 PLOTLY_JS = ROOT / "story" / "vendor" / "plotly-basic.min.js"
+LIVE_URL = "https://yvettedzs.github.io/bee-bank-loyalty-lab/story/"   # the story page on GitHub Pages (linked from the memo)
 
 # Reference palette (dataviz skill), light mode. JS swaps to the dark steps.
 S1, S2, S3 = "#2a78d6", "#eb6834", "#1baf7a"          # blue, orange, aqua (validated light + dark)
@@ -938,7 +939,7 @@ def memo(f) -> str:
 - **Not modelled:** main-account, deposit and retention benefits of the programme.
 - **Engagement:** only {h['earn_within_120d_pct']}% of members earn within 4 months of joining; {h['ever_earned_pct']}% have ever earned. Customer segments are descriptive only (66.3% accuracy on earners).
 
-Full story, charts and checks: `story/index.html`.
+Full story, charts and checks: <{LIVE_URL}>.
 """
 
 

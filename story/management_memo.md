@@ -30,4 +30,4 @@
 - **Not modelled:** main-account, deposit and retention benefits of the programme.
 - **Engagement:** only 16.9% of members earn within 4 months of joining; 60.2% have ever earned. Customer segments are descriptive only (66.3% accuracy on earners).
 
-Full story, charts and checks: `story/index.html`.
+Full story, charts and checks: <https://yvettedzs.github.io/bee-bank-loyalty-lab/story/>.
