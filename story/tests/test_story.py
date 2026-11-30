@@ -61,6 +61,18 @@ def test_synthetic_banner_on_every_screen(page):
     assert page.count("SYNTHETIC DATA") >= 2
 
 
+def test_footer_links_to_the_repository_docs_and_pdfs(page):
+    """The live page links back to GitHub: the repository, the three docs and both PDFs,
+    and every linked file exists in the repo (catches a rename)."""
+    footer = page.split("<footer>")[1].split("</footer>")[0]
+    assert f'<a href="{build.REPO_URL}">GitHub repository</a>' in footer
+    files = ["docs/kpi_dictionary.md", "docs/calibration_sources.md", "docs/future_data_needs.md",
+             "story/management_memo.pdf", "powerbi/BeeBankLoyalty_report.pdf"]
+    for f in files:
+        assert f'href="{build.REPO_URL}/blob/main/{f}"' in footer, f
+        assert (ROOT / f).exists(), f
+
+
 def test_no_real_bank_names(page, memo):
     for text in (visible_text(page), memo):
         for bank in REAL_BANKS:

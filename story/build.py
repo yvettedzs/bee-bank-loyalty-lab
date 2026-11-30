@@ -22,6 +22,7 @@ OUT = ROOT / "story" / "index.html"
 MEMO = ROOT / "story" / "management_memo.md"
 PLOTLY_JS = ROOT / "story" / "vendor" / "plotly-basic.min.js"
 LIVE_URL = "https://yvettedzs.github.io/bee-bank-loyalty-lab/story/"   # the story page on GitHub Pages (linked from the memo)
+REPO_URL = "https://github.com/yvettedzs/bee-bank-loyalty-lab"        # the repository (linked from the page footer)
 
 # Reference palette (dataviz skill), light mode. JS swaps to the dark steps.
 S1, S2, S3 = "#2a78d6", "#eb6834", "#1baf7a"          # blue, orange, aqua (validated light + dark)
@@ -890,7 +891,7 @@ def page(f) -> str:
 <main>
 {body}
 <footer>SYNTHETIC DATA. Bee Bank Loyalty Lab, a portfolio project. Built from the repository's analysis results with <code>python -m story.build</code>.
-Definitions: docs/kpi_dictionary.md · Assumptions: docs/calibration_sources.md · Future data needs: docs/future_data_needs.md.</footer>
+Definitions: <a href="{REPO_URL}/blob/main/docs/kpi_dictionary.md">docs/kpi_dictionary.md</a> · Assumptions: <a href="{REPO_URL}/blob/main/docs/calibration_sources.md">docs/calibration_sources.md</a> · Future data needs: <a href="{REPO_URL}/blob/main/docs/future_data_needs.md">docs/future_data_needs.md</a>.<br>Code, memo and Power BI report: <a href="{REPO_URL}">GitHub repository</a> · <a href="{REPO_URL}/blob/main/story/management_memo.pdf">memo&nbsp;(PDF)</a> · <a href="{REPO_URL}/blob/main/powerbi/BeeBankLoyalty_report.pdf">Power&nbsp;BI&nbsp;report&nbsp;(PDF)</a></footer>
 </main>
 <script>{PLOTLY_JS.read_text(encoding="utf-8")}</script>
 <script>{js}</script>
