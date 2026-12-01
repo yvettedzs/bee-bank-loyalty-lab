@@ -21,6 +21,13 @@ segmentation, and turning the findings into recommendations for management.
    and flag anything uncertain. Also suggest a git commit message.
 5. **Never** commit, push or delete files unless I ask for it.
 
+### Before every commit
+
+Run the full test suite with `python -m pytest -q -rs` (no file filters) and report the
+number passed, skipped and failed. The count should only go up unless a test was removed
+on purpose; if it drops, say why before committing. Never commit with failing tests.
+The render tests need Microsoft Edge.
+
 ### Also
 - Build in phases (see below). Finish and check one phase before starting the next.
 - Keep things simple and readable. This is a portfolio piece: code and SQL are part of
