@@ -8,6 +8,8 @@ python -m powerbi.export     # -> powerbi/data/*.csv (git-ignored), expected_val
 python -m pytest powerbi/tests -q
 ```
 
+**Open the finished project:** run `python -m pipeline` first (the CSVs in `powerbi/data/` are git-ignored), open `BeeBankLoyalty.pbip`, set the `DataFolder` parameter (Home → Transform data → Edit parameters) to your copy of `powerbi/data/`, and refresh.
+
 | File | What it is | In git? |
 |---|---|---|
 | `data/*.csv` | Star schema, KPI helpers and profit tables (UTF-8, ISO dates, decimal point) | no (rebuild with the command above) |
