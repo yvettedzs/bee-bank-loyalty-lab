@@ -11,8 +11,6 @@ uplift modelling, segmentation, a profit framework (return per BeeEuro), and dat
 
 **Start here:** read the [story page](https://yvettedzs.github.io/bee-bank-loyalty-lab/story/) online (source: [`story/index.html`](story/index.html)), or read the one-page management memo ([Markdown](story/management_memo.md), [PDF](story/management_memo.pdf)). Power BI report: [PDF export](powerbi/BeeBankLoyalty_report.pdf) (6 pages). Tables that scroll in Power BI (liability roll-forward, cohort heatmap) are cut off in the PDF; the full versions are in the .pbip.
 
-The memo PDF isn't rebuilt by the pipeline: after the memo changes, run `python -m story.memo_pdf` (needs Microsoft Edge; it warns if the memo no longer fits on one page).
-
 ## Rebuild everything
 
 ```powershell
@@ -37,6 +35,8 @@ python -m venv .venv
 Tests: `python -m pytest -q` (data generator, SQL, analyses, Power BI export, story page).
 
 **To open the Power BI project** (`powerbi/BeeBankLoyalty.pbip`): first run `python -m pipeline`, because the CSVs in `powerbi/data/` aren't in the repo. Then, in Power BI Desktop, set the `DataFolder` parameter (Home → Transform data → Edit parameters) to your copy of `powerbi/data/` and refresh.
+
+The memo PDF isn't rebuilt by the pipeline: after the memo changes, run `python -m story.memo_pdf` (needs Microsoft Edge; it warns if the memo no longer fits on one page).
 
 ## Where to look
 
