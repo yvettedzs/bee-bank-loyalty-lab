@@ -52,13 +52,13 @@ The funnel row above shows 64.6% because its base is only members who registered
 |---|---|
 | Opening rate, treatment vs holdout | 7.37% vs 4.24% |
 | **Uplift** | **+3.13pp** (95% CI 2.13 to 4.02) |
-| Naive view: "737 accounts opened with the offer" | 50 € per account |
-| **Incremental view: ~313 extra accounts** (CI 214–403) | **117.73 € per incremental account** (CI 91.55–172.60 €) |
+| Naive view: "737 accounts opened with the offer" | €50 per account |
+| **Incremental view: ~313 extra accounts** (CI 214–403) | **€117.73 per incremental account** (CI €91.55–172.60) |
 | Payouts to people who would have opened anyway | 57.5% |
 | Campaign incremental share | 42.5% |
 
 **Cost per incremental account: one definition.** All 50 BE€ payouts ÷ extra accounts caused in the treatment group.
-Phase 1's 132.08 € is the **true** value, using the 279 extra accounts only the generator knows. This analysis **estimates** them from the holdout (313).
+Phase 1's €132.08 is the **true** value, using the 279 extra accounts only the generator knows. This analysis **estimates** them from the holdout (313).
 Same definition; the gap is holdout sampling noise, and the true value lies inside the CI.
 
 **Uplift by segment uses pre-campaign data only.** Segments for this cut come from features before 1 Apr 2025, so the campaign can't affect who is in which segment.
@@ -75,10 +75,10 @@ so the comparison with gradient boosting is shown for transparency, not as a sel
 |---|---|---|
 | Qini coefficient (> 0 beats random) | 0.00286 | 0.00196 |
 | Top-20% observed uplift (overall 3.13pp) | 6.12pp | 4.31pp |
-| Top-20% cost per incremental account (overall 117.73 €) | 85.44 € | 117.79 € |
-| Break-even depth at 100 € per account | 20% | 35% |
+| Top-20% cost per incremental account (overall €117.73) | €85.44 | €117.79 |
+| Break-even depth at €100 per account | 20% | 35% |
 
-- **Top 20%: 85–118 € per incremental account** across the two models, against 117.73 € for everyone.
+- **Top 20%: €85–118 per incremental account** across the two models, against €117.73 for everyone.
 - Both models beat random targeting. Only the logistic model also makes the accounts clearly cheaper.
 - Gradient boosting finds members with higher uplift, but they also have a higher baseline opening rate, so many would have opened anyway. **Uplift alone doesn't make an incremental account cheaper; uplift relative to the baseline does.**
 - **The targeting curve is noisy.** Each 5% step adds only about 120 holdout members, so the break-even depth (20% vs 35%) is not robust. See `results/uplift_by_depth_*.csv`.
@@ -117,7 +117,7 @@ Full report: `results/truth_gaps.md` (generated). **9 of 10 checks pass; 1 accep
 - Pass: funnel, campaign uplift and cost (truth inside the CI), beat-random (top 20% and Qini), and the ranking of collectors (highest) and sleepers (lowest).
 - The uplift model shrinks towards the average: it predicts 5.05pp for collectors (true 10.07pp) and 1.47pp for sleepers (true 0.34pp). The ranking holds.
 - Hoarders vs partner shoppers (reported, not tested): partner shoppers come out higher, while the truth has hoarders slightly higher, within the CIs.
-- Campaign return per BE€ at 100 € per account: estimated 0.88 (CI 0.60–1.13), true 0.78, inside the CI.
+- Campaign return per BE€ at €100 per account: estimated 0.88 (CI 0.60–1.13), true 0.78, inside the CI.
 - **Accepted failure: segmentation accuracy on ever-earners, 66.3% vs 80%** (ceiling 87.2%; section 4).
 
 ## 6. Profit: where should the next BeeEuro go?
@@ -130,15 +130,15 @@ All margins, interchange rates and the partner-funded share are **labelled assum
 > Sections 6b–6d are **correlational upper bounds**: they assume all the behaviour was caused by the programme.
 > **To make them causal:** a permanent 5% programme holdout (`docs/future_data_needs.md`, section 1). Every such row in the CSVs carries this note.
 
-### 6a. Savings campaign (causal), at 100 € first-year margin per account
+### 6a. Savings campaign (causal), at €100 first-year margin per account
 
 | Who is targeted | Return per BE€ (95% CI) | Incremental profit | Break-even value per account |
 |---|---|---|---|
-| Everyone (as run) | **0.88** (0.60–1.13) | −4,350 € | 113.90 € |
-| Top 20%, both models | **0.87–1.22** | −1,276 € to +2,199 € | 82–115 € |
+| Everyone (as run) | **0.88** (0.60–1.13) | −€4,350 | €113.90 |
+| Top 20%, both models | **0.87–1.22** | −€1,276 to +€2,199 | €82–115 |
 
-At 100 € per account the campaign as run **didn't pay**: each BE€ bought about 0.88 € of margin. Targeting the top 20% can make it pay, but only with the logistic model.
-**Sensitivity** (`results/profit_campaign_value_sensitivity.csv`, 50–200 € per account, break-even marked): the campaign as run pays for itself if a new savings account is worth more than about 114 € in its first year.
+At €100 per account the campaign as run **didn't pay**: each BE€ bought about €0.88 of margin. Targeting the top 20% can make it pay, but only with the logistic model.
+**Sensitivity** (`results/profit_campaign_value_sensitivity.csv`, €50–200 per account, break-even marked): the campaign as run pays for itself if a new savings account is worth more than about €114 in its first year.
 
 ### 6b. Named finding: interchange can't pay for partner cashback (correlational)
 
@@ -147,9 +147,9 @@ interchange would cover only **4%** of the cashback. Partner cashback can only b
 
 | Partner-funded share | Bank-paid BE€ (18 months) | Interchange (18 months) | Return per BE€ (upper bound) |
 |---|---|---|---|
-| 0% | 1.74M | 62k € | 0.04 |
-| 50% (base case) | 0.87M | 62k € | 0.07 |
-| 100% | 0 | 62k € | not defined (bank pays nothing) |
+| 0% | 1.74M | €62k | 0.04 |
+| 50% (base case) | 0.87M | €62k | 0.07 |
+| 100% | 0 | €62k | not defined (bank pays nothing) |
 
 *Correlational upper bound; to make it causal: the 5% programme holdout (`docs/future_data_needs.md`).*
 
@@ -162,13 +162,13 @@ interchange would cover only **4%** of the cashback. Partner cashback can only b
 
 | Product | Kept openings | Net reward paid | Return if all openings were caused | Return at the campaign's 42.5% incremental share | Break-even margin at 42.5% |
 |---|---|---|---|---|---|
-| Credit card (120 €) | 1,122 | 33,660 BE€ | 4.0 | 1.70 | 71 € |
-| Investment (150 €) | 1,527 | 61,080 BE€ | 3.75 | 1.59 | 94 € |
-| Home insurance (60 €) | 820 | 16,400 BE€ | 3.0 | 1.27 | 47 € |
-| Travel insurance (15 €) | 1,399 | 13,990 BE€ | 1.5 | **0.64** | 24 € |
+| Credit card (€120) | 1,122 | 33,660 BE€ | 4.0 | 1.70 | €71 |
+| Investment (€150) | 1,527 | 61,080 BE€ | 3.75 | 1.59 | €94 |
+| Home insurance (€60) | 820 | 16,400 BE€ | 3.0 | 1.27 | €47 |
+| Travel insurance (€15) | 1,399 | 13,990 BE€ | 1.5 | **0.64** | €24 |
 
 Margin sensitivity from ×0.5 to ×2 for every product is in `results/profit_product_rewards.csv`.
-Product rewards look far better value than partner cashback. Travel insurance is the weak spot: its 10 BE€ reward is too large for a 15 € margin unless almost every opening is caused by the offer.
+Product rewards look far better value than partner cashback. Travel insurance is the weak spot: its 10 BE€ reward is too large for a €15 margin unless almost every opening is caused by the offer.
 *Correlational; to make it causal: the 5% programme holdout, or a holdout per offer like the savings campaign.*
 
 ### 6d. By segment (correlational, base case, recovered full-window segments)

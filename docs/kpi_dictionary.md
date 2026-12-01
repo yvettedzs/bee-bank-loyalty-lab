@@ -119,7 +119,7 @@ The business question is *where should the next BeeEuro go?* MAE measures engage
 - **Companion columns:** opening rates per group, incremental accounts = n_treatment × (rate difference), payouts.
 - **Grain:** campaign.
 - **Note:** This is campaign-level only. There is no programme-level holdout, so the share of *all* earns that the programme causes can't be measured yet. See `docs/future_data_needs.md`. Confidence intervals and the cost per incremental account come in Phase 3.
-- **Cost per incremental savings account** (Phase 3): all 50 BE€ payouts, gross and before cancellations, ÷ the extra accounts the campaign caused in the treatment group. The extra accounts are **estimated** from the holdout as n_treatment × (treatment rate − holdout rate), with a 95% CI. The generator's ground truth uses the same definition, but with the *true* number of extra accounts, which only a simulation can know. The two differ by holdout sampling noise: in this data 117.73 € is estimated (CI 91.55–172.60 €) and 132.08 € is true.
+- **Cost per incremental savings account** (Phase 3): all 50 BE€ payouts, gross and before cancellations, ÷ the extra accounts the campaign caused in the treatment group. The extra accounts are **estimated** from the holdout as n_treatment × (treatment rate − holdout rate), with a 95% CI. The generator's ground truth uses the same definition, but with the *true* number of extra accounts, which only a simulation can know. The two differ by holdout sampling noise: in this data €117.73 is estimated (CI €91.55–172.60) and €132.08 is true.
 - **SQL:** `kpi_campaign_incremental_share`.
 
 ### 5. In-app redemption rate
@@ -135,7 +135,7 @@ The business question is *where should the next BeeEuro go?* MAE measures engage
 - **Formula:** the sum of all ledger entries (after removing duplicates) credited by month end.
 - **Date logic:** by **credit** date, because this is an accounting balance. Late credits land in the month they arrive.
 - **Expected shape:** it builds up during the year and drops sharply after each 31 Dec conversion.
-- **Note on Dec 2024:** month-end liability rises slightly (74.6k € → 76.8k €) even though 49,954 € was converted on 31 Dec. This is real, not a bug. Liability grew about 50k € during December, peaking at 125.2k € on 30 Dec. In 2024 most balances belonged to partner shoppers (55% of BE€), and only 15% of them converted. The daily balance drops from 125.2k € to 76.8k € on 31 Dec.
+- **Note on Dec 2024:** month-end liability rises slightly (€74.6k → €76.8k) even though €49,954 was converted on 31 Dec. This is real, not a bug. Liability grew about €50k during December, peaking at €125.2k on 30 Dec. In 2024 most balances belonged to partner shoppers (55% of BE€), and only 15% of them converted. The daily balance drops from €125.2k to €76.8k on 31 Dec.
 - **SQL:** `kpi_liability_monthly`.
 
 ### 6b. BeeEuro liability roll-forward

@@ -134,7 +134,7 @@ TMDL view can't read plain DAX, so use `measures.tmdl`: it holds only measure bl
   Use the `… window complete` measures for conditional formatting: grey or transparent bars, plus a legend item "incomplete". Power BI has no native hatching.
   Dec 2025 MAE is shown but flagged (`MAE status`).
 - **Top 20% is always a range across both models.** Show the campaign measures for `is_top_20pct_logistic` **and** `is_top_20pct_gradient_boosting`
-  (85–118 € per incremental account; return per BE€ 0.87–1.22 at 100 € per account). Never show one model alone.
+  (€85–118 per incremental account; return per BE€ 0.87–1.22 at €100 per account). Never show one model alone.
 - **Causal vs correlational.** Only the campaign is causal. Partner-cashback, product and segment profit results are correlational upper bounds.
   Show their `evidence` text, which points to the 5% programme holdout (`docs/future_data_needs.md`) as the way to make them causal.
 - **Modelled columns** carry labels (`column_labels.csv`). Show them in tooltips or column descriptions:
@@ -147,5 +147,5 @@ TMDL view can't read plain DAX, so use `measures.tmdl`: it holds only measure bl
 ## 7. Check your report
 
 `expected_values.csv` lists, for every month, cohort or scenario, the value each measure must show (`measure`, `period`, `scenario`, `value`, `source`).
-Profit values are at the what-if defaults (100 € per account, 50% partner-funded) and, for the campaign, also at 50, 150 and 200 €.
+Profit values are at the what-if defaults (€100 per account, 50% partner-funded) and, for the campaign, also at €50, €150 and €200.
 `powerbi/tests` recomputes these values from the exported tables, following the logic in `measures.dax`, so any difference in your report points to the model setup, not the data.

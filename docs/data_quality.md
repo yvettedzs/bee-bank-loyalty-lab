@@ -17,7 +17,7 @@ and explains how the models deal with it. Every check is a table in `sql/dq/01_d
 | 5 | `credit_lag_over_48h` (sanity) | 0 | – | – | ✅ |
 | 6 | `reversals_within_30d` | 11,763 | – | The earn is excluded from MAE | ✅ |
 | 7 | `reversals_after_30d` | 1,185 | – | The earn still counts for MAE. The reversal still reduces net issued | ✅ |
-| 8 | **`unrecovered_refunds`**: see below | **107** | **468.58 €** | A cost to the bank; see below | ✅ |
+| 8 | **`unrecovered_refunds`**: see below | **107** | **€468.58** | A cost to the bank; see below | ✅ |
 | 9 | `goodwill_credits`: manual credits | 300 | 3,050.00 BE€ | Not an earn, so excluded from MAE. Included in BE€ issued (cost) | ✅ |
 | 10 | `joint_accounts` | 2,878 accounts | – | BE€ and MAE go to the main holder (`fct_partner_transaction.member_id`) | ✅ |
 | 11 | `second_holder_purchases`: paid by the second holder | 16,673 | 63,832.17 BE€ | Credited to and counted for the main holder, once | ✅ |
@@ -34,11 +34,11 @@ The clawback (a reversal) is waived, because the BE€ have already been paid ou
 
 | Refund month | Refunded purchases | Cancelled products | Total € | Of which within 30 days of the earn |
 |---|---|---|---|---|
-| Dec 2024 (after the 31 Dec cash-out) | 4 (12.22 €) | 1 (40.00 €) | 52.22 | 5 |
-| Jan 2025 | 81 (259.12 €) | 2 (80.00 €) | 339.12 | 69 |
-| Feb 2025 | 11 (25.80 €) | – | 25.80 | 0 |
-| Dec 2025 (after the 31 Dec cash-out) | 8 (51.44 €) | – | 51.44 | 6 |
-| **Total** | **104 (348.58 €)** | **3 (120.00 €)** | **468.58 €** | **80** |
+| Dec 2024 (after the 31 Dec cash-out) | 4 (€12.22) | 1 (€40.00) | 52.22 | 5 |
+| Jan 2025 | 81 (€259.12) | 2 (€80.00) | 339.12 | 69 |
+| Feb 2025 | 11 (€25.80) | – | 25.80 | 0 |
+| Dec 2025 (after the 31 Dec cash-out) | 8 (€51.44) | – | 51.44 | 6 |
+| **Total** | **104 (€348.58)** | **3 (€120.00)** | **€468.58** | **80** |
 
 **How the KPIs treat it.**
 - **MAE:** 80 of the 107 were refunded or cancelled within 30 days of the earn. Under the exclusion rule they **don't count** for MAE, even though no reversal exists. The other 27 were refunded later, so they still count, like any earn reversed after 30 days.

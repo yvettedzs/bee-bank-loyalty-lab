@@ -216,7 +216,7 @@ All five phases are built (see *Status* below).
 - **Headline results:**
   - Funnel leak: 16.9% of members earn within 120 days; 60.2% have ever earned.
   - Campaign: +3.13pp (95% CI 2.13–4.02); 57.5% of payouts went to people who
-    would have opened anyway; return per BE€ 0.88 (CI 0.60–1.13) at 100 € per
+    would have opened anyway; return per BE€ 0.88 (CI 0.60–1.13) at €100 per
     account; top 20% 0.87–1.22 across the two models.
   - Partner cashback is 91% of net BeeEuros issued; card fees cover ~4% of it, so it
     pays only if partners fund ≥96% (correlational).

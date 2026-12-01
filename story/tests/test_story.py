@@ -353,19 +353,32 @@ def test_narrow_versions_hide_bar_and_dot_text_and_keep_the_figures_height_rule(
         assert n["layout"]["height"] > 0
 
 
+# "X €" written the wrong way round: the whole amount (a number or range, optionally with k/M,
+# a Plotly %{...} value, or a </strong> before €), with about 20 characters on each side, so a
+# failure shows where it is. BE€ amounts ("10 BE€") and unit labels ("(€)") don't match.
+X_EURO = re.compile(r".{0,20}(?:(?<![\d.,–])\d(?:[\d,.–]*\d)?[kM]?|%\{[^}]*\}|</strong>) €.{0,20}")
+
+
 def test_euro_amounts_put_the_symbol_first(page, memo):
     """€X, never X €: page text, chart JSON (titles, labels, hover text, ticks) and the memo.
     BE€ amounts stay "X BE€"; unit labels like "(€)" and "Margin (upper bound) €" stay."""
     # Decoded: Plotly's JSON writes € as \\u20ac, which a plain text search would miss
     charts = " ".join(json.dumps(json.loads(s), ensure_ascii=False) for s in
                       re.findall(r'<script type="application/json"[^>]*>(.*?)</script>', page, flags=re.S))
-    # The whole amount (a number or range, a Plotly %{...} value, or a </strong> before €),
-    # with about 20 characters on each side, so a failure shows where it is
-    x_euro = re.compile(r".{0,20}(?:(?<![\d.,–])\d[\d,.–]*|%\{[^}]*\}|</strong>) €.{0,20}")
     for name, text in (("page text", visible_text(page)), ("chart JSON", charts), ("memo", memo)):
-        found = [m.group(0) for m in x_euro.finditer(text)]
+        found = [m.group(0) for m in X_EURO.finditer(text)]
         assert not found, f"{name}: euro amounts written as 'X €' instead of '€X': {found}"
     assert '"ticksuffix": " €"' not in charts and '"tickprefix": "€"' in charts
+
+
+def test_docs_put_the_euro_symbol_first():
+    """The same rule for every Markdown file in the repo: the README, docs/, the other
+    READMEs, the report spec and CLAUDE.md (hidden folders such as .venv are skipped)."""
+    docs = [p for p in ROOT.glob("**/*.md") if not any(part.startswith(".") for part in p.relative_to(ROOT).parts)]
+    assert {"README.md", "CLAUDE.md", "docs/kpi_dictionary.md"} <= {p.relative_to(ROOT).as_posix() for p in docs}
+    for p in docs:
+        found = [m.group(0) for m in X_EURO.finditer(p.read_text(encoding="utf-8"))]
+        assert not found, f"{p.relative_to(ROOT).as_posix()}: euro amounts written as 'X €' instead of '€X': {found}"
 
 
 def test_text_wraps_without_orphans(page):
